@@ -116,7 +116,7 @@ button.cell.shimmer { animation: shim 1.2s ease-in-out 2; } @keyframes shim { 50
 .card button.cell .bo { stroke: #06265E; }
 .card button.cell .lab { color: #F4F9FF; } .card button.cell.prim .lab { color: #06265E; }
 .card button.cell .bf { fill: #0A3C8C; fill-opacity: .92; } .card button.cell.prim .bf { fill: #FF6A13; } .card button.cell.gold .bf { fill: #FFC20E; }
-.card button.cell.gold .lab { color: #06265E; } .card button.cell.outlined .bf { fill: #FFF7D6; fill-opacity: 1; } .card button.cell.outlined .lab { color: #06265E; } .card button.cell.outlined .ico g { stroke: #06265E; } .card button.cell.outlined .bo { stroke: #06265E; }
+.card button.cell.gold .lab { color: #06265E; } .card button.cell.outlined .bf { fill: #FFF7D6; fill-opacity: 1; } .card button.cell.outlined .lab { color: #06265E; } .card button.cell.outlined .ico g { stroke: #06265E; } .card button.cell.outlined .bo { stroke: #06265E; } .card button.cell.outlined .lab { font-size: 24px; }
 .card.ask .pic { display: flex; justify-content: center; margin-top: 18px; } .card.ask .torn { width: 200px; height: 108px; background: #0A3C8C; padding: 6px; } .card .bigico svg { width: 90px; height: 90px; background: #0A3C8C; padding: 10px; }
 .card.ask .q { font-size: 28px; text-align: center; margin: 12px 24px 0; line-height: 1.15; }
 .card.spec { background: #FFF7D6; padding: 22px 28px; overflow: hidden; } .card.spec h2 { margin: 0 0 6px; font: 700 34px/1 'Barlow Condensed', sans-serif; letter-spacing: .1em; text-transform: uppercase; } .card.spec h3 { margin: 10px 0 2px; font: 700 20px/1 'Barlow Condensed', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #C94A00; }
@@ -159,3 +159,8 @@ button.cell.finishbtn { animation: fpulse 1.6s ease-in-out infinite; } @keyframe
 
 /* a slow device: the chalk filters go, strokes stay plain */
 html[data-lite] svg [filter] { filter: none; }
+
+/* the sheet unrolls from the right when a job opens */
+.screen.puzzle:not(.reduced) { animation: unroll .75s cubic-bezier(.65, 0, .35, 1) both; }
+@keyframes unroll { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .screen.puzzle { animation: none !important; } }

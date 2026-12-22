@@ -171,7 +171,7 @@ export class PuzzleScreen {
   }
 
   renderRivet() {
-    const r = this.lay.rivet; if (!r.ok && this.lay.land) { this.q('#rvG').innerHTML = ''; return; }
+    const r = this.lay.rivet; if (!r.ok) { this.q('#rvG').innerHTML = ''; return; }
     this.q('#rvG').innerHTML = rivetSvg(r.x, r.y, r.size || 92, { state: this.rivetState, cls: 'sitter' });
   }
   setRivet(st) { this.rivetState = st; this.renderRivet(); }
@@ -380,7 +380,7 @@ export class PuzzleScreen {
 
   /* ---------- the verdict ---------- */
   async release() {
-    if (this.phase !== 'build' || !this.pieces.length && !this.p.start && !(this.p.given || []).length) { if (this.phase === 'build' && !this.pieces.length) { this.say('TIP_EMPTY_B'); } return; }
+    if (this.phase !== 'build' || !this.pieces.length && !this.p.start && !(this.p.given || []).length) { if (this.phase === 'build' && !this.pieces.length) this.say('TIP_DRAG'); return; }
     this.phase = 'release'; this.outcome = null; const app = this.app; app.fx.lever(); this.attempt += 1;
     const p = this.puzzle; const res = check(p, this.pieces);
     this.say('LETGO'); this.setRivet('think');

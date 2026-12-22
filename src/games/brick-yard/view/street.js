@@ -169,11 +169,17 @@ export class StreetScene {
     const rest = this.o.rest; const s = app.session;
     if (rest) return this.restScene(rest);
     const jobs = sheetJobs(n).filter((j) => !j.rivet); const sg = suggestions(s);
-    const card = app.lines[`CARD${n}`]; if (card && !this.o.silent) { this.setNote(card); if (app.lastCard !== n) { app.speak(card); app.lastCard = n; } }
-    if (n === 4 && app.lastCard === n && !s.seen.plansLine) { s.seen.plansLine = true; }
+    const card = app.lines[`CARD${n}`]; const first = app.lastCard !== n; app.lastCard = n;
     const open = sg.filter((id) => jobs.some((j) => j.id === id));
-    if ((n === 2 && open.length === 2) || (n === 5 && open.length >= 2 && open.every((id) => MENDS.includes(id)))) this.chooser(open);
-    app.voicePrepare([card, app.lines.CHOICE2, app.lines.CHOICE5].filter(Boolean));
+    const choose = (n === 2 && open.length === 2) || (n === 5 && open.length >= 2 && open.every((id) => MENDS.includes(id)));
+    const seq = [];
+    if (card && !this.o.silent && (first || !choose)) seq.push('CARD' + n);
+    if (first && n === 4) seq.push('PLANS1', 'PLANS2');
+    if (first && n === 5) seq.push('WIND1', 'WIND2', 'WIND3');
+    if (choose) seq.push(n === 2 ? 'CHOICE2' : 'CHOICE5');
+    if (seq.length) { this.setNote(app.lines[seq[0]]); if (first || choose) app.speak(app.lines[seq[0]]); seq.slice(1).forEach((k, i) => this.later(() => this.setNote(app.lines[k], true), 3800 * (i + 1))); }
+    if (choose) this.chooser(open);
+    app.voicePrepare([card, app.lines.CHOICE2, app.lines.CHOICE5, app.lines.PLANS1, app.lines.WIND1].filter(Boolean));
   }
   setNote(line, speak = false) { this.noteText = line.text; const t = this.q('.note .txt'); if (t) t.textContent = line.text; if (speak) this.app.speak(line); }
   tapLot(key) {
@@ -206,7 +212,6 @@ export class StreetScene {
   }
   chooser(ids) {
     const app = this.app; const over = this.q('#over'); const { W, H, land } = this.dims; const B = H - app.ins.bottom - 16; const w = 220, h = 96; const gap = 16; const total = ids.length * w + (ids.length - 1) * gap; const x0 = (W - total) / 2; const y = B - 84 - 24 - h;
-    this.setNote(app.lines[ids.length === 2 ? 'CHOICE2' : 'CHOICE5'], true);
     over.insertAdjacentHTML('beforeend', ids.map((id, i) => { const p = byId(id); const who = p.friend; return button({ name: `choice:${id}`, label: (CAST[who]?.name || '').toUpperCase(), icon: null, rect: R(x0 + i * (w + gap), y, w, h), cls: 'choice', aria: `${CAST[who]?.name}: ${p.title}`, extra: `<em class="cap">${esc(p.title)}</em>` }); }).join(''));
     for (const id of ids) over.querySelector(`[data-pt="choice:${id}"]`)?.addEventListener('click', () => { app.fx.tick(); this.tapLot(id); });
   }

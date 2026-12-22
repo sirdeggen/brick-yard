@@ -194,7 +194,7 @@ ${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mi
   onDown(e) {
     if (this.phase !== 'build' || e.button > 0) return; const p = { x: e.clientX, y: e.clientY }; this.touched();
     const dr = e.target.closest?.('[data-drawer]');
-    if (dr) { if (this.countLeft() <= 0) { this.app.fx.bwup(); return; } this.drag = { src: 'rack', start: p, moved: false, id: e.pointerId }; return; }
+    if (dr) { if (this.countLeft() <= 0) { this.app.fx.bwup(); this.say('TIP_EMPTY'); return; } this.drag = { src: 'rack', start: p, moved: false, id: e.pointerId }; return; }
     if (e.target.closest?.('button')) return;
     const c = this.columnAt(p); if (!c) return;
     const hh = this.h[c.z][c.x];

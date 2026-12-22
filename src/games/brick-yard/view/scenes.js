@@ -165,7 +165,7 @@ ${button({ name: 'keep', label: cfg.no, icon: cfg.noIcon || 'keep', rect: R(24, 
 }
 
 export function grownModal(app) {
-  const { W, H } = app; const land = W > H; const w = Math.min(land ? 880 : 700, W - 40), h = Math.min(H - 40, land ? 660 : 820); const x = (W - w) / 2, y = (H - h) / 2;
+  const { W, H } = app; const land = W > H; const w = Math.min(land ? 880 : 700, W - 40), h = Math.min(H - 40, land ? 580 : 780); const x = (W - w) / 2, y = (H - h) / 2;
   const m = app.root.querySelector('#modal');
   m.innerHTML = `<div class="dim"></div><div class="card spec" style="left:${f1(x)}px;top:${f1(y)}px;width:${f1(w)}px;height:${f1(h)}px"><h2>A note for grown-ups</h2>
 <h3>What this teaches</h3><p>Balance and the centre of mass, symmetry (the middle of a roof, a build and its mirror image), stable bases, levers and counterweights, spans and slopes, reading a plan (front, side and top views), counting volume, and service: listening to a need before building.</p>

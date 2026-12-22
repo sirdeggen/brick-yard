@@ -64,7 +64,7 @@ export function screenLayout(W, H, ins = {}, o = {}) {
     if (cube) {
       lay.drawers = [rect(L + 6, sTop + 6, 104, 88)];
       lay.piece = { rack: rect(L + 124, sTop + 14, BTN, BTN) }; lay.take = lay.piece.rack;
-      lay.lever = rect(R - 236, sTop + 8, 230, 84); lay.rivet = { x: L + 124 + BTN + 70, y: sTop + 96, size: 88, ok: true };
+      lay.lever = rect(R - 236, sTop + 8, 230, 84); lay.rivet = { x: L + 124 + BTN + 70, y: sTop + 96, size: 88, ok: R - L >= 620 };
     } else {
     const dw = dw0, dh = dh0; const per = per0;
     const rowY = sTop + 84 + 8;
@@ -72,7 +72,7 @@ export function screenLayout(W, H, ins = {}, o = {}) {
     lay.piece = { left: rect(L, sTop, BTN, BTN), right: rect(L + BTN + 8, sTop, BTN, BTN), flip: rect(L + 2 * (BTN + 8), sTop, BTN, BTN), rack: rect(L + 3 * (BTN + 8), sTop, BTN, BTN) };
     lay.take = lay.piece.rack;
     lay.lever = rect(R - 190, sTop, 190, 84);
-    lay.rivet = { x: L + 4 * (BTN + 8) + 52, y: sTop + 86, size: 96, ok: true };
+    lay.rivet = { x: L + 4 * (BTN + 8) + 52, y: sTop + 86, size: 96, ok: R - L >= 620 };
     }
   }
   // the sheet grid

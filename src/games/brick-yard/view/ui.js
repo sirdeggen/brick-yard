@@ -50,7 +50,7 @@ export function button(o) {
   const cls = ['cell', o.primary ? 'prim' : '', o.cls || '', o.icon ? 'has-ico' : '', o.label ? 'has-lab' : ''].filter(Boolean).join(' ');
   return `<button class="${cls}" type="button" data-pt="${esc(o.name)}" aria-label="${esc(o.aria || o.label || o.name)}"${o.pressed != null ? ` aria-pressed="${o.pressed}"` : ''} style="left:${f1(x)}px;top:${f1(y)}px;width:${f1(w)}px;height:${f1(h)}px">`
     + `<svg class="cb" viewBox="0 0 ${f1(w)} ${f1(h)}" width="${f1(w)}" height="${f1(h)}" aria-hidden="true"><path class="sh" d="${path}" transform="translate(4 5)"/><path class="bf" d="${path}"/><path class="bo" d="${path}" filter="url(#chalk-fine)"/></svg>`
-    + `<span class="in">${ico}${label}</span>${o.extra || ''}</button>`;
+    + `<span class="in">${ico}${label}${o.extra || ''}</span></button>`;
 }
 
 /** The note card: a paper card with a tape strip, the speaker mark and the line. Tap it to hear it again. */
