@@ -45,7 +45,20 @@ export function createApp(root, { audio, onHome, dev = null }) {
   };
   app.refreshSoundIcon = () => { const s = app.session.settings; const b = root.querySelector('[data-pt="sound"] .in'); if (!b) return; const icon = s.sound ? (s.voice ? 'sound' : 'voiceoff') : 'soundoff'; import('./view/ui.js').then((m) => { const tmp = document.createElement('div'); tmp.innerHTML = m.ICONS[icon]; const old = b.querySelector('.ico'); if (old && tmp.firstChild) old.replaceWith(tmp.firstChild); }); };
 
-  const show = (scene) => { try { app.screen?.destroy?.(); } catch { /* old screen */ } speechCancel(); app.fx.stopAmbience(); app.screen = scene; scene.mount(); };
+  // Buttons act on pointerdown (a quick second tap on an iPad is cancelled by the shared guards, which would drop its click).
+  // The real click that follows is swallowed. Drawers, the lever and CLEAR run their own pointer logic.
+  const PRESS = 'button.cell:not([data-pt="clear"]), button.note, button.lothit, button.plan, button.dhit, .tapall';
+  let repTimer = 0; app.hushUntil = 0;
+  root.addEventListener('pointerdown', (e) => {
+    if (e.button > 0 || e.isPrimary === false || performance.now() < app.hushUntil) return;
+    const b = e.target.closest?.(PRESS); if (!b) return;
+    b.__pd = performance.now(); b.click();
+    if (b.classList.contains('rep')) { clearTimeout(repTimer); repTimer = setTimeout(function again() { b.click(); repTimer = setTimeout(again, 180); }, 380); }
+  }, true);
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => clearTimeout(repTimer), true);
+  root.addEventListener('click', (e) => { const b = e.target.closest?.(PRESS); if (b && e.isTrusted && b.__pd && performance.now() - b.__pd < 900) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
+  const show = (scene) => { app.hushUntil = performance.now() + 250; try { app.screen?.destroy?.(); } catch { /* old screen */ } speechCancel(); app.fx.stopAmbience(); app.screen = scene; scene.mount(); };
   const speechCancel = () => { try { speech.cancel(); } catch { /* optional */ } };
   app.show = show;
   app.home = () => {
