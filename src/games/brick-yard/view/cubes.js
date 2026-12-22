@@ -7,7 +7,7 @@ import { isoBox, proj, slab, outline, C, S as S30 } from './iso.js';
 import { plate } from './backdrops.js';
 import { figureLayers, rivetSvg } from './figures.js';
 import { button, noteCard, frameSvg, titleBlock, ICONS } from './ui.js';
-import { CHALK, PALETTE, INK, f1, esc } from './paper.js';
+import { CHALK, PALETTE, INK, f1, esc, bloomMasks, setBloom } from './paper.js';
 import { tween, ease, wait, reduced, dur } from '../motion/tween.js';
 import { byId } from '../data/puzzles.js';
 import { SHEET_NAMES, suggestions } from '../state/session.js';
@@ -47,7 +47,7 @@ export class CubeScreen extends PuzzleScreen {
     const pal = PALETTE[4]; const pl = plate(4, area, this.G);
     const sl = slab(o, u, n, n);
     const ui = this.uiHtml(lay);
-    const sceneSvg = `<svg class="L bg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" data-sheet="4"><defs><mask id="bm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><circle id="bmc" cx="${f1(o.x + n * C * u)}" cy="${f1(o.y)}" r="${this.served ? f1(Math.hypot(W, H)) : 0}" fill="url(#softwhite)"/></mask><clipPath id="sclip"><rect x="${f1(area.x)}" y="${f1(area.y)}" width="${f1(area.w)}" height="${f1(area.h)}"/></clipPath></defs>
+    const sceneSvg = `<svg class="L bg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" data-sheet="4"><defs>${bloomMasks(W, H, o.x + n * C * u, o.y, this.served ? Math.hypot(W, H) : 0)}<clipPath id="sclip"><rect x="${f1(area.x)}" y="${f1(area.y)}" width="${f1(area.w)}" height="${f1(area.h)}"/></clipPath></defs>
 <rect width="${W}" height="${H}" fill="url(#paper4)"/><rect width="${W}" height="${H}" fill="url(#glow4)"/>
 <g clip-path="url(#sclip)"><g class="plate">${pl.chalk}<g mask="url(#bm)">${pl.colour}</g></g><g class="anim">${pl.anim}</g></g>
 ${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mix-blend-mode:screen" opacity=".5"/>`}
@@ -73,7 +73,7 @@ ${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mi
     const h = lay.land ? 150 : 110; const x = lay.sheet.x + lay.sheet.w - 56; const y = this.o.y + this.n * S30 * this.u + 40;
     const L = figureLayers(p.at.who, x, Math.min(y, lay.sheet.y + lay.sheet.h - 6), h, { pose: this.served ? 'glad' : 'idle' });
     const a = figureLayers('audrey', lay.sheet.x + 50, Math.min(y, lay.sheet.y + lay.sheet.h - 6), lay.land ? 110 : 90, { pose: this.served ? 'glad' : 'think' });
-    return `<g mask="url(#bm)">${L.colour}</g>${L.chalkFills}${L.lines}${this.served ? '' : L.faceChalk}<g class="bob"><g mask="url(#bm)">${a.colour}</g>${a.chalkFills}${a.lines}</g>`;
+    return `<g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}${this.served ? '' : L.faceChalk}<g class="bob"><g mask="url(#bm)">${a.colour}</g>${a.chalkInv}${a.lines}</g>`;
   }
   uiHtml(lay) {
     const c = lay.ctl; const parts = [];
@@ -250,7 +250,7 @@ ${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mi
   async stands() {
     const app = this.app; const p = this.p; app.fx.stands(); this.say(['HOLDS_A', 'HOLDS_B', 'HOLDS_C'][(this.attempt - 1) % 3]); this.setRivet('glad'); app.fx.yip(true); this.served = true;
     this.q('.figs').innerHTML = this.figs();
-    await new Promise((resolve) => this.anims.push(tween(1100, (t) => { this.q('#bmc')?.setAttribute('r', f1(Math.hypot(app.W, app.H) * 0.9 * t)); }, { ease: ease.outCubic, onDone: resolve })));
+    await new Promise((resolve) => this.anims.push(tween(1100, (t) => { setBloom(this.el, Math.hypot(app.W, app.H) * 0.9 * t); }, { ease: ease.outCubic, onDone: resolve })));
     if (this.dead) return;
     // a lantern lights in the treehouse, a little climber goes up
     const top = this.topPoint(this.n - 1, 0); const hh = Math.max(...this.h.flat());

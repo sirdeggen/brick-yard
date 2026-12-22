@@ -156,3 +156,6 @@ button.cell.finishbtn { animation: fpulse 1.6s ease-in-out infinite; } @keyframe
 
 .windsock .sock { animation: sockwag 2.6s ease-in-out infinite; } @keyframes sockwag { 50% { transform: rotate(6deg); } 0%, 100% { transform: rotate(-3deg); } }
 .windsock .gustlines { animation: dash 3s linear infinite; }
+
+/* a slow device: the chalk filters go, strokes stay plain */
+html[data-lite] svg [filter] { filter: none; }

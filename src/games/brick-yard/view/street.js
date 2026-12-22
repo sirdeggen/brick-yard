@@ -136,7 +136,7 @@ export class StreetScene {
   cardLine(n) { const k = `CARD${n}`; return this.app.lines[k]?.text || ''; }
   skyMarks(n, W, H, land) {
     const pal = PALETTE[n]; let s = ''; const r = rng(n * 31);
-    const celestial = (cx, cy, rr, col) => { const P = sunSymbol(cx, cy, rr); return `<g>${P.colour()}${P.chalk({ filter: 'chalk3' })}</g>`; };
+    const celestial = (cx, cy, rr, col) => { const P = sunSymbol(cx, cy, rr); return `<g>${P.colour()}${P.chalk({ filter: 'chalk3', inv: false })}</g>`; };
     if (n === 1 || n === 3) s += celestial(W * (land ? 0.1 : 0.84), H * (land ? 0.33 : 0.36), W * 0.04);
     if (n === 4) s += celestial(W * 0.1, H * 0.34, W * 0.03);
     if (n === 4 || n === 5) for (let i = 0; i < 18; i++) { const x = r() * W, y = r() * H * 0.45; s += `<path d="M${f1(x - 5)} ${f1(y)}h10M${f1(x)} ${f1(y - 5)}v10" stroke="${CHALK}" stroke-width="1.6" stroke-opacity=".7"/>`; }

@@ -1,6 +1,6 @@
 // The elevation sheet's drawing (docs 6.3): paper, light, grid, grain, folds, vignette, the backdrop plate, ground, solids,
 // water, need drawings, figures, frame, title block. Built as markup strings so it can be redrawn on every resize.
-import { CHALK, CHALK_DIM, INK, PALETTE, f1, esc } from './paper.js';
+import { CHALK, CHALK_DIM, INK, PALETTE, f1, esc, bloomMasks } from './paper.js';
 import { plate } from './backdrops.js';
 import { figureLayers, rivetSvg } from './figures.js';
 import { frameSvg, titleBlock } from './ui.js';
@@ -79,13 +79,13 @@ function groundSvg(p, G, S) {
 export function figures(env) {
   const { lay, puzzle: p, served } = env; const G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell };
   const nh = lay.land ? 150 : 124; const ah = lay.land ? 118 : 96; let s = '';
-  const g0 = lay.groundY; const add = (id, x, h, pose, opts = {}) => { const L = figureLayers(id, x, g0, h, { pose, ...opts }); s += `<g mask="url(#bm)">${L.colour}</g>${L.chalkFills}${L.lines}${served ? '' : L.faceChalk}`; };
+  const g0 = lay.groundY; const add = (id, x, h, pose, opts = {}) => { const L = figureLayers(id, x, g0, h, { pose, ...opts }); s += `<g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}${served ? '' : L.faceChalk}`; };
   const at = p.at ? gx(G, Math.min(p.grid.w - 0.5, p.at.x)) : gx(G, p.grid.w - 0.8);
   const poseN = env.nbrPose || (served ? 'glad' : (env.wait === 'rain' ? 'rain' : env.wait === 'night' ? 'night' : 'idle'));
   if (p.at?.who) add(p.at.who, at, nh * (CAST[p.at.who]?.grownUp ? 1.08 : 1), poseN);
   if (p.also) add(p.also.who, gx(G, p.also.x), nh, served ? 'glad' : 'idle');
   const rightSide = p.at && p.at.x < 1.8;
-  s += `<g class="bob">`; { const L = figureLayers('audrey', rightSide ? lay.sheet.x + lay.sheet.w - 50 : lay.land ? lay.sheet.x + 56 : lay.sheet.x + 44, g0, ah, { pose: served ? 'glad' : env.audrey || 'work' }); s += `<g mask="url(#bm)">${L.colour}</g>${L.chalkFills}${L.lines}`; } s += `</g>`;
+  s += `<g class="bob">`; { const L = figureLayers('audrey', rightSide ? lay.sheet.x + lay.sheet.w - 50 : lay.land ? lay.sheet.x + 56 : lay.sheet.x + 44, g0, ah, { pose: served ? 'glad' : env.audrey || 'work' }); s += `<g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}`; } s += `</g>`;
   return s;
 }
 
@@ -96,7 +96,7 @@ export function sheetScene(env) {
   const grid = `<pattern id="gridm" width="${f1(G.cell / 4)}" height="${f1(G.cell / 4)}" patternUnits="userSpaceOnUse" x="${f1(G.x0)}" y="${f1(G.groundY)}"><path d="M${f1(G.cell / 4)} 0H0V${f1(G.cell / 4)}" fill="none" stroke="#BFE3FF" stroke-opacity=".07" stroke-width="1"/></pattern><pattern id="gridM" width="${f1(G.cell)}" height="${f1(G.cell)}" patternUnits="userSpaceOnUse" x="${f1(G.x0)}" y="${f1(G.groundY)}"><path d="M${f1(G.cell)} 0H0V${f1(G.cell)}" fill="none" stroke="#CDEBFF" stroke-opacity=".20" stroke-width="1.2"/></pattern>`;
   const bc = env.bloomCenter || { x: S.x + S.w / 2, y: G.groundY - G.cell * 2 };
   const R = Math.hypot(W, H) * 0.9 * (env.bloom ?? 0);
-  const mask = `<mask id="bm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><circle id="bmc" cx="${f1(bc.x)}" cy="${f1(bc.y)}" r="${f1(R)}" fill="url(#softwhite)"/></mask>`;
+  const mask = bloomMasks(W, H, bc.x, bc.y, R);
   const sheetClip = `<clipPath id="sclip"><rect x="${f1(S.x)}" y="${f1(S.y)}" width="${f1(S.w)}" height="${f1(S.h)}"/></clipPath>`;
   const place = (SHEET_NAMES[n] || '');
   const tb = titleBlock(lay.title, `${place} . SHEET ${n}/5`, p.title || '', '1:20');

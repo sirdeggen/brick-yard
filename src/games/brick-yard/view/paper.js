@@ -47,6 +47,7 @@ export function ensureDefs(doc = globalThis.document) {
 <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#021A52" stop-opacity="0"/><stop offset="1" stop-color="#021A52" stop-opacity=".55"/></radialGradient>
 <pattern id="hatch-gold" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V13" stroke="#8A5E00" stroke-opacity=".38" stroke-width="2.6"/></pattern>
 <pattern id="dots-orange" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.7" fill="#7A2A00" fill-opacity=".34"/></pattern>
+<radialGradient id="softblack"><stop offset="0" stop-color="#000"/><stop offset=".7" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 <radialGradient id="softwhite"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 ${url ? `<pattern id="grain" width="256" height="256" patternUnits="userSpaceOnUse"><image href="${url}" width="256" height="256"/></pattern>` : ''}
 ${Object.entries(MAT).map(([k, m]) => `<linearGradient id="m-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m.a}"/><stop offset="1" stop-color="${m.b}"/></linearGradient>`).join('')}
@@ -92,9 +93,17 @@ export class Plate {
   /** colour-only spot (no line), e.g. an apple */
   spot(cx, cy, r, colour) { this.fills.push(`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="${colour}"/>`); this.lines.push(`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="${CHALK}" fill-opacity=".25" stroke-width="1.6"/>`); return this; }
   raw(colourSvg, lineSvg) { if (colourSvg) this.fills.push(colourSvg); if (lineSvg) this.lines.push(lineSvg); return this; }
-  chalk({ filter = 'chalk', w = 2.4, op = 0.9 } = {}) {
+  chalk({ filter = 'chalk', w = 2.4, op = 0.9, inv = true } = {}) {
     const fl = this.fills.join('').replace(/fill="(#[0-9A-Fa-f]{6}|url\([^)]+\))"/g, 'fill="#EAF4FF" fill-opacity=".13"');
-    return `<g fill="none" stroke="none">${fl}</g><g>${this.shades.join('')}</g><g filter="url(#${filter})" fill="none" stroke="${CHALK}" stroke-opacity="${op}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${this.lines.join('')}</g>`;
+    return `<g fill="none" stroke="none"${inv ? ' mask="url(#bmi)"' : ''}>${fl}</g><g>${this.shades.join('')}</g><g filter="url(#${filter})" fill="none" stroke="${CHALK}" stroke-opacity="${op}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${this.lines.join('')}</g>`;
   }
   colour() { return `<g transform="translate(2.5 2.5)">${this.fills.join('')}</g>`; }
+}
+
+/** The two bloom masks: `bm` shows colour where the bloom has reached, `bmi` shows the chalk fill where it has not. */
+export function bloomMasks(W, H, cx, cy, r) {
+  return `<mask id="bm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><circle id="bmc" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="url(#softwhite)"/></mask><mask id="bmi" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><circle id="bmic" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="url(#softblack)"/></mask>`;
+}
+export function setBloom(root, r, cx, cy) {
+  for (const id of ['bmc', 'bmic']) { const c = root.querySelector(`#${id}`); if (!c) continue; if (cx != null) { c.setAttribute('cx', f1(cx)); c.setAttribute('cy', f1(cy)); } c.setAttribute('r', f1(r)); }
 }

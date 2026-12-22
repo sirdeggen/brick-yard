@@ -9,7 +9,7 @@ import { bricksSvg, scaffoldSvg, plumbSvg, dimV, gx, gy, nameOf, drawerPicture, 
 import { button, noteCard, stamp, frameSvg } from './ui.js';
 import { rivetSvg } from './figures.js';
 import { actorFor } from './actors.js';
-import { CHALK, INK, f1, esc } from './paper.js';
+import { CHALK, INK, f1, esc, setBloom } from './paper.js';
 import { tween, ease, wait, reduced, dur } from '../motion/tween.js';
 import { byId } from '../data/puzzles.js';
 import { suggestions, isBuilt } from '../state/session.js';
@@ -215,7 +215,7 @@ export class PuzzleScreen {
       this.later(() => { this.q('.sitter')?.classList.remove('wiggle'); this.q('[data-pt="hint"]')?.classList.remove('shimmer'); }, 2400);
     }, 25000);
   }
-  touched() { this.wiggles = this.wiggles; this.scheduleIdle(); }
+  touched() { this.scheduleIdle(); }
 
   /* ---------- state changes ---------- */
   snapshot() { this.history.push(JSON.stringify(this.pieces)); if (this.history.length > 40) this.history.shift(); }
@@ -334,7 +334,7 @@ export class PuzzleScreen {
     const d = this.drag; if (!d || e.pointerId !== d.id) return; this.drag = null; const p = { x: e.clientX, y: e.clientY };
     if (d.raf) cancelAnimationFrame(d.raf);
     if (!d.moved) {
-      if (d.src === 'rack') { this.setArmed(this.armed === d.key ? null : d.key); this.app.fx.tick(); this.tipOnce(); return; }
+      if (d.src === 'rack') { this.setArmed(this.armed === d.key ? null : d.key); this.app.fx.tick(); return; }
       if (d.src === 'sheet') { this.sel = this.sel === d.q.id ? null : d.q.id; this.app.fx.tick(); this.renderPieces(); this.renderOverlay(); this.refreshButtons(); const t = this.app.session.seen.tips; if (this.sel && !t.includes('nudge')) this.tip('nudge', 'TIP_NUDGE'); return; }
       if (d.src === 'tapplace') {
         if (this.armed && this.inSheet(p)) { const [kind, mat] = this.armed.split('/'); const res = this.dropFromPointer(kind, p, { tap: true }); if (res && this.countLeft(this.armed) > 0) { this.place(kind, mat, res); if (this.countLeft(this.armed) <= 0) this.setArmed(null); } else this.app.fx.bwup(); this.refreshButtons(); }
@@ -346,13 +346,11 @@ export class PuzzleScreen {
     const over = this.inSheet(p); const res = over ? this.dropFromPointer(d.kind, p) : null;
     if (d.src === 'sheet') {
       if (res) { const q = { ...d.q, x: res.x, y: res.y }; this.pieces.push(q); this.sel = q.id; this.app.fx.tak(res.y + KINDS[d.kind].h); this.commit(); }
-      else if (!over || p.x > this.lay.sheet.x + this.lay.sheet.w) { this.sel = null; this.history.length && this.history.pop(); this.snapshotRemoved(); this.commit(); }
+      else if (!over || p.x > this.lay.sheet.x + this.lay.sheet.w) { this.sel = null; this.commit(); }
       else { this.pieces.push(d.q); this.history.pop(); this.app.fx.bwup(); this.commit(); }
     } else if (res && this.countLeft(d.key) > 0) { this.place(d.kind, d.mat, res); } else { if (over) this.app.fx.bwup(); }
     this.renderOverlay(); this.refreshButtons();
   }
-  snapshotRemoved() { /* the lifted piece went back to the rack; the snapshot taken at lift time already allows undo */ this.history.push(JSON.stringify([...this.pieces])); }
-  tipOnce() {}
   setArmed(k) { this.armed = k; this.refreshButtons(); }
 
   /* ---------- hints ---------- */
@@ -407,9 +405,9 @@ export class PuzzleScreen {
     }
     app.fx.stands(); this.say(hold); this.setRivet('glad'); app.fx.yip(true);
     this.served = true; this.env.served = true;
-    const center = this.buildCenter(); this.q('#bmc')?.setAttribute('cx', center.x); this.q('#bmc')?.setAttribute('cy', center.y);
+    const center = this.buildCenter(); setBloom(this.el, 0, center.x, center.y);
     this.q('.figs').innerHTML = figures({ ...this.env, served: true }); this.env.served = true;
-    await new Promise((resolve) => this.anims.push(tween(1100, (t) => { this.q('#bmc')?.setAttribute('r', f1(Math.hypot(app.W, app.H) * 0.9 * t)); this.q('#warm')?.setAttribute('opacity', f1(t * 7) / 100); }, { ease: ease.outCubic, onDone: resolve })));
+    await new Promise((resolve) => this.anims.push(tween(1100, (t) => { setBloom(this.el, Math.hypot(app.W, app.H) * 0.9 * t); this.q('#warm')?.setAttribute('opacity', f1(t * 7) / 100); }, { ease: ease.outCubic, onDone: resolve })));
     if (this.dead) return;
     // the neighbour uses it
     const items = [...(p.given || []), ...this.pieces]; const act = actorFor(this.puzzle, this.pieces, this.G, { right: this.lay.sheet.x + this.lay.sheet.w, moveFigs: (t) => this.moveFigs(t), rock: (deg) => { this.q('#brk').style.transformOrigin = `${gx(this.G, 4)}px ${gy(this.G, 0.5)}px`; this.q('#brk').style.transform = `rotate(${deg}deg)`; } });

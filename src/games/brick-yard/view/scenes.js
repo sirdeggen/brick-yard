@@ -1,5 +1,5 @@
 // Title, opening, grown-ups note and the questions asked in pictures (docs 5.1, 6.8). Full-bleed drawings with real buttons on top.
-import { CHALK, CHALK_DIM, INK, PALETTE, Plate, f1, esc, rng } from './paper.js';
+import { CHALK, CHALK_DIM, INK, PALETTE, Plate, f1, esc, rng, bloomMasks, setBloom } from './paper.js';
 import { skyline, plate } from './backdrops.js';
 import { figureLayers, rivetSvg } from './figures.js';
 import { button, noteCard, stamp, frameSvg, ICONS } from './ui.js';
@@ -65,7 +65,7 @@ export class TitleScene {
     btns.push(button({ name: 'grown', label: 'GROWN-UPS', icon: 'grown', rect: R(L, B - 72, 108, 72), aria: 'A note for grown-ups', cls: 'small' }));
     const credit = `<text x="${f1(W / 2)}" y="${f1(H - 22 - ins.bottom)}" font-size="17" fill="${CHALK_DIM}" text-anchor="middle" opacity=".85">${esc(VOICE_CREDIT || '')}</text>`;
     app.root.innerHTML = `<div class="screen title${app.reduced ? ' reduced' : ''}" data-screen="title">
-<svg class="L bg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><defs>${gridPat('tg', 64, 0.1)}<mask id="bm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><circle id="bmc" cx="${W * 0.05}" cy="${H * 0.7}" r="${reduced() ? W * 1.4 : 0}" fill="url(#softwhite)"/></mask></defs>
+<svg class="L bg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><defs>${gridPat('tg', 64, 0.1)}${bloomMasks(W, H, W * 0.05, H * 0.7, reduced() ? W * 1.4 : 0)}</defs>
 ${back(W, H, 1, app.lite)}<rect width="${W}" height="${H}" fill="url(#tg)"/>
 <g class="sun"><g mask="url(#bm)">${sun.colour()}</g>${sun.chalk({ filter: 'chalk3' })}</g>
 <g class="skyline"><g mask="url(#bm)">${sk.colour}</g><g class="draw">${drawIn(sk.chalk)}</g></g>
@@ -76,7 +76,7 @@ ${ground}
 <g transform="translate(3 3)"><text x="${f1(tb.x + 24)}" y="${f1(ty)}" font-size="${fs}" textLength="${f1(tw)}" lengthAdjust="spacingAndGlyphs" fill="${SUN}" style="font-family:'Barlow Condensed';font-weight:700">BRICK YARD</text></g>
 <g filter="url(#chalk2)"><text x="${f1(tb.x + 24)}" y="${f1(ty)}" font-size="${fs}" textLength="${f1(tw)}" lengthAdjust="spacingAndGlyphs" fill="none" stroke="${CHALK}" stroke-width="2.6" stroke-linejoin="round" style="font-family:'Barlow Condensed';font-weight:700">BRICK YARD</text></g>
 <text x="${f1(tb.x + 28)}" y="${f1(tb.y + 32)}" font-size="19" fill="${CHALK}" fill-opacity=".85" style="font-family:'Barlow Condensed';font-weight:600;letter-spacing:.14em">ORCHARD ROW . NEIGHBOURS WELCOME</text>${sub}${compass}</g>
-<g class="actors"><g class="bob" id="titleAud"><g mask="url(#bm)">${A.colour}</g>${A.chalkFills}${A.lines}${A.faceChalk}</g></g>
+<g class="actors"><g class="bob" id="titleAud"><g mask="url(#bm)">${A.colour}</g>${A.chalkInv}${A.lines}${A.faceChalk}</g></g>
 <g id="titleRivet" transform="translate(0 0)">${rivetSvg(rX, gy + 2, rH, { state: 'sit', cls: 'sitter' })}</g>
 <rect width="${W}" height="${H}" fill="url(#vig)"/>${credit}</svg>
 <svg class="L frm" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${frameSvg(W, H, ins)}</svg>
@@ -88,7 +88,7 @@ ${ground}
     on('grown', () => app.openGrown());
     let lp = 0; const hit = q('#tblhit'); hit.addEventListener('pointerdown', () => { lp = setTimeout(() => app.openGrown(), 600); }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) hit.addEventListener(e, () => clearTimeout(lp));
     if (!reduced()) {
-      const bm = q('#bmc'); this.anims.push(tween(2600, (t) => bm.setAttribute('r', f1(W * 1.35 * t)), { ease: ease.inOutCubic, scaled: false }));
+      this.anims.push(tween(2600, (t) => setBloom(this.el, W * 1.35 * t), { ease: ease.inOutCubic, scaled: false }));
       const dr = this.el.querySelectorAll('.draw path'); if (dr.length) { this.el.classList.add('drawing'); this.anims.push(tween(2400, (t) => { this.el.style.setProperty('--draw', f1(1 - t)); }, { ease: ease.outCubic, scaled: false, onDone: () => this.el.classList.remove('drawing') })); }
     } else this.el.classList.add('still');
     app.say({ who: 'narrator', text: '' }); app.voicePrepare([app.lines.TITLE]);
@@ -125,7 +125,7 @@ export class OpeningScene {
       const ear = `<g filter="url(#chalk3)" fill="#F2D0B1" stroke="${CHALK}" stroke-width="3.2" stroke-linejoin="round"><path d="M${f1(ex)} ${f1(ey - er)}Q${f1(ex + er * 0.9)} ${f1(ey - er)} ${f1(ex + er * 0.8)} ${f1(ey)}Q${f1(ex + er * 0.7)} ${f1(ey + er * 0.7)} ${f1(ex + er * 0.2)} ${f1(ey + er * 0.9)}Q${f1(ex)} ${f1(ey + er * 1.2)} ${f1(ex - er * 0.25)} ${f1(ey + er * 0.7)}Q${f1(ex - er * 0.5)} ${f1(ey)} ${f1(ex)} ${f1(ey - er)}z"/><path d="M${f1(ex + er * 0.08)} ${f1(ey - er * 0.7)}Q${f1(ex + er * 0.55)} ${f1(ey - er * 0.7)} ${f1(ex + er * 0.5)} ${f1(ey - er * 0.1)}Q${f1(ex + er * 0.2)} ${f1(ey + er * 0.2)} ${f1(ex + er * 0.18)} ${f1(ey + er * 0.5)}" fill="none" stroke-width="2.6"/></g><g fill="none" stroke="${CHALK}" stroke-width="2.6" stroke-linecap="round" stroke-opacity=".8"><path d="M${f1(ex + er * 1.15)} ${f1(ey - er * 0.2)}q${f1(er * 0.18)} ${f1(er * 0.2)} 0 ${f1(er * 0.4)}M${f1(ex + er * 1.35)} ${f1(ey - er * 0.35)}q${f1(er * 0.3)} ${f1(er * 0.35)} 0 ${f1(er * 0.7)}"/></g>`;
       art = `<g><g transform="translate(${f1(px)} ${f1(py)})"><rect class="unroll" width="${f1(pw)}" height="${f1(ph)}" fill="#1B6FCB" stroke="${CHALK}" stroke-width="3"/><path d="M0 ${f1(ph * 0.5)}H${f1(pw)}M${f1(pw * 0.5)} 0V${f1(ph)}" stroke="${CHALK}" stroke-opacity=".25" stroke-width="1.4"/></g>${notes}${ear}<path d="M${f1(px)} ${f1(py)}q-30 ${f1(ph / 2)} 0 ${f1(ph)}" fill="none" stroke="${CHALK}" stroke-width="5"/></g>`;
     }
-    const bm = `<mask id="bm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><circle cx="${W * 0.7}" cy="${H * 0.6}" r="${W * 1.4}" fill="url(#softwhite)"/></mask>`;
+    const bm = bloomMasks(W, H, W * 0.7, H * 0.6, W * 1.4);
     const cap = this.captions[i];
     const nr = land ? R(L + 8, B - 120, Math.min(640, W * 0.62), 100) : R(L, B - 130, W - 2 * L, 110);
     const skip = R(Rr - 84, T + 84, 84, 84);

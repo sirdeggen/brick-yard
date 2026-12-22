@@ -33,7 +33,7 @@ export function actorFor(p, pieces, G, env = {}) {
     return mk(bird, 1100, (t, g) => { const x = gx0 + (tx - gx0) * t, arc = Math.sin(t * Math.PI) * c * 1.2, y = gy0 + (ty - gy0) * t - arc + Math.sin(t * 24) * 3 * (1 - t); place(g, x, y, (1 - t) * -8, t < 0.5 ? -1 : -1); });
   }
   if (use === 'view') { const x0 = gx(G, p.at.x), y0 = gy(G, 0); const tx = gx(G, (goal.x[0] + goal.x[1]) / 2), ty = gy(G, goal.y);
-    const L = figureLayers(p.at.who, 0, 0, 70, { pose: 'glad' }); return mk(`<g mask="url(#bm)">${L.colour}</g>${L.chalkFills}${L.lines}`, 1400, (t, g) => { const e = t < 0.7 ? t / 0.7 : 1; place(g, x0 + (tx - x0) * e, y0 + (ty - y0) * e - Math.sin(e * Math.PI) * c * 0.8, 0); }); }
+    const L = figureLayers(p.at.who, 0, 0, 70, { pose: 'glad' }); return mk(`<g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}`, 1400, (t, g) => { const e = t < 0.7 ? t / 0.7 : 1; place(g, x0 + (tx - x0) * e, y0 + (ty - y0) * e - Math.sin(e * Math.PI) * c * 0.8, 0); }); }
   if (use === 'hedgehog') { const room = goal; const x0 = gx(G, p.at.x), tx = gx(G, (room.x[0] + room.x[1]) / 2), y0 = gy(G, 0);
     const hh = `<g transform="scale(${c / 90})"><ellipse cx="0" cy="-14" rx="22" ry="14" fill="${cel('#FFC20E')}" stroke="${CHALK}" stroke-width="2"/><path d="M-22 -14q-6 -16 6 -22M-12 -26q-2 -14 10 -16M2 -28q4 -12 14 -10M14 -24q10 -6 14 2" stroke="${CHALK}" stroke-width="2.2" fill="none"/><circle cx="-14" cy="-10" r="2" fill="${INK}"/><ellipse cx="-24" cy="-8" rx="3" ry="2.4" fill="${INK}"/></g>`;
     return mk(hh, 1500, (t, g) => place(g, x0 + (tx - x0) * t, y0 + Math.abs(Math.sin(t * 14)) * -3, 0)); }

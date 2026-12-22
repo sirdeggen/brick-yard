@@ -177,7 +177,7 @@ export function figure(id, cx, gy, height, { pose = 'idle', state = 'colour', cl
 /** The same figure split into a colour layer and a line layer, for the bloom mask. */
 export function figureLayers(id, cx, gy, height, o = {}) {
   const s = personSvg(id, cx, gy, height, o);
-  return { colour: s.colour, chalkFills: s.chalkFills, lines: `<g filter="url(#chalk-fine)">${s.lines}</g>`, faceChalk: s.faceChalk };
+  return { colour: s.colour, chalkFills: s.chalkFills, chalkInv: `<g mask="url(#bmi)">${s.chalkFills}</g>`, lines: `<g filter="url(#chalk-fine)">${s.lines}</g>`, faceChalk: s.faceChalk };
 }
 
 // ---------------- Rivet ----------------

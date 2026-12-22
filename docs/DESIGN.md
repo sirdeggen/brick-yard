@@ -15,6 +15,22 @@ Player: Audrey, a very bright 5-year-old, early reader, iPad Safari home-screen 
 3. Build the sheet renderer and the drag interaction (section 3) with the recipes validated in `docs/proto/art-proto.html` (open it in Chrome and in WebKit; section 6 says what it proves).
 4. Everything else in the order of section 9.
 
+## Build status and corrections found while building
+
+Everything in this file is built in `src/games/brick-yard/` (see the file plan in 9.1; the few differences are listed here). `npm test`, `npm run build` and the acceptance gate pass. The corrections below changed the design where the build showed a flaw or a slip; the text of the sections they touch is still right in spirit.
+
+- **Solid ids in statics.** A fixed solid was numbered `s0, s1, ...` inside `contacts()`, the same names a piece could carry, and a piece called `s0` lost its contact with the ground. Solids are now `#s0, #s1, ...` (in `docs/proto/statics.mjs` and in the game). The verdict is also order independent (a test shuffles every stored solution and trap).
+- **Plumb for a roof over two walls (3.4).** The closed-form line of one brick is wrong for a roof that rests on two walls: it showed an orange "outside" line on a build that stands. `groupPlumb()` joins every brick that shares load into one structure and judges its balance point against the outer edges of all its feet. The auto plumb of sheet 1 and the tap plumb of later sheets both use it. The verdict is still the solver.
+- **The fall is pushed by the wind (3.5).** matter-js gets the same `gust x area` push as the statics, so a tower that statics says tips really tips (a perfectly straight column does not topple from gravity alone).
+- **PLUMB on sheet 1.** The line is drawn by itself there (`plumb: "auto"`), so the PLUMB button is not shown; the bar closes up.
+- **CLEAR** is its own 72 px button in the top bar (hold 600 ms, a chalk ring fills), not hidden behind RACK.
+- **Wind is drawn (3.8).** A puzzle with a gust shows a windsock (the cloth stands out more in a bigger gust) and chalk wind streaks, so the control of error exists before the press.
+- **Unit marks.** Long bricks carry a dotted mark at every cell so that "this one is three blocks wide" can be counted.
+- **Strip size (3.2).** In portrait the rack strip is as tall as its drawers need (one row for up to six kinds), so every puzzle keeps a cell of at least 64 px even with a status bar. A cube sheet in portrait puts the cube, TAKE and THAT'S IT on one row.
+- **Street.** Sheet 5 has two rows of lots (four behind, three in front, Rivet's lot last) so that no two plinths touch; the plinths take the colour of their job (orange, sunflower), plinths and trees go to colour as soon as something on the block is built, and plinth sizes follow the width of the layout she built. Hit areas are small and centred on the plinth.
+- **9.4 slip.** `verify.mjs` reads a DESIGN.md path, not `puzzles.js`. The test `brick-yard-puzzles.test.js` instead asserts that `src/games/brick-yard/data/puzzles.js` is exactly the JSON block in section 4, and runs every solution and trap through the shipped engine.
+- **Gate behaviour.** The play script waits on `state().ready` (false while a sheet is being drawn or a result is animating) instead of fixed sleeps.
+
 Decisions that were made once and must not be reopened:
 
 - The verdict of "does it stand" is decided by exact statics (a small linear program, section 3.6), never by a physics engine. `matter-js` only animates the fall of the pieces that statics says give way.

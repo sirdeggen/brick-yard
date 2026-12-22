@@ -54,7 +54,7 @@ export function feasible(A, b) {
 
 // ---------- contacts and the force LP ----------
 function flatTops(bodies, solids) {
-  const s = solids.map((q, i) => ({ id: `s${i}`, x: q.x, w: q.w, top: q.y + q.h, solid: true }));
+  const s = solids.map((q, i) => ({ id: `#s${i}`, x: q.x, w: q.w, top: q.y + q.h, solid: true }));
   for (const b of bodies) if (!b.tri && !b.noTop) s.push({ id: b.id, x: b.x, w: b.w, top: b.y + b.h, solid: false });
   return s;
 }
