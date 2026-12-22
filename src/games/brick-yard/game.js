@@ -1,11 +1,11 @@
 import './game.css';
-import { mountGame } from './play.js';
+import { createApp } from './app.js';
 
 export function mount(root, api) {
   let dev = null;
   if (import.meta.env.DEV) {
     const params = new URLSearchParams(location.search);
-    dev = params.get('yard') || params.get('brick');
+    dev = { sheet: params.get('sheet'), puzzle: params.get('puzzle'), screen: params.get('screen') };
   }
-  return mountGame(root, { ...api, dev });
+  return createApp(root, { ...api, dev });
 }

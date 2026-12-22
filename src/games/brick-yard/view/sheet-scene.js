@@ -1,0 +1,115 @@
+// The elevation sheet's drawing (docs 6.3): paper, light, grid, grain, folds, vignette, the backdrop plate, ground, solids,
+// water, need drawings, figures, frame, title block. Built as markup strings so it can be redrawn on every resize.
+import { CHALK, CHALK_DIM, INK, PALETTE, f1, esc } from './paper.js';
+import { plate } from './backdrops.js';
+import { figureLayers, rivetSvg } from './figures.js';
+import { frameSvg, titleBlock } from './ui.js';
+import { gx, gy, dimSvg, dimV } from './bricks.js';
+import { SHEET_NAMES } from '../state/session.js';
+import { CAST } from '../../../cast.js';
+
+const DASH = `stroke="${CHALK}" stroke-width="2.4" stroke-dasharray="7 9" stroke-linecap="round" fill="none"`;
+
+/** The need drawn as dotted chalk (what the neighbour asks for). Returns markup; also used to pulse on hint 1. */
+export function needSvg(p, G) {
+  let s = ''; const c = G.cell; const lab = (x, y, t, a = 'start') => `<text x="${f1(x)}" y="${f1(y)}" font-size="22" fill="${CHALK}" text-anchor="${a}">${esc(t)}</text>`;
+  for (const g of p.goals) {
+    if (g.type === 'reach') {
+      const x = gx(G, g.x[0]), y = gy(G, g.y + 1), w = (g.x[1] - g.x[0]) * c;
+      s += `<rect x="${f1(x + 3)}" y="${f1(y + 3)}" width="${f1(w - 6)}" height="${f1(c - 6)}" rx="8" ${DASH}/>` + lab(x + w + c * 0.62, y + c * 0.55, p.friend === 'hugh' ? 'eyes up here' : 'bluebird sits here');
+      s += dimV(G, g.x[1] + 0.3, 0, g.y, `${g.y}`);
+    } else if (g.type === 'room') {
+      const x = gx(G, g.x[0]), y = gy(G, g.y[1]), w = (g.x[1] - g.x[0]) * c, h = (g.y[1] - g.y[0]) * c;
+      s += `<rect x="${f1(x + 2)}" y="${f1(y + 2)}" width="${f1(w - 4)}" height="${f1(h - 4)}" rx="8" ${DASH}/>` + lab(x + w / 2, y - 10, 'room for the hedgehog', 'middle');
+    } else if (g.type === 'roof') {
+      const y = gy(G, g.minY); s += `<path d="M${f1(gx(G, g.x[0]))} ${f1(y)}H${f1(gx(G, g.x[1]))}" ${DASH}/>` + lab(gx(G, (g.x[0] + g.x[1]) / 2), y - 12, 'roof covers everyone', 'middle');
+    } else if (g.type === 'place') {
+      const k = p.id === 'crane' ? { w: 1, h: 1 } : { w: 1, h: 1 }; const x = gx(G, g.x[0]), y = gy(G, g.minY + k.h);
+      s += `<rect x="${f1(x + 3)}" y="${f1(y + 3)}" width="${f1((g.x[1] - g.x[0]) * c - 6)}" height="${f1(c * k.h - 6)}" rx="8" ${DASH}/>` + lab(x, y - 10, g.kind === 'bucket' ? 'the bucket hangs here' : 'sign goes here');
+    } else if (g.type === 'walk') {
+      const fy = gy(G, g.from[1]) - 6, ty = gy(G, g.to[1]) - 6; const x0 = gx(G, g.from[0]), x1 = gx(G, g.to[0]);
+      s += `<path d="M${f1(x0)} ${f1(fy - 14)}Q${f1((x0 + x1) / 2)} ${f1(Math.min(fy, ty) - 48)} ${f1(x1)} ${f1(ty - 14)}" ${DASH}/><path d="M${f1(x1)} ${f1(ty - 14)}v${f1(-34)}l22 8l-22 8" stroke="${CHALK}" stroke-width="2.4" fill="none"/>`;
+      const kp = (p.keepout || []).find((k) => k.y < 0 || p.id === 'ramp'); if (kp) s += dimSvg(G, kp.x, kp.x + kp.w, gy(G, 0) - c * 0.04 - 4, `gap ${kp.w}`, { above: true });
+    } else if (g.type === 'overhang') {
+      const x = gx(G, g.x); s += `<path d="M${f1(x)} ${f1(gy(G, 0))}V${f1(gy(G, 5.2))}" ${DASH}/><path d="M${f1(x)} ${f1(gy(G, 5.2))}l24 8l-24 8" stroke="${CHALK}" stroke-width="2.4" fill="none"/>` + lab(x + 10, gy(G, 5.9), 'lantern hangs here');
+    } else if (g.type === 'use') {
+      s += `<path d="M${f1(gx(G, 1))} ${f1(gy(G, 2))}H${f1(gx(G, 7))}" ${DASH}/>` + lab(gx(G, 4), gy(G, 2) - c * 0.1, 'level', 'middle');
+    }
+  }
+  for (const k of p.keepout || []) if (k.y >= 0) s += `<rect x="${f1(gx(G, k.x))}" y="${f1(gy(G, k.y + k.h))}" width="${f1(k.w * c)}" height="${f1(k.h * c)}" ${DASH} stroke-opacity=".6"/>`;
+  return `<g class="need">${s}</g>`;
+}
+
+function groundSvg(p, G, S) {
+  const c = G.cell; let s = ''; const g0 = gy(G, 0); const y1 = gy(G, p.grid.y0);
+  const left = gx(G, 0), right = gx(G, p.grid.w);
+  // water in keepout with y below the ground line
+  let water = '';
+  for (const k of p.keepout || []) if (k.y < 0) {
+    const wy = gy(G, Math.min(0, k.y + k.h)), wh = Math.abs(Math.min(0, k.y + k.h) - k.y) * c;
+    water += `<rect x="${f1(gx(G, k.x))}" y="${f1(wy)}" width="${f1(k.w * c)}" height="${f1(wh)}" fill="#4FC3E8" fill-opacity=".16"/>`;
+    for (let i = 0; i < Math.floor(wh / 14); i++) water += `<path class="wv" d="M${f1(gx(G, k.x) + 4 + (i % 2) * 14)} ${f1(wy + 10 + i * 14)}h${f1(k.w * c - 28)}" style="animation-delay:${(i * 0.37).toFixed(2)}s"/>`;
+  }
+  // solids
+  let sol = '';
+  for (const q of p.solids) {
+    if (q.w === 0) { sol += `<path d="M${f1(gx(G, q.x))} ${f1(gy(G, q.y + q.h))}l-14 24h28z" fill="#0A3C8C" stroke="${CHALK}" stroke-width="2.4"/>`; continue; }
+    const x = gx(G, q.x), y = gy(G, q.y + q.h), w = q.w * c, h = q.h * c;
+    sol += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#0A3C8C" fill-opacity=".62"/>`;
+    let hatch = ''; for (let t = -h; t < w; t += 17) hatch += `M${f1(x + Math.max(0, t))} ${f1(y + Math.max(0, -t))}L${f1(x + Math.min(w, t + h))} ${f1(y + Math.min(h, w - t))}`;
+    sol += `<path d="${hatch}" stroke="${CHALK}" stroke-opacity=".28" stroke-width="1.4" fill="none"/>`;
+    s += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"/>`;
+  }
+  // the ground line itself over flat solids (top edges)
+  let tops = ''; for (const q of p.solids) if (q.w > 0) tops += `M${f1(gx(G, q.x))} ${f1(gy(G, q.y + q.h))}h${f1(q.w * c)}`;
+  // ruler along y = ground, one tick per snap, a number per cell
+  let ruler = ''; let nums = ''; const snap = p.snap || 1; const sy = Math.max(g0, gy(G, p.grid.y0)) + 0; const ry = p.grid.y0 >= -1 ? g0 + c * 0.5 : g0 - c * 0.0;
+  const rulerY = p.grid.y0 >= -1 ? g0 + c * 0.32 : null;
+  if (rulerY != null) {
+    for (let x = 0; x <= p.grid.w + 1e-6; x += snap) { const major = Math.abs(x - Math.round(x)) < 1e-6; ruler += `M${f1(gx(G, x))} ${f1(rulerY)}v${major ? 12 : 6}`; if (major) nums += `<text x="${f1(gx(G, x))}" y="${f1(rulerY + 34)}" font-size="20" fill="${CHALK}" fill-opacity=".8" text-anchor="middle">${x}</text>`; }
+    ruler += `M${f1(left)} ${f1(rulerY)}H${f1(right)}`;
+  }
+  return `${water}${sol}<g filter="url(#chalk1)" fill="none" stroke="${CHALK}" stroke-linecap="round"><path d="${tops || `M${f1(left)} ${f1(g0)}h${f1(right - left)}`}" stroke-width="2.8"/><path d="${s ? '' : ''}${ruler}" stroke-width="1.6" stroke-opacity=".7"/><g stroke-width="2" stroke-opacity=".85">${s}</g></g>${nums}`;
+}
+
+/**
+ * @param env { W, H, lay, puzzle, sheetNo, served, bloom (0..1), lite, audrey: pose, nbr: pose, name, place }
+ * Returns { svg, center: {x,y} } where the figs group can be re-rendered with `figures(env)`.
+ */
+export function figures(env) {
+  const { lay, puzzle: p, served } = env; const G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell };
+  const nh = lay.land ? 150 : 124; const ah = lay.land ? 118 : 96; let s = '';
+  const g0 = lay.groundY; const add = (id, x, h, pose, opts = {}) => { const L = figureLayers(id, x, g0, h, { pose, ...opts }); s += `<g mask="url(#bm)">${L.colour}</g>${L.chalkFills}${L.lines}${served ? '' : L.faceChalk}`; };
+  const at = p.at ? gx(G, Math.min(p.grid.w - 0.5, p.at.x)) : gx(G, p.grid.w - 0.8);
+  const poseN = env.nbrPose || (served ? 'glad' : (env.wait === 'rain' ? 'rain' : env.wait === 'night' ? 'night' : 'idle'));
+  if (p.at?.who) add(p.at.who, at, nh * (CAST[p.at.who]?.grownUp ? 1.08 : 1), poseN);
+  if (p.also) add(p.also.who, gx(G, p.also.x), nh, served ? 'glad' : 'idle');
+  const ax = Math.max(lay.sheet.x + 40, gx(G, -0.0) + ah * 0.45);
+  s += `<g class="bob">`; { const L = figureLayers('audrey', lay.land ? lay.sheet.x + 56 : lay.sheet.x + 44, g0, ah, { pose: served ? 'glad' : env.audrey || 'work' }); s += `<g mask="url(#bm)">${L.colour}</g>${L.chalkFills}${L.lines}`; } s += `</g>`;
+  return s;
+}
+
+export function sheetScene(env) {
+  const { W, H, lay, puzzle: p, sheetNo } = env; const n = sheetNo; const pal = PALETTE[n]; const S = lay.sheet;
+  const G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell };
+  const pl = plate(n, S, G);
+  const grid = `<pattern id="gridm" width="${f1(G.cell / 4)}" height="${f1(G.cell / 4)}" patternUnits="userSpaceOnUse" x="${f1(G.x0)}" y="${f1(G.groundY)}"><path d="M${f1(G.cell / 4)} 0H0V${f1(G.cell / 4)}" fill="none" stroke="#BFE3FF" stroke-opacity=".07" stroke-width="1"/></pattern><pattern id="gridM" width="${f1(G.cell)}" height="${f1(G.cell)}" patternUnits="userSpaceOnUse" x="${f1(G.x0)}" y="${f1(G.groundY)}"><path d="M${f1(G.cell)} 0H0V${f1(G.cell)}" fill="none" stroke="#CDEBFF" stroke-opacity=".20" stroke-width="1.2"/></pattern>`;
+  const bc = env.bloomCenter || { x: S.x + S.w / 2, y: G.groundY - G.cell * 2 };
+  const R = Math.hypot(W, H) * 0.9 * (env.bloom ?? 0);
+  const mask = `<mask id="bm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><circle id="bmc" cx="${f1(bc.x)}" cy="${f1(bc.y)}" r="${f1(R)}" fill="url(#softwhite)"/></mask>`;
+  const sheetClip = `<clipPath id="sclip"><rect x="${f1(S.x)}" y="${f1(S.y)}" width="${f1(S.w)}" height="${f1(S.h)}"/></clipPath>`;
+  const place = (SHEET_NAMES[n] || '');
+  const tb = titleBlock(lay.title, `${place} . SHEET ${n}/5`, p.title || '', '1:20');
+  const rain = n === 2 ? '' : '';
+  const svg = `<svg class="L bg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" data-sheet="${n}"><defs>${grid}${mask}${sheetClip}</defs>
+<rect width="${W}" height="${H}" fill="url(#paper${n})"/><rect width="${W}" height="${H}" fill="url(#glow${n})"/>
+<g clip-path="url(#sclip)"><rect x="${f1(S.x)}" y="${f1(S.y)}" width="${f1(S.w)}" height="${f1(S.h)}" fill="url(#gridm)"/><rect x="${f1(S.x)}" y="${f1(S.y)}" width="${f1(S.w)}" height="${f1(S.h)}" fill="url(#gridM)"/>
+<g class="plate">${pl.chalk}<g mask="url(#bm)">${pl.colour}</g></g><g class="anim">${pl.anim}</g>
+<rect id="warm" x="${f1(S.x)}" y="${f1(S.y)}" width="${f1(S.w)}" height="${f1(S.h)}" fill="${pal.glow[0]}" opacity="${f1((env.bloom ?? 0) * 0.07 * 100) / 100}"/></g>
+${env.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mix-blend-mode:screen" opacity=".5"/>`}
+<path d="M${W / 2} 0V${H}M0 ${H / 2}H${W}" stroke="#04184A" stroke-opacity=".26" stroke-width="2"/><path d="M${W / 2 + 2} 0V${H}M0 ${H / 2 + 2}H${W}" stroke="#9FD6FF" stroke-opacity=".11" stroke-width="1.5"/>
+${groundSvg(p, G, S)}
+<g class="figs">${figures(env)}</g>
+<rect width="${W}" height="${H}" fill="url(#vig)"/>${tb}</svg>`;
+  return { svg, G };
+}
