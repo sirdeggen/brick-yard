@@ -99,7 +99,7 @@ export function sheetScene(env) {
   const mask = bloomMasks(W, H, bc.x, bc.y, R);
   const sheetClip = `<clipPath id="sclip"><rect x="${f1(S.x)}" y="${f1(S.y)}" width="${f1(S.w)}" height="${f1(S.h)}"/></clipPath>`;
   const place = (SHEET_NAMES[n] || '');
-  const tb = titleBlock(lay.title, `${place} . SHEET ${n}/5`, p.title || '', '1:20');
+  const tb = titleBlock(lay.title, lay.title.w < 260 ? `SHEET ${n}/5` : `${place} . SHEET ${n}/5`, p.title || '', lay.title.w < 260 ? '' : '1:20');
   const rain = n === 2 ? '' : '';
   const svg = `<svg class="L bg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" data-sheet="${n}"><defs>${grid}${mask}${sheetClip}</defs>
 <rect width="${W}" height="${H}" fill="url(#paper${n})"/><rect width="${W}" height="${H}" fill="url(#glow${n})"/>
