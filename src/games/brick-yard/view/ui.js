@@ -73,7 +73,7 @@ export function frameSvg(W, H, ins = {}) {
 /** The title block: ruled rectangle at the bottom right of a sheet. */
 export function titleBlock(rect, line1, line2, scale = '1:20') {
   const { x, y, w, h } = rect;
-  return `<g filter="url(#chalk4)" fill="none" stroke="${CHALK}" stroke-width="2.4"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"/><path d="M${f1(x)} ${f1(y + h * 0.5)}H${f1(x + w)}M${f1(x + w * 0.68)} ${f1(y + h * 0.5)}V${f1(y + h)}"/></g><text class="tb1" x="${f1(x + 10)}" y="${f1(y + h * 0.43)}" fill="${CHALK}">${esc(line1)}</text><text class="tb2" x="${f1(x + 10)}" y="${f1(y + h * 0.86)}" fill="${CHALK}">${esc(line2)}</text><text class="tb2" x="${f1(x + w * 0.68 + 10)}" y="${f1(y + h * 0.88)}" fill="${CHALK}">${scale}</text>`;
+  return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#06265E" fill-opacity=".93"/><g filter="url(#chalk4)" fill="none" stroke="${CHALK}" stroke-width="2.4"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"/><path d="M${f1(x)} ${f1(y + h * 0.5)}H${f1(x + w)}M${f1(x + w * 0.68)} ${f1(y + h * 0.5)}V${f1(y + h)}"/></g><text class="tb1" x="${f1(x + 10)}" y="${f1(y + h * 0.43)}" fill="${CHALK}">${esc(line1)}</text><text class="tb2" x="${f1(x + 10)}" y="${f1(y + h * 0.86)}" fill="${CHALK}">${esc(line2)}</text><text class="tb2" x="${f1(x + w * 0.68 + 10)}" y="${f1(y + h * 0.88)}" fill="${CHALK}">${scale}</text>`;
 }
 
 /** A small face for a choice card: skin, the hair colour and style from the cast list, eyes and a smile. */

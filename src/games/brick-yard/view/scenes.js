@@ -27,14 +27,14 @@ export class TitleScene {
   mount() {
     const app = this.app; const { W, H, ins } = app; const land = W > H; const s = app.session; const has = app.hasProgress();
     const L = ins.left + 16, Rr = W - ins.right - 16, T = ins.top + 16, B = H - ins.bottom - 16;
-    const gy = H * 0.8; const f = land ? Math.max(1, Math.min(W / 1024, H / 768)) : Math.max(1, Math.min(W / 768, H / 1024)); const c = (land ? 96 : Math.min(88, W / 9)) * f;
+    const gy = H * (land ? 0.8 : 0.7); const f = land ? Math.max(1, Math.min(W / 1024, H / 768)) : Math.max(1, Math.min(W / 768, H / 1024)); const c = (land ? 96 : Math.min(88, W / 9)) * f;
     const sunR = (land ? 0.07 : 0.075) * W; const sx = W * (land ? 0.8 : 0.78), sy = H * (land ? 0.2 : 0.14);
     const sk = skyline(W, H, gy, c); const sun = sunSymbol(sx, sy, sunR);
     // title block: ruled rectangle that carries the lettering
     const tb = land ? R(W * 0.07, H * 0.2, W * 0.53, H * 0.27) : R(W * 0.07, H * 0.17, W * 0.86, H * 0.17);
     const fs = (land ? 132 : 112) * f; const tw = tb.w - 48;
     const titleText = (x, y, extra = '') => `<text x="${f1(x)}" y="${f1(y)}" font-size="${fs}" textLength="${f1(tw)}" lengthAdjust="spacingAndGlyphs" style="font-family:'Barlow Condensed';font-weight:700" ${extra}>BRICK YARD</text>`;
-    const ty = tb.y + tb.h * 0.66;
+    const ty = tb.y + tb.h * 0.66; const kw = tb.w - 56; const kfs = kw < 470 ? 16 : 19; const ktl = kw < 470 ? `textLength="${f1(kw)}" lengthAdjust="spacingAndGlyphs"` : '';
     const sub = `<text x="${f1(tb.x + 28)}" y="${f1(tb.y + tb.h - 18)}" font-size="${land ? 34 : 30}" fill="${CHALK}" class="sub">Audrey builds.</text>`;
     const cx0 = tb.x + tb.w - 70, cy0 = tb.y + tb.h - 34;
     const compass = `<g filter="url(#chalk4)" fill="none" stroke="${CHALK}" stroke-width="2.4" stroke-linecap="round"><circle cx="${f1(cx0)}" cy="${f1(cy0 - 18)}" r="6"/><path d="M${f1(cx0)} ${f1(cy0 - 12)}L${f1(cx0 - 22)} ${f1(cy0 + 20)}M${f1(cx0)} ${f1(cy0 - 12)}L${f1(cx0 + 22)} ${f1(cy0 + 20)}M${f1(cx0 - 12)} ${f1(cy0 + 4)}H${f1(cx0 + 12)}"/><path d="M${f1(cx0 - 60)} ${f1(cy0 + 22)}A60 60 0 0 1 ${f1(cx0 + 60)} ${f1(cy0 + 22)}" stroke-dasharray="3 7" stroke-opacity=".6"/></g>`;
@@ -47,23 +47,23 @@ export class TitleScene {
     const rngf = rng(5);
     const ground = `<g filter="url(#chalk1)" fill="none" stroke="${CHALK}" stroke-linecap="round"><path d="M${f1(L)} ${f1(gy)}H${f1(Rr)}" stroke-width="2.8"/><path d="${Array.from({ length: Math.floor((Rr - L) / 22) }, (_, i) => `M${f1(L + i * 22)} ${f1(gy + 3)}l-9 13`).join('')}" stroke-width="1.6" stroke-opacity=".5"/></g>`;
     // figures
-    const aH = (land ? 300 : 340) * f; const aX = W * (land ? 0.72 : 0.3), rX = W * (land ? 0.6 : 0.66), rH = (land ? 150 : 170) * f;
+    const aH = (land ? 300 : 300) * f; const aX = W * (land ? 0.72 : 0.3), rX = W * (land ? 0.6 : 0.66), rH = (land ? 150 : 170) * f;
     const A = figureLayers('audrey', aX, gy, aH, { pose: 'idle' });
     this.figX = { aX, aH, gy };
     const btnY = land ? Math.round(H * 0.7) : Math.round(H * 0.84); const bw = land ? 300 : (W - 2 * L - 12) ;
     const btns = []; const n = s.settings;
     if (has) {
       const pw = Math.min(460, W - 2 * L); const px = (W - pw) / 2;
-      const cont = land ? R(L + 56, btnY, 300, 96) : R(px, H - 16 - ins.bottom - 230, pw, 96);
-      const ng = land ? R(cont.x + cont.w + 14, btnY + 6, 200, 84) : R(px, cont.y + 108, pw, 84);
+      const cont = land ? R(L + 56, btnY, 300, 96) : R(px, B - 72 - 12 - 96, pw, 96);
+      const ng = land ? R(cont.x + cont.w + 14, btnY + 6, 200, 84) : R(L + 108 + 10, B - 72, Rr - L - 118, 72);
       btns.push(button({ name: 'continue', label: 'CONTINUE', icon: null, rect: cont, primary: true, aria: `Continue, ${resumeLabel(s)}`, extra: `<em class="cap">${esc(resumeLabel(s))}</em>` }));
       btns.push(button({ name: 'new-game', label: 'NEW GAME', icon: 'replay', rect: ng }));
-    } else btns.push(button({ name: 'begin', label: 'BEGIN', rect: land ? R(L + 56, btnY, 280, 96) : R((W - 420) / 2, H - 16 - ins.bottom - 150, 420, 96), primary: true, aria: 'Begin' }));
+    } else btns.push(button({ name: 'begin', label: 'BEGIN', rect: land ? R(L + 56, btnY, 280, 96) : R((W - Math.min(300, W - 2 * L)) / 2, B - 72 - 12 - 96, Math.min(300, W - 2 * L), 96), primary: true, aria: 'Begin' }));
     btns.push(button({ name: 'home', label: 'HOME', icon: 'home', rect: R(L, T, 72, 72) }));
     btns.push(button({ name: 'sound', label: n.sound ? 'SOUND' : 'MUTED', icon: n.sound ? 'sound' : 'soundoff', rect: R(Rr - 72, T, 72, 72), aria: 'Sound effects' }));
     btns.push(button({ name: 'voice', label: n.voice ? 'VOICE' : 'SILENT', icon: n.voice ? 'speaker' : 'voiceoff', rect: R(Rr - 154, T, 72, 72), aria: 'Voice' }));
     btns.push(button({ name: 'grown', label: 'GROWN-UPS', icon: 'grown', rect: R(L, B - 72, 108, 72), aria: 'A note for grown-ups', cls: 'small' }));
-    const credit = `<text x="${f1(W / 2)}" y="${f1(H - 22 - ins.bottom)}" font-size="17" fill="${CHALK_DIM}" text-anchor="middle" opacity=".85">${esc(VOICE_CREDIT || '')}</text>`;
+    const credit = `<text x="${f1(land ? W / 2 : W / 2)}" y="${f1(land ? H - 22 - ins.bottom : B - 72 - 12 - 96 - 10)}" font-size="${land ? 17 : 14}" fill="${CHALK_DIM}" text-anchor="middle" opacity=".85">${esc(VOICE_CREDIT || '')}</text>`;
     app.root.innerHTML = `<div class="screen title${app.reduced ? ' reduced' : ''}" data-screen="title">
 <svg class="L bg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><defs>${gridPat('tg', 64, 0.1)}${bloomMasks(W, H, W * 0.05, H * 0.7, reduced() ? W * 1.4 : 0)}</defs>
 ${back(W, H, 1, app.lite)}<rect width="${W}" height="${H}" fill="url(#tg)"/>
@@ -75,7 +75,7 @@ ${ground}
 <g class="tblock" id="tbl">${dims}${plateBox}
 <g transform="translate(3 3)"><text x="${f1(tb.x + 24)}" y="${f1(ty)}" font-size="${fs}" textLength="${f1(tw)}" lengthAdjust="spacingAndGlyphs" fill="${SUN}" style="font-family:'Barlow Condensed';font-weight:700">BRICK YARD</text></g>
 <g filter="url(#chalk2)"><text x="${f1(tb.x + 24)}" y="${f1(ty)}" font-size="${fs}" textLength="${f1(tw)}" lengthAdjust="spacingAndGlyphs" fill="none" stroke="${CHALK}" stroke-width="2.6" stroke-linejoin="round" style="font-family:'Barlow Condensed';font-weight:700">BRICK YARD</text></g>
-<text x="${f1(tb.x + 28)}" y="${f1(tb.y + 32)}" font-size="19" fill="${CHALK}" fill-opacity=".85" style="font-family:'Barlow Condensed';font-weight:600;letter-spacing:.14em">ORCHARD ROW . NEIGHBOURS WELCOME</text>${sub}${compass}</g>
+<text x="${f1(tb.x + 28)}" y="${f1(tb.y + 32)}" font-size="${kfs}" ${ktl} fill="${CHALK}" fill-opacity=".85" style="font-family:'Barlow Condensed';font-weight:600;letter-spacing:.14em">ORCHARD ROW . NEIGHBOURS WELCOME</text>${sub}${compass}</g>
 <g class="actors"><g class="bob" id="titleAud"><g mask="url(#bm)">${A.colour}</g>${A.chalkInv}${A.lines}${A.faceChalk}</g></g>
 <g id="titleRivet" transform="translate(0 0)">${rivetSvg(rX, gy + 2, rH, { state: 'sit', cls: 'sitter' })}</g>
 <rect width="${W}" height="${H}" fill="url(#vig)"/>${credit}</svg>

@@ -28,13 +28,25 @@ export function slab(o, u, w, d, { thick = 14, grid = true } = {}) {
   return { fill: `<path d="${left}" fill="#072B6E"/><path d="${right}" fill="#0A3C8C"/><path d="M${top.map(pt).join('L')}z" fill="#1259B5" fill-opacity=".55"/>`, line: `<path d="${left}"/><path d="${right}"/><path d="M${top.map(pt).join('L')}z"/>`, grid: g, top };
 }
 /** The scale model of a solved layout: every brick extruded `depth` cells in z, placed with its lower left corner at tile (tx, tz). */
-export function modelSvg(o, u, layout, { tx, tz, s = 0.4, depth = 1.6, tags = false }) {
+export function modelSvg(o, u, layout, { tx, tz, s = 0.4, depth = 1.6, tags = false, colour = false }) {
   const items = layout.map((q) => ({ ...q })); const parts = [];
   for (const q of items.sort((a, b) => a.x - b.x || a.y - b.y)) {
     const k = KIND_SIZE[q.kind]; if (!k) continue;
-    parts.push(isoBox(o, u, tx + q.x * s, tz, Math.max(0, q.y) * s, k.w * s, depth * s, k.h * s, q.mat || 'white'));
+    parts.push(isoBox(o, u, tx + q.x * s, tz, Math.max(0, q.y) * s, k.w * s, depth * s, k.h * s, q.mat || 'white', colour ? bloomTone(q) : {}));
   }
   return parts;
+}
+export const TONES = {
+  orange: { top: '#FFB27A', left: '#FF6A13', right: '#C94A00' },
+  sun: { top: '#FFE88F', left: '#FFC20E', right: '#C98F00' },
+  white: { top: '#FFFFFF', left: '#E4DDC8', right: '#AEBBD3' },
+};
+/** What a finished brick blooms into: roofs and boards safety orange, posts and beams sunflower, blocks orange and sunflower in turn. */
+export function bloomTone(q) {
+  const m = q.mat || 'white'; if (m === 'gold') return TONES.sun; if (m === 'orange') return TONES.orange;
+  if (['plank', 'board', 'wedge', 'wedgeL', 'bucket', 'sign'].includes(q.kind)) return TONES.orange;
+  if (['post', 'beam', 'long', 'lamp'].includes(q.kind)) return TONES.sun;
+  return (Math.round(q.x) + Math.round(q.y)) % 2 ? TONES.sun : TONES.orange;
 }
 const KIND_SIZE = { block: { w: 1, h: 1 }, beam: { w: 2, h: 1 }, long: { w: 3, h: 1 }, plank: { w: 4, h: 1 }, board: { w: 6, h: 1 }, post: { w: 1, h: 2 }, wedge: { w: 2, h: 1 }, wedgeL: { w: 2, h: 1 }, sign: { w: 1, h: 1 }, bucket: { w: 1, h: 1 }, lamp: { w: 1, h: 1 } };
 export const outline = (parts) => `<g filter="url(#chalk3)" fill="none" stroke="${CHALK}" stroke-width="1.8" stroke-linejoin="round" stroke-opacity=".9">${parts.map((p) => p.line).join('')}</g>`;

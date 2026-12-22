@@ -24,7 +24,7 @@ const WINDS = [0, 0.15, 0.3];
 export function benchPuzzle(kind, state = {}) {
   const rivet = kind === 'rivet';
   return {
-    id: kind === 'rivet' ? 'rivet' : 'bench:elev', title: rivet ? "Rivet's house" : 'The free bench', chapter: 1, family: 'build', friend: null, idea: '', use: 'none',
+    id: kind === 'rivet' ? 'rivet' : 'bench:elev', title: rivet ? "Rivet's house" : 'The free bench', chapter: rivet ? 5 : 1, family: 'build', friend: null, idea: '', use: 'none',
     grid: { w: 10, h: rivet ? 6 : 7, y0: -1 }, snap: state.snap || 1, gust: state.gust || 0, plumb: 'tap', solids: [{ x: 0, y: -1, w: 10, h: 1 }], given: [], keepout: [], at: rivet ? { who: 'audrey', x: 8.6 } : null,
     rack: rivet ? [{ kind: 'block', n: 12 }, { kind: 'beam', n: 6 }, { kind: 'long', n: 3 }, { kind: 'plank', n: 3 }, { kind: 'post', n: 4 }, { kind: 'wedge', n: 2 }, { kind: 'wedgeL', n: 2 }] : BENCH_KINDS.map((k) => ({ kind: k, n: 99 })),
     goals: rivet ? [{ type: 'room', x: [3, 5], y: [0, 1] }] : [], solutions: [[]], traps: [], bench: kind,
@@ -39,6 +39,8 @@ export class PuzzleScreen {
     this.sheetNo = def.chapter || 1; this.anims = []; this.dead = false; this.rivetState = 'sit'; this.hintPlaced = 0;
   }
 
+  get phase() { return this._ph; }
+  set phase(v) { this._ph = v; if (v === 'build' && this.stale && !this.dead) setTimeout(() => { if (!this.dead && this.stale && this._ph === 'build') this.settle(); }, 0); }
   get kinds() { return this.bench ? (this.bench === 'rivet' ? this.p.rack.map((r) => r.kind) : BENCH_KINDS) : this.p.rack.map((r) => `${r.kind}/${r.mat || 'white'}`); }
   drawerList() { return this.bench ? this.kinds.map((k) => `${k}/${['sign', 'bucket', 'lamp'].includes(k) ? 'white' : this.mat}`) : this.kinds; }
   get puzzle() { return { ...this.p, snap: this.snapSet, gust: this.gustSet }; }
@@ -66,7 +68,7 @@ export class PuzzleScreen {
   /* ---------- drawing ---------- */
   build() {
     const app = this.app; const { W, H } = app; const lay = this.lay = this.layout(); const p = this.puzzle;
-    this.G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell };
+    this.G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell, sheet: lay.sheet };
     const env = { W, H, lay, puzzle: this.p, sheetNo: this.sheetNo, served: this.served, bloom: this.served ? 1 : 0, lite: app.lite, audrey: 'work', wait: this.waitKind(), bloomCenter: this.buildCenter() };
     const sc = sheetScene(env); this.env = env;
     const ui = this.uiHtml(lay);
@@ -98,7 +100,7 @@ export class PuzzleScreen {
 
   uiHtml(lay) {
     const c = lay.ctl; const a = this.app; const parts = [];
-    parts.push(button({ name: 'home', label: 'HOME', icon: 'home', rect: c.home }));
+    parts.push(button({ name: 'home', label: 'HOME', icon: 'home', rect: c.home }), button({ name: 'street', label: 'STREET', icon: 'street', rect: c.street, aria: 'Back to the street, your bricks are kept' }));
     parts.push(noteCard(this.noteText || '', lay.note));
     parts.push(button({ name: 'sound', label: this.soundLabel(), icon: this.soundIcon(), rect: c.sound, aria: 'Sound and voice' }));
     parts.push(button({ name: 'undo', label: 'UNDO', icon: 'undo', rect: c.undo }));
@@ -123,11 +125,16 @@ export class PuzzleScreen {
 
   drawerHtml(k, r, i) {
     const [kind, mat] = k.split('/'); const left = this.countLeft(k);
-    return `<button class="drawer" type="button" data-pt="rack:${esc(k)}" data-drawer="${esc(k)}" data-i="${i}" aria-label="${esc(nameOf(kind))}${mat !== 'white' ? ` ${mat}` : ''}${left < 90 ? `, ${left} left` : ''}" style="left:${f1(r.x)}px;top:${f1(r.y)}px;width:${f1(r.w)}px;height:${f1(r.h)}px">${drawerPicture(kind, mat, r.w, r.h - 24, this.sheetNo >= 2 || this.bench)}<span class="dn">${esc(nameOf(kind))}</span>${left < 90 ? `<b class="cnt">${left}</b>` : ''}</button>`;
+    return `<button class="drawer" type="button" data-pt="rack:${esc(k)}" data-drawer="${esc(k)}" data-i="${i}" aria-label="${esc(nameOf(kind, mat))}${left < 90 ? `, ${left} left` : ''}" style="left:${f1(r.x)}px;top:${f1(r.y)}px;width:${f1(r.w)}px;height:${f1(r.h)}px">${drawerPicture(kind, mat, r.w, r.h - 24, this.sheetNo >= 2 || this.bench)}<span class="dn"${this.bench ? ' style="font-size:16px;line-height:.95"' : nameOf(kind, mat).length > 11 ? ' style="font-size:16px"' : ''}>${esc(nameOf(kind, mat))}</span>${left < 90 ? `<b class="cnt">${left}</b>` : ''}</button>`;
   }
   countLeft(k) { if (this.bench && this.bench === 'elev') return 99; const left = rackLeft(this.puzzle, this.pieces); return left[k] ?? 0; }
   leverHtml(r) {
-    return `<button class="lever" type="button" data-pt="lever" aria-label="Let go: take the scaffold away" style="left:${f1(r.x)}px;top:${f1(r.y)}px;width:${f1(r.w)}px;height:${f1(r.h)}px"><svg viewBox="0 0 ${f1(r.w)} ${f1(r.h)}" width="${f1(r.w)}" height="${f1(r.h)}" aria-hidden="true"><g filter="url(#chalk-fine)" fill="#04204F" fill-opacity=".55" stroke="${CHALK}" stroke-width="3" stroke-linecap="round"><rect x="${f1(r.w - 66)}" y="6" width="38" height="${f1(r.h - 12)}" rx="19"/></g><path d="M${f1(r.w - 54)} 52l8 8l8 -8M${f1(r.w - 54)} 64l8 8l8 -8" stroke="${CHALK}" stroke-opacity=".6" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g class="handle"><circle cx="${f1(r.w - 47)}" cy="27" r="20" fill="#FFC20E" stroke="${CHALK}" stroke-width="3"/><circle cx="${f1(r.w - 47)}" cy="27" r="9" fill="none" stroke="#06265E" stroke-width="2.6"/></g></svg><span class="ll">LET GO</span></button>`;
+    const w = r.w, h = r.h; const slim = w < 130; const c = 12;
+    const plate = `M${c} 0H${f1(w)}V${f1(h - c)}L${f1(w - c)} ${f1(h)}H0V${c}z`;
+    const cx = slim ? w / 2 : w - 50, cy = slim ? 26 : h / 2 - 2; const rr = slim ? 21 : 26;
+    const track = slim ? `<rect x="${f1(cx - rr - 6)}" y="4" width="${f1(2 * rr + 12)}" height="${f1(h - 8)}" rx="${rr + 6}"/>` : `<rect x="${f1(cx - rr - 8)}" y="6" width="${f1(2 * rr + 16)}" height="${f1(h - 12)}" rx="${rr + 8}"/>`;
+    const chev = slim ? '' : `<path d="M${f1(cx - 8)} ${f1(h - 24)}l8 8l8 -8" stroke="${CHALK}" stroke-opacity=".7" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return `<button class="lever${slim ? ' slim' : ''}" type="button" data-pt="lever" aria-label="Let go: take the scaffold away" style="left:${f1(r.x)}px;top:${f1(r.y)}px;width:${f1(w)}px;height:${f1(h)}px"><svg viewBox="0 0 ${f1(w)} ${f1(h)}" width="${f1(w)}" height="${f1(h)}" aria-hidden="true"><path d="${plate}" transform="translate(4 5)" fill="#021A52" fill-opacity=".55"/><path d="${plate}" fill="#0A3C8C" fill-opacity=".95"/><path d="${plate}" fill="none" stroke="${CHALK}" stroke-width="3" filter="url(#chalk-fine)"/><g filter="url(#chalk-fine)" fill="#04204F" fill-opacity=".7" stroke="${CHALK}" stroke-width="2.4" stroke-linecap="round">${track}</g>${chev}<g class="handle"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${rr}" fill="#FF6A13" stroke="${CHALK}" stroke-width="3"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(rr * 0.42)}" fill="none" stroke="#06265E" stroke-width="3"/></g></svg><span class="ll">LET GO</span></button>`;
   }
   refreshButtons() {
     const q = (n) => this.q(`[data-pt="${n}"]`);
@@ -143,7 +150,9 @@ export class PuzzleScreen {
   renderPieces({ split = false } = {}) {
     const items = [...(this.p.given || []).map((g, i) => ({ ...g, id: g.id || `g${i}` })), ...this.pieces];
     const tags = this.sheetNo >= 2 || !!this.bench;
-    this.q('#brk').innerHTML = bricksSvg(items, this.G, { tag: tags, split });
+    // once the neighbour is served the bricks themselves bloom: a coloured copy shows through the growing circle
+    const colour = this.served && !split && items.length ? `<g mask="url(#bm)">${bricksSvg(items, this.G, { bloom: true, noId: true })}</g>` : '';
+    this.q('#brk').innerHTML = bricksSvg(items, this.G, { tag: tags, split }) + colour;
     this.q('#scf').innerHTML = (this.phase === 'build' || this.phase === 'rewind') && !this.served ? scaffoldSvg(items, this.G, this.p) : '';
     const sel = this.pieces.find((q) => q.id === this.sel);
     if (sel && this.phase === 'build') { const k = KINDS[sel.kind]; const x = gx(this.G, sel.x) - 5, y = gy(this.G, sel.y + k.h) - 5; this.q('#sel').innerHTML = `<g filter="url(#chalk2)" fill="none" stroke="#FFC20E" stroke-width="3" stroke-dasharray="9 6"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(k.w * this.G.cell + 10)}" height="${f1(k.h * this.G.cell + 10)}" rx="4"/></g>`; } else this.q('#sel').innerHTML = '';
@@ -276,7 +285,8 @@ export class PuzzleScreen {
   bindEvents() {
     this.off?.();
     const el = this.el; const app = this.app;
-    const press = (name, fn) => { const b = this.q(`[data-pt="${name}"]`); if (b) b.addEventListener('click', (e) => { if (this.phase === 'result' && !['home', 'sound'].includes(name)) return; app.fx.tick(); fn(e); }); };
+    const press = (name, fn) => { const b = this.q(`[data-pt="${name}"]`); if (b) b.addEventListener('click', (e) => { if (this.phase === 'result' && !['home', 'sound', 'street'].includes(name)) return; app.fx.tick(); fn(e); }); };
+    press('street', () => { if (this.phase !== 'result' && !(this.served && !this.history.length)) this.saveDraft(); app.toStreet(this.sheetNo); });
     press('home', () => app.home()); press('note', () => this.curLine && app.speak(this.curLine, true));
     press('sound', () => app.cycleSound(this));
     press('undo', () => this.undo()); press('plumb', () => this.togglePlumb());
@@ -300,9 +310,9 @@ export class PuzzleScreen {
     }
     // drag and tap on drawers and the sheet
     el.addEventListener('pointerdown', (e) => this.onDown(e));
-    this.mv = (e) => this.onMove(e); this.upf = (e) => this.onUp(e);
-    window.addEventListener('pointermove', this.mv); window.addEventListener('pointerup', this.upf); window.addEventListener('pointercancel', this.upf);
-    this.off = () => { window.removeEventListener('pointermove', this.mv); window.removeEventListener('pointerup', this.upf); window.removeEventListener('pointercancel', this.upf); };
+    this.mv = (e) => this.onMove(e); this.upf = (e) => this.onUp(e); this.cnf = (e) => this.onCancel(e);
+    window.addEventListener('pointermove', this.mv); window.addEventListener('pointerup', this.upf); window.addEventListener('pointercancel', this.cnf);
+    this.off = () => { window.removeEventListener('pointermove', this.mv); window.removeEventListener('pointerup', this.upf); window.removeEventListener('pointercancel', this.cnf); };
   }
   rebuildKeep() { const save = this.pieces; this.build(); this.pieces = save; this.renderPieces(); }
   togglePlumb() { this.plumb = !this.plumb; this.app.fx.plumb(); this.refreshButtons(); this.renderOverlay(); this.saveDraft(); if (this.plumb && !this.app.session.seen.tips.includes('plumb')) { this.app.session.seen.tips.push('plumb'); this.say('PLUMB_ON'); this.later(() => this.say('PLUMB_RULE'), 3800); } }
@@ -350,6 +360,7 @@ export class PuzzleScreen {
       return;
     }
     // finished a drag
+    if (d.src === 'tapplace') { this.renderOverlay(); this.refreshButtons(); return; }
     const over = this.inSheet(p); const res = over ? this.dropFromPointer(d.kind, p) : null;
     if (d.src === 'sheet') {
       if (res) { const q = { ...d.q, x: res.x, y: res.y }; this.pieces.push(q); this.sel = q.id; this.app.fx.tak(res.y + KINDS[d.kind].h); this.commit(); }
@@ -358,6 +369,16 @@ export class PuzzleScreen {
     } else if (res && this.countLeft(d.key) > 0) { this.place(d.kind, d.mat, res); } else { if (over) this.app.fx.bwup(); }
     this.renderOverlay(); this.refreshButtons();
   }
+  /** a system gesture took the finger: put a lifted brick back and place nothing */
+  onCancel(e) {
+    const d = this.drag; if (!d || e.pointerId !== d.id) return; this.drag = null; if (d.raf) cancelAnimationFrame(d.raf);
+    if (d.moved && d.src === 'sheet' && d.q) { this.pieces.push(d.orig ? { ...d.q, x: d.orig.x, y: d.orig.y } : d.q); this.history.pop(); this.renderPieces(); }
+    this.renderOverlay(); this.refreshButtons();
+  }
+  /** a resize or rotate that came while the screen was busy: rebuild once she is back at the build */
+  settle() { if (this.stale && this.phase === 'build') { this.stale = false; this.drag = null; this.rebuildKeep(); } }
+  /** the device turned while she looked at the result card: lay everything out again and put the card back */
+  relayout() { this.drag = null; this.stale = false; this.rebuildKeep(); if (this.phase === 'result') this.showResult(); }
   setArmed(k) { this.armed = k; this.refreshButtons(); }
 
   /* ---------- hints ---------- */
@@ -411,7 +432,7 @@ export class PuzzleScreen {
       await wait(1800); this.setRivet('sit'); this.phase = 'build'; this.outcome = null; this.renderPieces(); this.renderOverlay(); return;
     }
     app.fx.stands(); this.say(hold); this.setRivet('glad'); app.fx.yip(true);
-    this.served = true; this.env.served = true;
+    this.served = true; this.env.served = true; this.renderPieces();
     const center = this.buildCenter(); setBloom(this.el, 0, center.x, center.y);
     this.q('.figs').innerHTML = figures({ ...this.env, served: true }); this.env.served = true;
     await new Promise((resolve) => this.anims.push(tween(1100, (t) => { setBloom(this.el, Math.hypot(app.W, app.H) * 0.9 * t); this.q('#warm')?.setAttribute('opacity', f1(t * 7) / 100); }, { ease: ease.outCubic, onDone: resolve })));
@@ -477,14 +498,17 @@ export class PuzzleScreen {
   /* ---------- result, bench saving, small modals ---------- */
   showResult() {
     const app = this.app; const m = this.q('#modal'); const lay = this.lay; const W = app.W, H = app.H; const land = lay.land;
-    const w = land ? 640 : Math.min(704, W - 64), h = land ? 260 : 300; const x = (W - w) / 2, y = Math.min(H - h - 24, H * (land ? 0.58 : 0.6));
+    // the card docks where the rack is, so the finished build, the neighbour and the bloom stay in plain sight
+    const rk = lay.rack; const B = H - app.ins.bottom - 16;
+    const w = land ? rk.w : rk.w, h = land ? rk.h : Math.min(Math.max(rk.h, 250), H * 0.4); const x = rk.x, y = land ? rk.y : B - h;
     const sg = suggestions(app.session).filter((id) => id !== this.p.id); const next = sg.length ? byId(sg[0]) : null;
     const who = CAST[this.p.friend]?.name || 'a neighbour';
-    const nb = [];
-    nb.push(button({ name: 'street', label: 'STREET', icon: 'street', rect: { x: 24, y: h - 108, w: 196, h: 84 }, primary: true }));
-    if (next) nb.push(button({ name: 'next-job', label: `${CAST[next.friend]?.name || 'NEXT'}`.toUpperCase(), icon: 'next', rect: { x: 236, y: h - 108, w: 196, h: 84 }, aria: `Next: ${next.title}` }));
-    nb.push(button({ name: 'stay', label: 'STAY', icon: 'stay', rect: { x: next ? 448 : 236, y: h - 108, w: 168, h: 84 } }));
-    m.innerHTML = `<div class="card result" style="left:${f1(x)}px;top:${f1(y)}px;width:${w}px;height:${h}px">${stamp(`BUILT FOR ${who.toUpperCase()}`, 'big')}<p class="thx">${esc(this.curLine?.text || '')}</p>${nb.join('')}</div>`;
+    const nb = []; const names = [['street', 'STREET', 'street', true]]; if (next) names.push(['next-job', `${CAST[next.friend]?.name || 'NEXT'}`.toUpperCase(), 'next', false]); names.push(['stay', 'STAY', 'stay', false]);
+    const pad = land ? 14 : 18; const bw = land ? w - 2 * pad : Math.floor((w - 2 * pad - (names.length - 1) * 8) / names.length); const bh = land ? 72 : 76;
+    names.forEach(([n, lab, ic, pr], i) => { const r = land ? { x: pad, y: h - pad - (names.length - i) * (bh + 8) + 8, w: bw, h: bh } : { x: pad + i * (bw + 8), y: h - pad - bh, w: bw, h: bh }; nb.push(button({ name: n, label: lab, icon: ic, rect: r, primary: pr, aria: n === 'next-job' ? `Next: ${next.title}` : undefined })); });
+    const label = `BUILT FOR ${who.toUpperCase()}`; const sw = land ? w - 2 * pad : 200; const sh = land ? Math.round(sw * 0.36) : 72; const fs = Math.max(15, Math.min(24, Math.floor((sw - 40) / (label.length * 0.5))));
+    const st = stamp(label, 'dock').replace('<div class="stamp dock">', `<div class="stamp dock" style="left:${pad}px;top:${pad - 2}px;right:auto;width:${sw}px;height:${sh}px;font-size:${fs}px">`);
+    m.innerHTML = `<div class="card result dock" style="left:${f1(x)}px;top:${f1(y)}px;width:${f1(w)}px;height:${f1(h)}px">${st}<p class="thx" style="margin-top:${sh + pad + 6}px;max-width:100%;font-size:${land ? 22 : 24}px;min-width:0">${esc(this.curLine?.text || '')}</p>${nb.join('')}</div>`;
     m.hidden = false; m.classList.add('in'); this.phase = 'result'; app.fx.arrive();
     const go = (n, fn) => m.querySelector(`[data-pt="${n}"]`)?.addEventListener('click', fn);
     go('street', () => app.toStreet()); go('next-job', () => app.openJob(next.id)); go('stay', () => { m.hidden = true; m.classList.remove('in'); this.phase = 'build'; this.outcome = null; this.rung = 0; this.renderPieces(); this.renderOverlay(); this.setRivet('sit'); app.stayedOn(this); });

@@ -2,10 +2,11 @@
 // right face, hatch, a printed weight, a white chalk outline; then scaffold, plumb line, bracket and dimensions.
 import { KINDS, body } from '../engine/statics.js';
 import { MAT, CHALK, INK, f1, esc } from './paper.js';
+import { bloomTone, TONES } from './iso.js';
 
 export const DX = 0.26, DY = -0.2;
-const NAMES = { block: 'block', beam: 'beam', long: 'long beam', plank: 'plank', board: 'board', post: 'post', wedge: 'wedge', wedgeL: 'wedge', sign: 'bus sign', bucket: 'tile bucket', lamp: 'lamp' };
-export const nameOf = (k) => NAMES[k] || k;
+const NAMES = { block: 'block', beam: 'beam', long: 'long beam', plank: 'plank', board: 'board', post: 'post', wedge: 'wedge right', wedgeL: 'wedge left', sign: 'bus sign', bucket: 'bucket', lamp: 'lamp' };
+export const nameOf = (k, mat) => { const n = NAMES[k] || k; return mat === 'gold' && !['sign', 'bucket', 'lamp'].includes(k) ? `heavy ${n}` : mat === 'orange' && !['sign', 'bucket', 'lamp'].includes(k) ? `light ${n}` : n; };
 export const weightOf = (it) => body(it).mass;
 export const weightText = (m) => { const w = Math.round(m * 2) / 2; const i = Math.floor(w); return w < 1 ? '½' : w % 1 ? `${i}½` : String(w); };
 
@@ -15,7 +16,8 @@ export const gy = (G, y) => G.groundY - y * G.cell;
 
 /** One brick as { fill, line, label } strings in screen px. `o.tag` shows the printed weight. */
 export function brickParts(it, G, o = {}) {
-  const k = KINDS[it.kind]; const mat = MAT[it.mat || 'white'] || MAT.white; const m = it.mat || 'white';
+  const bt = o.bloom ? bloomTone(it) : null; const bm = bt === TONES.sun ? 'gold' : bt === TONES.orange ? 'orange' : 'white';
+  const k = KINDS[it.kind]; const m = o.bloom ? bm : (it.mat || 'white'); const mat = MAT[m] || MAT.white;
   const c = G.cell; const px = gx(G, it.x), pw = k.w * c, ph = k.h * c, py = gy(G, it.y + k.h);
   const dx = c * DX, dy = c * DY; const mis = 2;
   let fill = '', line = '', label = '';
@@ -58,7 +60,7 @@ export function brickParts(it, G, o = {}) {
   const top = `M${f1(px)} ${f1(py)}l${f1(dx)} ${f1(dy)}h${f1(pw)}l${f1(-dx)} ${f1(-dy)}z`;
   const side = `M${f1(px + pw)} ${f1(py)}l${f1(dx)} ${f1(dy)}v${f1(ph)}l${f1(-dx)} ${f1(-dy)}z`;
   fill += `<path d="${side}" fill="${mat.side}"/><path d="${top}" fill="${mat.top}"/><rect x="${f1(px + mis)}" y="${f1(py + mis)}" width="${f1(pw)}" height="${f1(ph)}" fill="url(#m-${m})"/>`;
-  if (mat.hatch) fill += `<rect x="${f1(px + mis)}" y="${f1(py + mis)}" width="${f1(pw)}" height="${f1(ph)}" fill="url(#${m === 'gold' ? 'hatch-gold' : 'dots-orange'})"/>`;
+  if (mat.hatch && !o.bloom) fill += `<rect x="${f1(px + mis)}" y="${f1(py + mis)}" width="${f1(pw)}" height="${f1(ph)}" fill="url(#${m === 'gold' ? 'hatch-gold' : 'dots-orange'})"/>`;
   // a soft bevel: light edge on the top-left of the front face
   fill += `<path d="M${f1(px + mis + 2)} ${f1(py + mis + ph - 2)}V${f1(py + mis + 2)}H${f1(px + mis + pw - 2)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>`;
   line += `<rect x="${f1(px)}" y="${f1(py)}" width="${f1(pw)}" height="${f1(ph)}"/><path d="${top}" stroke-opacity=".85"/><path d="${side}" stroke-opacity=".85"/>`;
@@ -84,7 +86,7 @@ export function bricksSvg(items, G, o = {}) {
   let fill = '', line = '', label = '';
   for (const it of order) {
     const p = brickParts(it, G, o);
-    fill += `<g data-id="${esc(it.id ?? '')}">${p.fill}</g>`; line += p.line; label += p.label;
+    fill += o.noId ? `<g>${p.fill}</g>` : `<g data-id="${esc(it.id ?? '')}">${p.fill}</g>`; line += p.line; label += p.label;
   }
   return `<g>${fill}</g><g filter="url(#chalk3)" fill="none" stroke="${CHALK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".95">${line}</g><g>${label}</g>`;
 }

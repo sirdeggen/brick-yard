@@ -54,7 +54,7 @@ ${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mi
 <path d="M${W / 2} 0V${H}M0 ${H / 2}H${W}" stroke="#04184A" stroke-opacity=".26" stroke-width="2"/>
 <g class="slab"><g>${sl.fill}</g><g filter="url(#chalk1)" fill="none" stroke="${CHALK}" stroke-width="2.6" stroke-linejoin="round">${sl.line}<path d="${sl.grid}" stroke-width="1.4" stroke-opacity=".45"/></g></g>
 <g class="figs">${this.figs()}</g>
-<rect width="${W}" height="${H}" fill="url(#vig)"/>${titleBlock(lay.title, `${SHEET_NAMES[4]} . SHEET 4/5`, this.p.title || '', '1:20')}</svg>`;
+<rect width="${W}" height="${H}" fill="url(#vig)"/>${lay.title ? titleBlock(lay.title, `${SHEET_NAMES[4]} . SHEET 4/5`, this.p.title || '', '1:20') : ''}</svg>`;
     app.root.innerHTML = `<div class="screen puzzle cubesheet sheet sheet4${app.reduced ? ' reduced' : ''}${this.builtOnce ? ' noroll' : ''}" data-screen="puzzle">${sceneSvg}
 <svg class="L rk" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${this.rackSvg(lay)}</svg>
 <svg class="L pcs" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="scf"></g><g id="brk"></g><g id="sel"></g></svg>
@@ -77,7 +77,7 @@ ${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mi
   }
   uiHtml(lay) {
     const c = lay.ctl; const parts = [];
-    parts.push(button({ name: 'home', label: 'HOME', icon: 'home', rect: c.home }), noteCard(this.noteText || '', lay.note));
+    parts.push(button({ name: 'home', label: 'HOME', icon: 'home', rect: c.home }), button({ name: 'street', label: 'STREET', icon: 'street', rect: c.street, aria: 'Back to the street, your cubes are kept' }), noteCard(this.noteText || '', lay.note));
     parts.push(button({ name: 'sound', label: this.soundLabel(), icon: this.soundIcon(), rect: c.sound, aria: 'Sound and voice' }), button({ name: 'undo', label: 'UNDO', icon: 'undo', rect: c.undo }), button({ name: 'clear', label: 'CLEAR', icon: 'trash', rect: c.clear }));
     if (c.hint) parts.push(button({ name: 'hint', label: 'HINT', icon: 'hint', rect: c.hint }));
     if (this.free) { parts.push(button({ name: 'save', label: 'SAVE', icon: 'save', rect: c.save }), button({ name: 'plans', label: 'PLANS', icon: 'plans', rect: c.plans })); }
@@ -102,7 +102,15 @@ ${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mi
     for (const c of this.cols) { const hh = this.h[c.z][c.x]; for (let y = 0; y < hh; y++) parts.push(isoBox(o, u, c.x, c.z, y, 1, 1, 1, 'white', { left: '#E4DDC8', right: '#AEBBD3', top: '#FFFFFF' })); }
     const fx = this.flash; let rings = '';
     if (fx) for (const c of fx) { const hh = this.h[c.z][c.x]; const t = proj(o, u, c.x + 0.5, c.z + 0.5, hh); rings += `<ellipse class="pulse-ring" cx="${f1(t.x)}" cy="${f1(t.y)}" rx="${f1(u * 0.8)}" ry="${f1(u * 0.5)}" fill="none" stroke="#FFC20E" stroke-width="3.4" stroke-dasharray="7 6"/>`; }
-    this.q('#brk').innerHTML = `<g>${parts.map((p) => p.fill).join('')}</g>${outline(parts)}${rings}`;
+    let bloom = '';
+    if (this.served && parts.length) {
+      // the finished cubes bloom: the left faces sunflower, the right faces orange, and a small house sits on the tallest column
+      const cp = []; for (const c of this.cols) { const hh = this.h[c.z][c.x]; for (let y = 0; y < hh; y++) cp.push(isoBox(o, u, c.x, c.z, y, 1, 1, 1, 'white', { left: '#FFC20E', right: '#E8590A', top: '#FFE88F' })); }
+      let best = null; for (const c of this.cols) { const hh = this.h[c.z][c.x]; if (hh > 0 && (!best || hh > best.hh || (hh === best.hh && c.x - c.z > best.c.x - best.c.z))) best = { c, hh }; }
+      if (best) { const { c, hh } = best; cp.push(isoBox(o, u, c.x + 0.16, c.z + 0.16, hh, 0.68, 0.68, 0.46, 'white', { left: '#FFFFFF', right: '#E4DDC8', top: '#FFFFFF' }), isoBox(o, u, c.x + 0.16, c.z + 0.16, hh + 0.2, 0.2, 0.05, 0.26, 'white', { left: '#FF6A13', right: '#C94A00', top: '#FF8A3D' }), isoBox(o, u, c.x - 0.04, c.z - 0.04, hh + 0.46, 1.08, 1.08, 0.12, 'white', { left: '#FF6A13', right: '#C94A00', top: '#FFB27A' })); }
+      bloom = `<g mask="url(#bm)"><g>${cp.map((p) => p.fill).join('')}</g>${outline(cp)}</g>`;
+    }
+    this.q('#brk').innerHTML = `<g>${parts.map((p) => p.fill).join('')}</g>${outline(parts)}${bloom}${rings}`;
     this.q('#scf').innerHTML = ''; this.q('#sel').innerHTML = '';
     this.renderDrawings(); this.refreshButtons();
   }
@@ -248,7 +256,7 @@ ${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mi
     await wait(dur(400)); if (this.dead) return; await this.stands();
   }
   async stands() {
-    const app = this.app; const p = this.p; app.fx.stands(); this.say(['HOLDS_A', 'HOLDS_B', 'HOLDS_C'][(this.attempt - 1) % 3]); this.setRivet('glad'); app.fx.yip(true); this.served = true;
+    const app = this.app; const p = this.p; app.fx.stands(); this.say(['HOLDS_A', 'HOLDS_B', 'HOLDS_C'][(this.attempt - 1) % 3]); this.setRivet('glad'); app.fx.yip(true); this.served = true; this.renderPieces();
     this.q('.figs').innerHTML = this.figs();
     await new Promise((resolve) => this.anims.push(tween(1100, (t) => { setBloom(this.el, Math.hypot(app.W, app.H) * 0.9 * t); }, { ease: ease.outCubic, onDone: resolve })));
     if (this.dead) return;

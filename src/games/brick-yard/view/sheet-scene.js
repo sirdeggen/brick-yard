@@ -12,11 +12,22 @@ const DASH = `stroke="${CHALK}" stroke-width="2.4" stroke-dasharray="7 9" stroke
 
 /** The need drawn as dotted chalk (what the neighbour asks for). Returns markup; also used to pulse on hint 1. */
 export function needSvg(p, G) {
-  let s = ''; const c = G.cell; const lab = (x, y, t, a = 'start') => `<text x="${f1(x)}" y="${f1(y)}" font-size="22" fill="${CHALK}" stroke="#0A3C8C" stroke-width="5" stroke-linejoin="round" paint-order="stroke" text-anchor="${a}">${esc(t)}</text>`;
+  let s = ''; const c = G.cell; const SB = G.sheet;
+  // a label stays inside the sheet: it flips to the other side of its box, or slides, before it would cross an edge
+  const lab = (x, y, t, a = 'start', alt) => {
+    const w = t.length * 10.8;
+    if (SB) {
+      const lo = SB.x + 10, hi = SB.x + SB.w - 10;
+      if (a === 'start' && x + w > hi) { if (alt != null && alt - w >= lo) { x = alt; a = 'end'; } else x = Math.max(lo, hi - w); }
+      else if (a === 'end' && x - w < lo) { if (alt != null && alt + w <= hi) { x = alt; a = 'start'; } else x = Math.min(hi, lo + w); }
+      else if (a === 'middle') x = Math.max(lo + w / 2, Math.min(hi - w / 2, x));
+    }
+    return `<text x="${f1(x)}" y="${f1(y)}" font-size="22" fill="${CHALK}" stroke="#0A3C8C" stroke-width="6" stroke-linejoin="round" paint-order="stroke" text-anchor="${a}">${esc(t)}</text>`;
+  };
   for (const g of p.goals) {
     if (g.type === 'reach') {
       const x = gx(G, g.x[0]), y = gy(G, g.y + 1), w = (g.x[1] - g.x[0]) * c;
-      s += `<rect x="${f1(x + 3)}" y="${f1(y + 3)}" width="${f1(w - 6)}" height="${f1(c - 6)}" rx="8" ${DASH}/>` + lab(x + w + c * 0.62, y + c * 0.55, p.friend === 'hugh' ? 'eyes up here' : 'bluebird sits here');
+      s += `<rect x="${f1(x + 3)}" y="${f1(y + 3)}" width="${f1(w - 6)}" height="${f1(c - 6)}" rx="8" ${DASH}/>` + lab(x + w + c * 0.62, y + c * 0.55, p.friend === 'hugh' ? 'eyes up here' : 'bluebird sits here', 'start', x - c * 0.3);
       s += dimV(G, g.x[1] + 0.3, 0, g.y, `${g.y}`);
     } else if (g.type === 'room') {
       const x = gx(G, g.x[0]), y = gy(G, g.y[1]), w = (g.x[1] - g.x[0]) * c, h = (g.y[1] - g.y[0]) * c;
@@ -25,7 +36,7 @@ export function needSvg(p, G) {
       const y = gy(G, g.minY); s += `<path d="M${f1(gx(G, g.x[0]))} ${f1(y)}H${f1(gx(G, g.x[1]))}" ${DASH}/>` + lab(gx(G, (g.x[0] + g.x[1]) / 2), y - 12, 'roof covers everyone', 'middle');
     } else if (g.type === 'place') {
       const k = p.id === 'crane' ? { w: 1, h: 1 } : { w: 1, h: 1 }; const x = gx(G, g.x[0]), y = gy(G, g.minY + k.h);
-      s += `<rect x="${f1(x + 3)}" y="${f1(y + 3)}" width="${f1((g.x[1] - g.x[0]) * c - 6)}" height="${f1(c * k.h - 6)}" rx="8" ${DASH}/>` + lab(x, y - 10, g.kind === 'bucket' ? 'the bucket hangs here' : 'sign goes here');
+      s += `<rect x="${f1(x + 3)}" y="${f1(y + 3)}" width="${f1((g.x[1] - g.x[0]) * c - 6)}" height="${f1(c * k.h - 6)}" rx="8" ${DASH}/>` + lab(x, y - 10, g.kind === 'bucket' ? 'the bucket hangs here' : 'sign goes here', 'start', x + (g.x[1] - g.x[0]) * c);
     } else if (g.type === 'walk') {
       const fy = gy(G, g.from[1]) - 6, ty = gy(G, g.to[1]) - 6; const x0 = gx(G, g.from[0]), x1 = gx(G, g.to[0]);
       s += `<path d="M${f1(x0)} ${f1(fy - 14)}Q${f1((x0 + x1) / 2)} ${f1(Math.min(fy, ty) - 48)} ${f1(x1)} ${f1(ty - 14)}" ${DASH}/><path d="M${f1(x1)} ${f1(ty - 14)}v${f1(-34)}l22 8l-22 8" stroke="${CHALK}" stroke-width="2.4" fill="none"/>`;
@@ -77,7 +88,7 @@ function groundSvg(p, G, S) {
  * Returns { svg, center: {x,y} } where the figs group can be re-rendered with `figures(env)`.
  */
 export function figures(env) {
-  const { lay, puzzle: p, served } = env; const G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell };
+  const { lay, puzzle: p, served } = env; const G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell, sheet: lay.sheet };
   const nh = lay.land ? 150 : 124; const ah = lay.land ? 118 : 96; let s = '';
   const g0 = lay.groundY; const add = (id, x, h, pose, opts = {}) => { const L = figureLayers(id, x, g0, h, { pose, ...opts }); s += `<g data-fig="${id}"><g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}${served ? '' : L.faceChalk}</g>`; };
   const at = p.at ? gx(G, Math.min(p.grid.w - 0.5, p.at.x)) : gx(G, p.grid.w - 0.8);
@@ -91,7 +102,7 @@ export function figures(env) {
 
 export function sheetScene(env) {
   const { W, H, lay, puzzle: p, sheetNo } = env; const n = sheetNo; const pal = PALETTE[n]; const S = lay.sheet;
-  const G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell };
+  const G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell, sheet: lay.sheet };
   const pl = plate(n, S, G);
   const grid = `<pattern id="gridm" width="${f1(G.cell / 4)}" height="${f1(G.cell / 4)}" patternUnits="userSpaceOnUse" x="${f1(G.x0)}" y="${f1(G.groundY)}"><path d="M${f1(G.cell / 4)} 0H0V${f1(G.cell / 4)}" fill="none" stroke="#BFE3FF" stroke-opacity=".07" stroke-width="1"/></pattern><pattern id="gridM" width="${f1(G.cell)}" height="${f1(G.cell)}" patternUnits="userSpaceOnUse" x="${f1(G.x0)}" y="${f1(G.groundY)}"><path d="M${f1(G.cell)} 0H0V${f1(G.cell)}" fill="none" stroke="#CDEBFF" stroke-opacity=".20" stroke-width="1.2"/></pattern>`;
   const bc = env.bloomCenter || { x: S.x + S.w / 2, y: G.groundY - G.cell * 2 };
@@ -99,7 +110,7 @@ export function sheetScene(env) {
   const mask = bloomMasks(W, H, bc.x, bc.y, R);
   const sheetClip = `<clipPath id="sclip"><rect x="${f1(S.x)}" y="${f1(S.y)}" width="${f1(S.w)}" height="${f1(S.h)}"/></clipPath>`;
   const place = (SHEET_NAMES[n] || '');
-  const tb = titleBlock(lay.title, lay.title.w < 260 ? `SHEET ${n}/5` : `${place} . SHEET ${n}/5`, p.title || '', lay.title.w < 260 ? '' : '1:20');
+  const tb = !lay.title ? '' : titleBlock(lay.title, lay.title.w < 260 ? `SHEET ${n}/5` : `${place} . SHEET ${n}/5`, p.title || '', lay.title.w < 260 ? '' : '1:20');
   const rain = n === 2 ? '' : '';
   const svg = `<svg class="L bg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" data-sheet="${n}"><defs>${grid}${mask}${sheetClip}</defs>
 <rect width="${W}" height="${H}" fill="url(#paper${n})"/><rect width="${W}" height="${H}" fill="url(#glow${n})"/>

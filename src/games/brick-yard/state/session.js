@@ -25,7 +25,11 @@ export const sheetOf = (id) => byId(id)?.chapter ?? 1;
 export const allBuilt = (s) => PUZZLES.every((p) => isBuilt(s, p.id));
 export function resumeLabel(s) {
   const names = ['', 'Orchard Row', 'The bus stop', 'Willow Creek', 'Oak Hill', 'The big wind'];
-  return `Sheet ${s.scene.sheet} . ${names[s.scene.sheet] || ''}`;
+  const sc = s.scene || {};
+  if (sc.screen === 'puzzle' && sc.puzzle) { const p = byId(sc.puzzle); if (p) return p.title; }
+  if (sc.screen === 'bench') return sc.bench === 'rivet' ? "Rivet's house" : 'The free bench';
+  if (sc.screen === 'ending') return "Rivet's lot";
+  return `Sheet ${sc.sheet || 1} . ${names[sc.sheet || 1] || ''}`;
 }
 export const SHEET_NAMES = ['', 'ORCHARD ROW', 'THE BUS STOP', 'WILLOW CREEK', 'OAK HILL', 'ORCHARD ROW, NIGHT'];
 export const SHEET_PLACE = ['', 'Orchard Row, dawn', 'The bus stop, rain', 'Willow Creek, noon', 'Oak Hill, dusk', 'Orchard Row, night wind'];

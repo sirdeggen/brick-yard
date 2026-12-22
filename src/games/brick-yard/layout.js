@@ -29,9 +29,13 @@ export function screenLayout(W, H, ins = {}, o = {}) {
   const sizes = { hint: 84 };
   const lay = { W, H, land, mode, L, R, T, B, ctl: {} };
   lay.ctl.home = rect(L, T, BTN, BTN);
-  const topLeft = L + BTN + 12;
-  const bar = flowRight(names, R, topLeft + (land ? 220 : 0), T, sizes);
+  // HOME and STREET: beside the note on a wide screen, in the same flow as the other buttons on a tall one
+  const topLeft = land ? L + 2 * (BTN + 12) : L + BTN + 12;
+  lay.ctl.street = rect(L + BTN + 12, T, BTN, BTN);
+  const flow = land ? names : [...names, 'street', 'home'];
+  const bar = flowRight(flow, R, land ? topLeft + 220 : L, T, sizes);
   Object.assign(lay.ctl, bar.out);
+  if (!land) lay.ctl.street = bar.out.street;
   const barH = bar.rows * (BTN + 8) - 8;
   const top = T + barH + 8;
   const rackW = 236;
@@ -44,7 +48,7 @@ export function screenLayout(W, H, ins = {}, o = {}) {
     lay.sheet = rect(sx, top, R - rackW - 12 - sx, B - top);
     if (lay.sheet.x > L) lay.drawings = [0, 1, 2].map((k) => rect(L, top + k * 162, 220, 150));
     // drawers: two columns of 104 x 88, three columns on a bench
-    const cols = bench ? 3 : 2; const dw = bench ? 72 : 104; const dh = bench ? 84 : 88;
+    const cols = bench ? 3 : 2; const dw = bench ? 72 : 104; const dh = bench ? 70 : 88;
     lay.drawers = Array.from({ length: kinds }, (_, k) => rect(lay.rack.x + 8 + (k % cols) * (dw + 8), lay.rack.y + 8 + Math.floor(k / cols) * (dh + 6), dw, dh));
     const rows = Math.ceil(kinds / cols);
     const py = lay.rack.y + 8 + rows * (dh + 6) + 6;
@@ -58,7 +62,7 @@ export function screenLayout(W, H, ins = {}, o = {}) {
     const cube = mode === 'cubes' || mode === 'benchCubes';
     const dw0 = bench ? 72 : 104; const dh0 = bench ? 84 : 88; const per0 = Math.max(1, Math.floor((R - L) / (dw0 + 8)));
     const narrow = R - L < 560; const rows0 = Math.ceil(kinds / per0);
-    const strip = cube ? 100 : narrow ? BTN + 8 + 84 + 8 + rows0 * (dh0 + 6) + 6 : 84 + 8 + rows0 * (dh0 + 6) + 6; const sTop = B - strip;
+    const strip = cube ? 100 : narrow ? BTN + 8 + rows0 * (dh0 + 6) + 6 : 84 + 8 + rows0 * (dh0 + 6) + 6; const sTop = B - strip;
     lay.rack = rect(L, sTop, R - L, strip);
     lay.sheet = rect(L, top + BTN + 8 + (cube ? 176 : 0), R - L, sTop - 8 - (top + BTN + 8) - (cube ? 176 : 0));
     if (cube) { const dw = (R - L - 16) / 3; lay.drawings = [0, 1, 2].map((k) => rect(L + k * (dw + 8), top + BTN + 8, dw, 168)); }
@@ -69,12 +73,21 @@ export function screenLayout(W, H, ins = {}, o = {}) {
       lay.lever = rect(R - lw - 6, sTop + 8, lw, 84); lay.rivet = { x: L + 124 + BTN + 70, y: sTop + 96, size: 88, ok: R - L >= 620 };
     } else {
       const dw = dw0, dh = dh0; const per = per0;
-      const leverY = narrow ? sTop + BTN + 8 : sTop; const rowY = (narrow ? leverY : sTop) + 84 + 8;
-      lay.drawers = Array.from({ length: kinds }, (_, k) => rect(L + (k % per) * (dw + 8), rowY + Math.floor(k / per) * (dh + 6), dw, dh));
-      lay.piece = { left: rect(L, sTop, BTN, BTN), right: rect(L + BTN + 8, sTop, BTN, BTN), flip: rect(L + 2 * (BTN + 8), sTop, BTN, BTN), rack: rect(L + 3 * (BTN + 8), sTop, BTN, BTN) };
-      lay.take = lay.piece.rack;
-      lay.lever = narrow ? rect(L, leverY, R - L, 84) : rect(R - 190, sTop, 190, 84);
-      lay.rivet = { x: L + 4 * (BTN + 8) + 52, y: sTop + 86, size: 96, ok: R - L >= 620 };
+      if (narrow) {
+        // a phone: the four piece buttons and a slim lever share one row, the drawers sit under them
+        const pw = 64; const rowY = sTop + BTN + 8;
+        lay.drawers = Array.from({ length: kinds }, (_, k) => rect(L + (k % per) * (dw + 8), rowY + Math.floor(k / per) * (dh + 6), dw, dh));
+        lay.piece = { left: rect(L, sTop, pw, BTN), right: rect(L + pw + 8, sTop, pw, BTN), flip: rect(L + 2 * (pw + 8), sTop, pw, BTN), rack: rect(L + 3 * (pw + 8), sTop, pw, BTN) };
+        lay.take = lay.piece.rack; lay.lever = rect(L + 4 * (pw + 8), sTop, R - L - 4 * (pw + 8), BTN);
+        lay.rivet = { x: 0, y: 0, size: 0, ok: false };
+      } else {
+        const leverY = sTop; const rowY = sTop + 84 + 8;
+        lay.drawers = Array.from({ length: kinds }, (_, k) => rect(L + (k % per) * (dw + 8), rowY + Math.floor(k / per) * (dh + 6), dw, dh));
+        lay.piece = { left: rect(L, sTop, BTN, BTN), right: rect(L + BTN + 8, sTop, BTN, BTN), flip: rect(L + 2 * (BTN + 8), sTop, BTN, BTN), rack: rect(L + 3 * (BTN + 8), sTop, BTN, BTN) };
+        lay.take = lay.piece.rack;
+        lay.lever = rect(R - 190, leverY, 190, 84);
+        lay.rivet = { x: L + 4 * (BTN + 8) + 52, y: sTop + 86, size: 96, ok: R - L >= 620 };
+      }
     }
   }
   // the sheet grid
@@ -85,7 +98,7 @@ export function screenLayout(W, H, ins = {}, o = {}) {
     const topPad = (s.h - g.h * lay.cell) / 2;
     lay.groundY = s.y + topPad + (g.h + g.y0) * lay.cell;
   }
-  const tw = Math.min(300, lay.sheet.w * 0.42); lay.title = rect(lay.sheet.x + lay.sheet.w - tw - 10, lay.sheet.y + 10, tw, 58);
+  const tw = Math.min(300, lay.sheet.w * 0.42); lay.title = !land && W < 480 ? null : rect(lay.sheet.x + lay.sheet.w - tw - 10, lay.sheet.y + 10, tw, 58);
   return lay;
 }
 

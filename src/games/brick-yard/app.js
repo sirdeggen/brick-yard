@@ -79,7 +79,7 @@ export function createApp(root, { audio, onHome, dev = null }) {
     app.toStreet(sc.sheet);
   };
   app.askNewGame = () => askModal(app, { line: LINES.NEWGAME, yes: 'ERASE, START NEW', no: 'KEEP MY STREET', pic: 'torn', yesIcon: 'erase', noIcon: 'keep' }, (ok) => {
-    if (!ok) return; app.session = freshSession(); app.solvedThisVisit = 0; app.sittingSheets = 0; app.restShown = new Set(); app.save(); show(new OpeningScene(app));
+    if (!ok) return; const keep = { ...app.session.settings }; app.session = freshSession(); app.session.settings = { ...app.session.settings, ...keep }; app.waiting = new Set(); app.solvedThisVisit = 0; app.sittingSheets = 0; app.restShown = new Set(); app.save(); show(new OpeningScene(app));
   });
   app.ask = (cfg, cb) => askModal(app, cfg, cb);
   app.openGrown = () => grownModal(app);
@@ -101,7 +101,7 @@ export function createApp(root, { audio, onHome, dev = null }) {
     show(new PuzzleScreen(app, def));
   };
   app.openPlans = (opts) => show(new PlansScene(app, opts || {}));
-  app.showEnding = () => show(new EndingScene(app));
+  app.showEnding = (o) => show(new EndingScene(app, o));
   app.finishRivet = (pieces) => { app.session.rivet = pieces; delete app.session.draft.rivet; app.save(); app.showEnding({ house: true }); };
 
   /* ---- progress ---- */
@@ -132,13 +132,13 @@ export function createApp(root, { audio, onHome, dev = null }) {
     state: () => JSON.parse(JSON.stringify(hookState())),
     solution: () => { const r = app.screen?.solution?.(); return r ? JSON.parse(JSON.stringify(r)) : null; },
     nextStep: () => { const r = app.screen?.stepScreen?.(); return r ? JSON.parse(JSON.stringify(r)) : null; },
-    point: (name) => { const lp = app.screen?.pointOf?.(name); if (lp) return lp; const el = root.querySelector(`[data-pt="${CSS.escape(name)}"]`); return el ? rectOf(el) : null; },
+    point: (name) => { const lp = app.screen?.pointOf?.(name); if (lp) return lp; const sel = `[data-pt="${CSS.escape(name)}"]`; const el = root.querySelector(`#modal:not([hidden]) ${sel}`) || root.querySelector(sel); return el ? rectOf(el) : null; },
     cell: (x, y) => app.screen?.cellPoint?.(x, y) || null,
     sheet: () => app.screen?.sheetMap?.() || null,
   };
 
   /* ---- layout changes ---- */
-  let rt = 0; const onResize = () => { clearTimeout(rt); rt = setTimeout(() => { measure(); if (app.screen?.build && app.screen.phase === 'build') app.screen.build(); else if (app.screen?.resize) app.screen.resize(); else if (app.screen?.mount && !app.screen.phase) app.screen.mount(); }, 140); };
+  let rt = 0; const onResize = () => { clearTimeout(rt); rt = setTimeout(() => { measure(); const sc = app.screen; if (sc?.build && sc.phase === 'build') sc.build(); else if (sc?.build && sc.phase === 'result') sc.relayout(); else if (sc?.build) sc.stale = true; else if (app.screen?.resize) app.screen.resize(); else if (app.screen?.mount && !app.screen.phase) app.screen.mount(); }, 140); };
   addEventListener('resize', onResize); addEventListener('orientationchange', onResize);
   const vis = () => { if (document.hidden) { app.fx.stopAmbience(); try { speech.cancel(); } catch { /* optional */ } } };
   document.addEventListener('visibilitychange', vis);
