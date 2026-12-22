@@ -31,7 +31,7 @@ export function needSvg(p, G) {
       s += `<path d="M${f1(x0)} ${f1(fy - 14)}Q${f1((x0 + x1) / 2)} ${f1(Math.min(fy, ty) - 48)} ${f1(x1)} ${f1(ty - 14)}" ${DASH}/><path d="M${f1(x1)} ${f1(ty - 14)}v${f1(-34)}l22 8l-22 8" stroke="${CHALK}" stroke-width="2.4" fill="none"/>`;
       const kp = (p.keepout || []).find((k) => k.y < 0 || p.id === 'ramp'); if (kp) s += dimSvg(G, kp.x, kp.x + kp.w, gy(G, 0) - c * 0.04 - 4, `gap ${kp.w}`, { above: true });
     } else if (g.type === 'overhang') {
-      const x = gx(G, g.x); s += `<path d="M${f1(x)} ${f1(gy(G, 0))}V${f1(gy(G, 5.2))}" ${DASH}/><path d="M${f1(x)} ${f1(gy(G, 5.2))}l24 8l-24 8" stroke="${CHALK}" stroke-width="2.4" fill="none"/>` + lab(x + 10, gy(G, 5.9), 'lantern hangs here');
+      const x = gx(G, g.x); const left = g.x > p.grid.w * 0.6; s += `<path d="M${f1(x)} ${f1(gy(G, 0))}V${f1(gy(G, 5.2))}" ${DASH}/><path d="M${f1(x)} ${f1(gy(G, 5.2))}l${left ? -24 : 24} 8l${left ? 24 : -24} 8" stroke="${CHALK}" stroke-width="2.4" fill="none"/>` + lab(x + (left ? -12 : 12), gy(G, 5.9), 'lantern hangs here', left ? 'end' : 'start');
     } else if (g.type === 'use') {
       s += `<path d="M${f1(gx(G, 1))} ${f1(gy(G, 2))}H${f1(gx(G, 7))}" ${DASH}/>` + lab(gx(G, 4), gy(G, 2) - c * 0.1, 'level', 'middle');
     }

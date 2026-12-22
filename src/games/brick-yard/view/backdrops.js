@@ -91,7 +91,7 @@ export function plate(n, S, G) {
     // willow at left
     const wx = left + S.w * (land ? 0.09 : 0.1);
     P.add(`M${f1(wx - c * 0.12)} ${f1(gy)}Q${f1(wx - c * 0.05)} ${f1(gy - c * 1.2)} ${f1(wx)} ${f1(gy - c * 1.9)}h${f1(c * 0.24)}Q${f1(wx + c * 0.2)} ${f1(gy - c * 1.2)} ${f1(wx + c * 0.14)} ${f1(gy)}z`, '#E4DDC8');
-    P.circle(wx + c * 0.1, gy - c * 2.1, c * 0.9, LEAF, { cel: 0.2 });
+    canopy(P, wx + c * 0.1, gy - c * 2.2, c * 0.95, rnd, LEAF, 12);
     for (let i = 0; i < 12; i++) { const a = -0.9 + (i / 11) * 1.8 + Math.PI / 2; const sx2 = wx + c * 0.1 + Math.cos(a) * c * 0.85 - c * 0.0, sy2 = gy - c * 2.1 + Math.sin(a) * c * 0.7; P.add(`M${f1(sx2)} ${f1(sy2)}q${f1(Math.cos(a) * 6)} ${f1(c * 0.6)} ${f1(Math.cos(a) * 3)} ${f1(c * 1.0 + rnd() * c * 0.3)}`, null, { w: 2.2 }); }
     // reeds
     for (let i = 0; i < 6; i++) { const x = left + S.w * (0.2 + i * 0.012); P.add(`M${f1(x)} ${f1(gy)}q${f1(3 + i)} ${f1(-c * 0.5)} ${f1(i * 2)} ${f1(-c * (0.7 + (i % 3) * 0.12))}`, null, { w: 2.2 }); }

@@ -80,6 +80,11 @@ export class PuzzleScreen {
     this.el = app.root.firstElementChild; this.q = (s) => this.el.querySelector(s);
     this.renderPieces(); this.renderRivet(); this.renderOverlay(); this.refreshButtons();
     this.bindEvents();
+    if (this.served) this.finalActor();
+  }
+  /** a served sheet keeps what the neighbour did: the bird stays on its perch, the bus at the stop */
+  finalActor() {
+    try { const act = actorFor(this.puzzle, this.pieces, this.G, { right: this.lay.sheet.x + this.lay.sheet.w, moveFigs: (t) => this.moveFigs(t), rock: () => {} }); if (!act.svg || act.svg === '<g class="actor"></g>') { act.set(1); return; } this.q('#actG').innerHTML = act.svg; act.set(1, this.q('#actG .actor')); } catch { /* decoration only */ }
   }
 
   waitKind() { return this.sheetNo === 2 && this.p.id !== 'shelter' ? 'rain' : this.sheetNo === 5 ? 'night' : null; }
