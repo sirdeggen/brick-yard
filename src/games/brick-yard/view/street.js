@@ -122,7 +122,7 @@ export class StreetScene {
     const lastBtn = isBuilt(s, 'lantern') ? button({ name: 'last', label: 'THE LAST SHEET', icon: 'next', rect: R(Rr - 72 - 12 - 190, T, 190, 72), cls: 'small' }) : '';
     const noteRect = land ? R(L + 84, T, Rr - L - 84 - 84 - (lastBtn ? 204 : 0), 72) : R(L, T + 82, Rr - L, 72);
     this.noteText = this.o.rest ? '' : this.cardLine(n);
-    app.root.innerHTML = `<div class="screen street sheet${pal}${app.reduced ? ' reduced' : ''}" data-screen="street" data-sheet="${n}">
+    app.root.innerHTML = `<div class="screen street sheet sheet${pal}${app.reduced ? ' reduced' : ''}" data-screen="street" data-sheet="${n}">
 <svg class="L bg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><rect width="${W}" height="${H}" fill="url(#paper${pal})"/><rect width="${W}" height="${H}" fill="url(#glow${pal})"/>${sun}${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mix-blend-mode:screen" opacity=".5"/>`}<path d="M${W / 2} 0V${H}M0 ${H / 2}H${W}" stroke="#04184A" stroke-opacity=".26" stroke-width="2"/></svg>
 <svg class="L world" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${order.map((b) => b.g).join('')}</svg>
 <svg class="L rv" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="rvG"></g></svg>
@@ -250,7 +250,7 @@ export class PlansScene {
       hits += `<button class="plan" type="button" data-pt="plan:${i}" aria-label="${plan ? `Saved plan ${i + 1}` : `Empty drawer ${i + 1}`}" style="left:${f1(x)}px;top:${f1(y)}px;width:${f1(fw)}px;height:${f1(fh)}px"></button>`;
     }
     const line = this.o.replace ? app.lines.SAVED : app.lines.FREE_INTRO;
-    app.root.innerHTML = `<div class="screen plans sheet1" data-screen="plans"><svg class="L bg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><rect width="${W}" height="${H}" fill="url(#paper1)"/><rect width="${W}" height="${H}" fill="url(#glow1)"/>${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mix-blend-mode:screen" opacity=".5"/>`}
+    app.root.innerHTML = `<div class="screen plans sheet sheet1" data-screen="plans"><svg class="L bg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><rect width="${W}" height="${H}" fill="url(#paper1)"/><rect width="${W}" height="${H}" fill="url(#glow1)"/>${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mix-blend-mode:screen" opacity=".5"/>`}
 <g filter="url(#chalk2)" fill="#06265E" fill-opacity=".4" stroke="${CHALK}" stroke-width="3"><path d="M${f1(gx0 - 28)} ${f1(gy0 - 26)}H${f1(gx0 + cols * (fw + 24) + 4)}V${f1(gy0 + rows * (fh + 24) + 4)}H${f1(gx0 - 28)}z"/></g>${frames}<rect width="${W}" height="${H}" fill="url(#vig)"/></svg>
 <svg class="L frm" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${frameSvg(W, H, ins)}</svg>
 <div class="L ui">${button({ name: 'home', label: 'HOME', icon: 'home', rect: R(L, T, 72, 72) })}${noteCard(this.o.replace ? 'The chest is full. Tap a drawer to replace it.' : 'The plans chest. Tap a plan to open a copy.', R(L + 84, T, Rr - L - 84 - 84, 72))}${button({ name: 'sound', label: s.settings.sound ? 'SOUND' : 'MUTED', icon: 'sound', rect: R(Rr - 72, T, 72, 72) })}${hits}${button({ name: 'street', label: 'STREET', icon: 'street', rect: R(W / 2 - 110, B - 84, 220, 84), primary: true })}</div><div class="L modal" id="modal" hidden></div></div>`;
@@ -263,9 +263,10 @@ export class PlansScene {
     app.ready(this, 300);
   }
   thumb(plan, x, y, w, h) {
-    const o = { x: x + w / 2, y: y + h * 0.78 }; let parts = [];
-    if (plan.kind === 'cubes') { const n = plan.h.length; const u = Math.min(w, h) / (n * 2.2); const oo = { x: x + w / 2 - n * C * u, y: y + h * 0.68 }; for (let zz = 0; zz < n; zz++) for (let xx = 0; xx < n; xx++) for (let yy = 0; yy < plan.h[zz][xx]; yy++) parts.push(isoBox(oo, u, xx, zz, yy, 1, 1, 1, 'white', { left: '#E4DDC8', right: '#AEBBD3' })); parts.sort((a, b) => a.depth - b.depth); }
-    else { const maxX = 10; const s = Math.min(0.42, (w - 30) / (maxX * 2 * C * 38)); const u = 34; const oo = { x: x + 24, y: y + h * 0.82 }; parts = modelSvg(oo, u, plan.pieces.map((q) => ({ ...q })), { tx: 0, tz: 0, s: 0.9, depth: 1.4 }); }
+    let parts = []; const pad = 26;
+    const fit = (xw, zd, yh) => { const u = Math.min((w - 2 * pad) / ((xw + zd) * C), (h - 2 * pad - 24) / ((xw + zd) * S + yh)); const sw = (xw + zd) * C * u, sh = (xw + zd) * S * u + yh * u; return { u, o: { x: x + (w - sw) / 2, y: y + 24 + (h - 24 - sh) / 2 + yh * u + zd * S * u } }; };
+    if (plan.kind === 'cubes') { const n = plan.h.length; const top = Math.max(1, ...plan.h.flat()); const { u, o } = fit(n, n, top); for (let zz = 0; zz < n; zz++) for (let xx = 0; xx < n; xx++) for (let yy = 0; yy < plan.h[zz][xx]; yy++) parts.push(isoBox(o, u, xx, zz, yy, 1, 1, 1, 'white', { left: '#E4DDC8', right: '#AEBBD3' })); parts.sort((a, b) => a.depth - b.depth); }
+    else { const xs = plan.pieces.map((q) => q.x), xe = plan.pieces.map((q) => q.x + (KIND_W[q.kind] || 1)); const minX = Math.min(...xs), maxX = Math.max(...xe); const top = Math.max(...plan.pieces.map((q) => q.y + (q.kind === 'post' ? 2 : 1))); const { u, o } = fit(maxX - minX, 1.4, top); parts = modelSvg(o, u, plan.pieces.map((q) => ({ ...q })), { tx: -minX, tz: 0, s: 1, depth: 1.4 }); }
     return `<g>${parts.map((p) => p.fill).join('')}</g>${outline(parts)}`;
   }
   openPlan(i) {

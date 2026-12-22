@@ -24,9 +24,10 @@ function tree(P, x, gy, r, rnd, { fruit = true, lean = 0, canopy = LEAF, apple =
   for (let i = 0; i < 4; i++) { const a = rnd() * 6.283, dd = r * (0.25 + rnd() * 0.4); const lx = cx + Math.cos(a) * dd, ly = cy + Math.sin(a) * dd * 0.8; P.add(`M${f1(lx - r * 0.12)} ${f1(ly)}q${f1(r * 0.12)} ${f1(-r * 0.16)} ${f1(r * 0.24)} 0`, null, { w: 1.6, lop: 0.55 }); }
   if (fruit) for (let i = 0; i < 6; i++) { const a = rnd() * 6.28, dd = rnd() * r * 0.78; P.spot(cx + Math.cos(a) * dd, cy + Math.sin(a) * dd * 0.8, Math.max(3.2, r * 0.07), apple); }
 }
-function house(P, x, gy, w, h, roof = OR, { door = true, win = 2 } = {}) {
-  P.rect(x, gy - h, w, h, W);
-  P.add(`M${f1(x - w * 0.08)} ${f1(gy - h)}L${f1(x + w / 2)} ${f1(gy - h - w * 0.4)}L${f1(x + w * 1.08)} ${f1(gy - h)}z`, roof, { cel: 0.2 });
+function house(P, x, gy, w, h, roof = OR, { door = true, win = 2, lop } = {}) {
+  P.rect(x, gy - h, w, h, W, lop ? { lop } : {});
+  P.add(`M${f1(x - w * 0.08)} ${f1(gy - h)}L${f1(x + w / 2)} ${f1(gy - h - w * 0.4)}L${f1(x + w * 1.08)} ${f1(gy - h)}z`, roof, { cel: 0.2, ...(lop ? { lop } : {}) });
+  P.shade(`M${f1(x + w)} ${f1(gy - h)}V${f1(gy)}h${f1(-w * 0.22)}V${f1(gy - h)}z`, 0.14);
   if (door) P.rect(x + w * 0.42, gy - h * 0.5, w * 0.16, h * 0.5, SUN);
   for (let i = 0; i < win; i++) P.rect(x + w * (win === 1 ? 0.4 : 0.12 + i * 0.58), gy - h * 0.82, w * 0.2, h * 0.24, SKY, { w: 1.8 });
 }
@@ -49,13 +50,13 @@ export function plate(n, S, G) {
     const sx = left + S.w * (land ? 0.78 : 0.74), sy = gy - c * (land ? 3.4 : 3.6);
     sunSymbol(P, sx, sy, c * 0.55);
     // two ranges of hills, a flock of birds and two cloud bands fill the sky
-    P.add(hillPath(S, gy, [[0.0, c * 2.4], [0.2, c * 3.1], [0.4, c * 2.2], [0.6, c * 2.9], [0.8, c * 2.1], [1, c * 2.6]]), '#3FA4EA', { op: 0.45, w: 2 });
-    P.add(hillPath(S, gy, [[0.0, c * 1.3], [0.18, c * 1.9], [0.38, c * 1.2], [0.55, c * 1.8], [0.74, c * 1.1], [0.9, c * 1.6], [1, c * 1.2]]), '#5BB6F0', { op: 0.6, w: 2 });
+    P.add(hillPath(S, gy, [[0.0, c * 2.4], [0.2, c * 3.1], [0.4, c * 2.2], [0.6, c * 2.9], [0.8, c * 2.1], [1, c * 2.6]]), '#3FA4EA', { op: 0.45, w: 2, lop: 0.3 });
+    P.add(hillPath(S, gy, [[0.0, c * 1.3], [0.18, c * 1.9], [0.38, c * 1.2], [0.55, c * 1.8], [0.74, c * 1.1], [0.9, c * 1.6], [1, c * 1.2]]), '#5BB6F0', { op: 0.6, w: 2, lop: 0.4 });
     P.shade(hillPath(S, gy, [[0.0, c * 1.3], [0.18, c * 1.9], [0.38, c * 1.2], [0.55, c * 1.8], [0.74, c * 1.1], [0.9, c * 1.6], [1, c * 1.2]]), 0.1);
     cloudBand(P, S, S.y + c * (land ? 1.0 : 1.4), land ? 3 : 2, rnd, c * 0.8); 
     for (let i = 0; i < 5; i++) { const bx = left + S.w * (0.22 + i * 0.045 + rnd() * 0.02), by = S.y + c * (1.6 + (i % 2) * 0.35 + rnd() * 0.2); P.add(`M${f1(bx - 9)} ${f1(by)}q9 -9 9 0q0 -9 9 0`, null, { w: 2, lop: 0.8 }); }
     // rooftops far left
-    const hw = c * 1.1; [[0.02, 1.0, 1.1], [0.17, 0.9, 1.5], [0.3, 1.1, 1.0]].forEach(([fx, wv, hv], i) => house(P, left + S.w * fx, gy - c * 0.02, hw * wv, c * hv, OR, { win: 1, door: i !== 1 }));
+    const hw = c * 1.1; [[0.02, 1.0, 1.1], [0.17, 0.9, 1.5], [0.3, 1.1, 1.0]].forEach(([fx, wv, hv], i) => house(P, left + S.w * fx, gy - c * 0.02, hw * wv, c * hv, OR, { win: 1, door: i !== 1, lop: 0.55 }));
     // trees, big enough to matter
     const tr = c * (land ? 0.92 : 0.78); const xs = land ? [0.5, 0.67, 0.83, 0.34, 0.2] : [0.36, 0.55, 0.74, 0.18, 0.9]; const sizes = [1.05, 1.2, 0.95, 0.9, 0.8];
     xs.forEach((fx, i) => tree(P, left + S.w * fx, gy - c * 0.02, tr * sizes[i], rnd, { fruit: i % 2 === 0 }));

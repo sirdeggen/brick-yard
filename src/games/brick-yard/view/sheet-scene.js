@@ -12,7 +12,7 @@ const DASH = `stroke="${CHALK}" stroke-width="2.4" stroke-dasharray="7 9" stroke
 
 /** The need drawn as dotted chalk (what the neighbour asks for). Returns markup; also used to pulse on hint 1. */
 export function needSvg(p, G) {
-  let s = ''; const c = G.cell; const lab = (x, y, t, a = 'start') => `<text x="${f1(x)}" y="${f1(y)}" font-size="22" fill="${CHALK}" text-anchor="${a}">${esc(t)}</text>`;
+  let s = ''; const c = G.cell; const lab = (x, y, t, a = 'start') => `<text x="${f1(x)}" y="${f1(y)}" font-size="22" fill="${CHALK}" stroke="#0A3C8C" stroke-width="5" stroke-linejoin="round" paint-order="stroke" text-anchor="${a}">${esc(t)}</text>`;
   for (const g of p.goals) {
     if (g.type === 'reach') {
       const x = gx(G, g.x[0]), y = gy(G, g.y + 1), w = (g.x[1] - g.x[0]) * c;
@@ -84,8 +84,8 @@ export function figures(env) {
   const poseN = env.nbrPose || (served ? 'glad' : (env.wait === 'rain' ? 'rain' : env.wait === 'night' ? 'night' : 'idle'));
   if (p.at?.who) add(p.at.who, at, nh * (CAST[p.at.who]?.grownUp ? 1.08 : 1), poseN);
   if (p.also) add(p.also.who, gx(G, p.also.x), nh, served ? 'glad' : 'idle');
-  const ax = Math.max(lay.sheet.x + 40, gx(G, -0.0) + ah * 0.45);
-  s += `<g class="bob">`; { const L = figureLayers('audrey', lay.land ? lay.sheet.x + 56 : lay.sheet.x + 44, g0, ah, { pose: served ? 'glad' : env.audrey || 'work' }); s += `<g mask="url(#bm)">${L.colour}</g>${L.chalkFills}${L.lines}`; } s += `</g>`;
+  const rightSide = p.at && p.at.x < 1.8;
+  s += `<g class="bob">`; { const L = figureLayers('audrey', rightSide ? lay.sheet.x + lay.sheet.w - 50 : lay.land ? lay.sheet.x + 56 : lay.sheet.x + 44, g0, ah, { pose: served ? 'glad' : env.audrey || 'work' }); s += `<g mask="url(#bm)">${L.colour}</g>${L.chalkFills}${L.lines}`; } s += `</g>`;
   return s;
 }
 
@@ -109,7 +109,16 @@ export function sheetScene(env) {
 ${env.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mix-blend-mode:screen" opacity=".5"/>`}
 <path d="M${W / 2} 0V${H}M0 ${H / 2}H${W}" stroke="#04184A" stroke-opacity=".26" stroke-width="2"/><path d="M${W / 2 + 2} 0V${H}M0 ${H / 2 + 2}H${W}" stroke="#9FD6FF" stroke-opacity=".11" stroke-width="1.5"/>
 ${groundSvg(p, G, S)}
-<g class="figs">${figures(env)}</g>
+<g class="figs">${figures(env)}</g>${p.gust > 0 ? windsock(lay, p.gust) : ''}
 <rect width="${W}" height="${H}" fill="url(#vig)"/>${tb}</svg>`;
   return { svg, G };
+}
+
+/** A windsock and chalk wind streaks: the wind you cannot see, made visible (more cloth stands out when the gust is bigger). */
+function windsock(lay, gust) {
+  const S = lay.sheet; const x = S.x + S.w - Math.max(200, lay.cell * 2.3), y = S.y + 132; const k = Math.min(1, 0.55 + gust * 1.4); const len = lay.cell * 0.9;
+  const seg = (i) => { const a = (i / 4) * len * k; const w = 24 - i * 4.4; return `M${f1(x + 10 + a)} ${f1(y - w / 2 + i * 1.2)}L${f1(x + 10 + a + len * k / 4)} ${f1(y - (w - 4.4) / 2 + (i + 1) * 1.2)}v${f1(w - 4.4)}L${f1(x + 10 + a)} ${f1(y + w / 2 + i * 1.2)}z`; };
+  let sock = ''; const cols = ['#FF6A13', '#FFFFFF', '#FF6A13', '#FFFFFF']; for (let i = 0; i < 4; i++) sock += `<path d="${seg(i)}" fill="${cols[i]}" fill-opacity=".92" stroke="${CHALK}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  let streaks = ''; for (let i = 0; i < 3; i++) streaks += `<path d="M${f1(S.x + 120 + i * 70)} ${f1(S.y + 40 + i * 30)}q${f1(60)} ${f1(-12)} ${f1(120)} 0q${f1(30)} ${f1(6)} ${f1(50)} ${f1(-4)}" />`;
+  return `<g class="windsock"><path d="M${f1(x)} ${f1(y + 58)}V${f1(y - 12)}" stroke="${CHALK}" stroke-width="3" stroke-linecap="round"/><circle cx="${f1(x)}" cy="${f1(y - 14)}" r="4" fill="${CHALK}"/><g class="sock" style="transform-origin:${f1(x + 10)}px ${f1(y)}px">${sock}</g><g class="gustlines" fill="none" stroke="${CHALK}" stroke-opacity=".3" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="50 80">${streaks}</g></g>`;
 }

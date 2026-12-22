@@ -38,6 +38,7 @@ export function screenLayout(W, H, ins = {}, o = {}) {
   if (land) {
     const leftOfBar = Math.min(...Object.values(bar.out).map((r) => r.x));
     lay.note = rect(topLeft, T, Math.max(160, leftOfBar - 12 - topLeft), BTN);
+    if (bench && bar.rows > 1) { const row2 = Object.values(bar.out).filter((r) => r.y > T + 1); const x2 = Math.min(...row2.map((r) => r.x)); lay.note = rect(topLeft, T + BTN + 8, Math.max(200, x2 - 12 - topLeft), BTN); }
     lay.rack = rect(R - rackW, top, rackW, B - top);
     const sx = L + (mode === 'cubes' || mode === 'benchCubes' ? 236 + 12 : 0);
     lay.sheet = rect(sx, top, R - rackW - 12 - sx, B - top);
@@ -51,7 +52,7 @@ export function screenLayout(W, H, ins = {}, o = {}) {
     lay.take = lay.piece.rack;
     lay.lever = rect(lay.rack.x + 8, B - 84, rackW - 16, 84);
     const free = lay.lever.y - (py + 2 * BTN + 8) - 8; lay.rivet = { x: lay.rack.x + rackW - 60, y: B - 100, size: Math.max(0, Math.min(96, free)) };
-    lay.rivet = { x: lay.rack.x + rackW / 2, y: lay.lever.y - 14, size: 128, ok: free >= 90 };
+    lay.rivet = { x: lay.rack.x + rackW / 2, y: lay.lever.y - 12, size: Math.max(64, Math.min(128, free - 6)), ok: free >= 80 };
   } else {
     lay.note = rect(L, top, R - L, BTN);
     const cube = mode === 'cubes' || mode === 'benchCubes';

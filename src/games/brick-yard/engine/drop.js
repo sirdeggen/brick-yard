@@ -50,6 +50,30 @@ export function rackLeft(puzzle, pieces) {
   return out;
 }
 
+/**
+ * The plumb line for the whole structure a brick belongs to: a roof over two walls is one build, so its balance point is
+ * judged against the outer edges of both walls. Returns { cx, cy, hit, left, right, inside, base, group } or null.
+ */
+export function groupPlumb(puzzle, pieces, id) {
+  const { all } = bodiesFor(puzzle, pieces); const by = new Map(all.map((b) => [b.id, b])); if (!by.has(id)) return null;
+  const cs = contacts(all, puzzle.solids);
+  const lowers = new Map(all.map((b) => [b.id, []])); const uppers = new Map(all.map((b) => [b.id, []]));
+  for (const c of cs) if (c.lower != null) { lowers.get(c.upper).push(c.lower); uppers.get(c.lower).push(c.upper); }
+  const onSolid = new Set(cs.filter((c) => c.lower == null).map((c) => c.upper));
+  const rootOf = (b) => { let cur = b; const seen = new Set(); while (cur && !seen.has(cur)) { seen.add(cur); if (onSolid.has(cur)) return cur; const l = lowers.get(cur)[0]; if (l == null) return cur; cur = l; } return cur; };
+  const closure = (start) => { const seen = new Set(); const st = [...start]; while (st.length) { const q = st.pop(); if (seen.has(q)) continue; seen.add(q); for (const u of uppers.get(q) || []) st.push(u); } return seen; };
+  let roots = new Set([rootOf(id)]); let group = closure(roots);
+  for (let guard = 0; guard < 20; guard++) { let grew = false; for (const g of group) for (const l of lowers.get(g)) { const r = rootOf(l); if (!roots.has(r)) { roots.add(r); grew = true; } } if (!grew) break; group = closure(roots); }
+  const U = [...group].map((g) => by.get(g)); const M = U.reduce((s, q) => s + q.mass, 0); if (!M) return null;
+  const cx = U.reduce((s, q) => s + q.mass * q.cx, 0) / M, cy = U.reduce((s, q) => s + q.mass * q.cy, 0) / M;
+  const W = (puzzle.gust || 0) * U.reduce((s, q) => s + q.area, 0);
+  const xs = cs.filter((c) => roots.has(c.upper) && c.lower == null).flatMap((c) => c.ends);
+  const base = Math.min(...[...roots].map((r) => by.get(r).y));
+  const hit = cx + (W / M) * (cy - base);
+  const left = xs.length ? Math.min(...xs) : null, right = xs.length ? Math.max(...xs) : null;
+  return { cx, cy, hit, left, right, base, inside: xs.length > 0 && hit >= left - 1e-9 && hit <= right + 1e-9, group: [...roots].sort().join('|') };
+}
+
 export function livePlumb(puzzle, pieces, id) {
   const { all } = bodiesFor(puzzle, pieces);
   if (!all.some((b) => b.id === id)) return null;

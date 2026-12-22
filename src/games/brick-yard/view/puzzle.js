@@ -1,6 +1,6 @@
 // The elevation bench: sheets 1, 2, 3 and 5, the free bench and Rivet's house (docs section 3).
 import { KINDS, explain } from '../engine/statics.js';
-import { check, bodiesFor, resolveDrop, canLift, rackLeft, livePlumb, keyOf, MAX_PIECES, above } from '../engine/drop.js';
+import { check, bodiesFor, resolveDrop, canLift, rackLeft, livePlumb, groupPlumb, keyOf, MAX_PIECES, above } from '../engine/drop.js';
 import { nextStep as hintStep, closestSolution } from '../engine/hints.js';
 import { collapse } from '../engine/collapse.js';
 import { screenLayout } from '../layout.js';
@@ -70,7 +70,7 @@ export class PuzzleScreen {
     const env = { W, H, lay, puzzle: this.p, sheetNo: this.sheetNo, served: this.served, bloom: this.served ? 1 : 0, lite: app.lite, audrey: 'work', wait: this.waitKind(), bloomCenter: this.buildCenter() };
     const sc = sheetScene(env); this.env = env;
     const ui = this.uiHtml(lay);
-    app.root.innerHTML = `<div class="screen puzzle sheet${this.sheetNo}${app.reduced ? ' reduced' : ''}" data-screen="puzzle">${sc.svg}
+    app.root.innerHTML = `<div class="screen puzzle sheet sheet${this.sheetNo}${app.reduced ? ' reduced' : ''}" data-screen="puzzle">${sc.svg}
 <svg class="L rk" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${this.rackSvg(lay)}</svg>
 <svg class="L pcs" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="scf"></g><g id="brk"></g><g id="sel"></g></svg>
 <svg class="L ovl" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="needG">${this.p.goals.length ? needSvg(this.p, this.G) : ''}</g><g id="dynG"></g><g id="actG"></g><g id="fxG"></g></svg>
@@ -138,7 +138,7 @@ export class PuzzleScreen {
     const items = [...(this.p.given || []).map((g, i) => ({ ...g, id: g.id || `g${i}` })), ...this.pieces];
     const tags = this.sheetNo >= 2 || !!this.bench;
     this.q('#brk').innerHTML = bricksSvg(items, this.G, { tag: tags, split });
-    this.q('#scf').innerHTML = this.phase === 'build' || this.phase === 'rewind' ? scaffoldSvg(items, this.G, this.p) : '';
+    this.q('#scf').innerHTML = (this.phase === 'build' || this.phase === 'rewind') && !this.served ? scaffoldSvg(items, this.G, this.p) : '';
     const sel = this.pieces.find((q) => q.id === this.sel);
     if (sel && this.phase === 'build') { const k = KINDS[sel.kind]; const x = gx(this.G, sel.x) - 5, y = gy(this.G, sel.y + k.h) - 5; this.q('#sel').innerHTML = `<g filter="url(#chalk2)" fill="none" stroke="#FFC20E" stroke-width="3" stroke-dasharray="9 6"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(k.w * this.G.cell + 10)}" height="${f1(k.h * this.G.cell + 10)}" rx="4"/></g>`; } else this.q('#sel').innerHTML = '';
   }
@@ -149,10 +149,10 @@ export class PuzzleScreen {
     const p = this.puzzle; const auto = this.p.plumb === 'auto';
     if (this.phase === 'build' || this.phase === 'rewind') {
       if (auto) {
-        const { all } = bodiesFor(p, pieces); const roots = all.filter((b) => !b.given && p.solids.some((q) => Math.abs(q.y + q.h - b.y) < 1e-9 && b.x < q.x + q.w && b.x + b.w > q.x));
-        for (const r of roots) { const pl = livePlumb(p, pieces, r.id); if (pl) s += plumbSvg(pl, r.y, G, { chalk: true }); }
+        const { all } = bodiesFor(p, pieces); const roots = all.filter((b) => !b.given && p.solids.some((q) => Math.abs(q.y + q.h - b.y) < 1e-9 && b.x < q.x + q.w && b.x + b.w > q.x)); const done = new Set();
+        for (const r of roots) { const pl = groupPlumb(p, pieces, r.id); if (pl && !done.has(pl.group)) { done.add(pl.group); s += plumbSvg(pl, pl.base, G, { chalk: true }); } }
       } else if (this.plumb) {
-        let id = ghost?.res ? 'ghost' : this.sel; if (id) { id = this.rootOf(pieces, id); const pl = id && livePlumb(p, pieces, id); const base = pieces.find((q) => q.id === id); if (pl && base) s += plumbSvg(pl, base.y, G); }
+        const id = ghost?.res ? 'ghost' : this.sel; if (id) { const pl = groupPlumb(p, pieces, id); if (pl) s += plumbSvg(pl, pl.base, G); }
       }
     }
     if (ghost?.res) {

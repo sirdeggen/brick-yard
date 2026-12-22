@@ -153,3 +153,6 @@ button.cell.finishbtn { animation: fpulse 1.6s ease-in-out infinite; } @keyframe
 .arrowbob { animation: abob 1.6s ease-in-out infinite; } @keyframes abob { 50% { transform: translateY(8px); } }
 .street .fig, .street .bob { animation: bob 3.2s ease-in-out infinite; }
 .street .rain { animation: rain 1.2s linear infinite; } .street .rain path { stroke: #CDEBFF; stroke-opacity: .28; stroke-width: 1.6; fill: none; }
+
+.windsock .sock { animation: sockwag 2.6s ease-in-out infinite; } @keyframes sockwag { 50% { transform: rotate(6deg); } 0%, 100% { transform: rotate(-3deg); } }
+.windsock .gustlines { animation: dash 3s linear infinite; }

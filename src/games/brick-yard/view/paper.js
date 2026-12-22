@@ -93,7 +93,7 @@ export class Plate {
   spot(cx, cy, r, colour) { this.fills.push(`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="${colour}"/>`); this.lines.push(`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="${CHALK}" fill-opacity=".25" stroke-width="1.6"/>`); return this; }
   raw(colourSvg, lineSvg) { if (colourSvg) this.fills.push(colourSvg); if (lineSvg) this.lines.push(lineSvg); return this; }
   chalk({ filter = 'chalk', w = 2.4, op = 0.9 } = {}) {
-    const fl = this.fills.join('').replace(/fill="(#[0-9A-Fa-f]{6}|url\([^)]+\))"/g, 'fill="#EAF4FF" fill-opacity=".09"');
+    const fl = this.fills.join('').replace(/fill="(#[0-9A-Fa-f]{6}|url\([^)]+\))"/g, 'fill="#EAF4FF" fill-opacity=".13"');
     return `<g fill="none" stroke="none">${fl}</g><g>${this.shades.join('')}</g><g filter="url(#${filter})" fill="none" stroke="${CHALK}" stroke-opacity="${op}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${this.lines.join('')}</g>`;
   }
   colour() { return `<g transform="translate(2.5 2.5)">${this.fills.join('')}</g>`; }

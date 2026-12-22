@@ -62,6 +62,8 @@ export function brickParts(it, G, o = {}) {
   // a soft bevel: light edge on the top-left of the front face
   fill += `<path d="M${f1(px + mis + 2)} ${f1(py + mis + ph - 2)}V${f1(py + mis + 2)}H${f1(px + mis + pw - 2)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>`;
   line += `<rect x="${f1(px)}" y="${f1(py)}" width="${f1(pw)}" height="${f1(ph)}"/><path d="${top}" stroke-opacity=".85"/><path d="${side}" stroke-opacity=".85"/>`;
+  // unit marks: every cell of a long brick is a block wide, so counting is possible
+  if (k.w > 1 && it.kind !== 'board') { let m = ''; for (let i = 1; i < k.w; i++) m += `M${f1(px + i * c)} ${f1(py + 5)}v${f1(ph - 10)}`; line += `<path d="${m}" stroke-opacity=".32" stroke-width="1.5" stroke-dasharray="4 5"/>`; }
   if (it.kind === 'board') for (const t of [0.35, 5.65]) fill += `<circle cx="${f1(px + t * c + mis)}" cy="${f1(py + ph / 2 + mis)}" r="${f1(c * 0.07)}" fill="#AEBBD3"/>`;
   if (it.kind === 'post') line += `<path d="M${f1(px)} ${f1(py + ph / 2)}h${f1(pw)}" stroke-opacity=".35" stroke-width="1.6"/>`;
   if (it.kind === 'bucket') { fill += `<path transform="translate(${mis} ${mis})" d="M${f1(px + pw * 0.18)} ${f1(py + ph * 0.12)}h${f1(pw * 0.64)}l${f1(-pw * 0.08)} ${f1(ph * 0.76)}h${f1(-pw * 0.48)}z" fill="#FF6A13"/>`; line += `<path d="M${f1(px + pw * 0.18)} ${f1(py + ph * 0.12)}h${f1(pw * 0.64)}l${f1(-pw * 0.08)} ${f1(ph * 0.76)}h${f1(-pw * 0.48)}z M${f1(px + pw * 0.26)} ${f1(py + ph * 0.12)}q${f1(pw * 0.24)} ${f1(-ph * 0.34)} ${f1(pw * 0.48)} 0" stroke-width="2"/>`; }
