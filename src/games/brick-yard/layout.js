@@ -1,68 +1,86 @@
-/** Tap sizes for an iPad, portrait and landscape, including the home-indicator inset. */
+// Geometry of every puzzle screen as one pure function, so a test can check sizes without a DOM (docs 3.1, 3.2, 6.8).
+export const M = 16;
+export const BTN = 72;
+export const GAP = 10;
 
-import { GRID_H, GRID_W } from './jobs.js';
+const rect = (x, y, w, h) => ({ x, y, w, h });
 
-export const MIN_TAP = 84;
-export const BAR = 84;
-
-export const IPAD_VIEWS = [
-  [1024, 768, { top: 0, right: 0, bottom: 0, left: 0 }],
-  [768, 1024, { top: 0, right: 0, bottom: 0, left: 0 }],
-  [1024, 768, { top: 24, right: 0, bottom: 21, left: 0 }],
-  [768, 1024, { top: 47, right: 0, bottom: 34, left: 0 }],
-  [744, 1133, { top: 24, right: 0, bottom: 20, left: 0 }],
-  [1133, 744, { top: 24, right: 0, bottom: 20, left: 0 }],
-  [1366, 1024, { top: 24, right: 0, bottom: 20, left: 0 }],
-  [1024, 1366, { top: 24, right: 0, bottom: 20, left: 0 }],
-];
+/** Lay buttons out in rows, right to left from `right`. Returns rects and the number of rows used. */
+function flowRight(names, right, left, y, sizes = {}) {
+  const out = {}; let x = right; let row = 0;
+  for (const n of names) {
+    const w = sizes[n] || BTN;
+    if (x - w < left) { row += 1; x = right; }
+    x -= w; out[n] = rect(x, y + row * (BTN + 8), w, BTN); x -= GAP;
+  }
+  return { out, rows: row + 1 };
+}
 
 /**
- * The tray and Try it are the small controls. Each brick shows its picture and its name.
- * Landscape stands the tray beside the table (two columns, or three for free build), so the
- * table keeps the iPad's height; portrait puts it under the table, with the actions in a row
- * below the bricks. The yard keeps a cell big enough that a brick is a comfortable tap.
+ * @param o { mode: 'puzzle'|'cubes'|'bench'|'benchCubes', kinds: number, grid: {w,h,y0} }
  */
-export const BRICK_W = 96;
-export const BRICK_H = 100;
-const TRAY_PAD = 12;
-
-export function controlBox(width, height, insets = {}, kinds = 4) {
-  const landscape = width > height;
-  const padX = 28;
-  const padY = 20;
-  const gap = 10;
-  const line = 40;
-  const innerW = width - (insets.left || 0) - (insets.right || 0) - padX;
-  const innerH = height - (insets.top || 0) - (insets.bottom || 0) - padY - BAR - line;
-  let yardW = innerW;
-  let yardH = innerH;
-  let rows;
-  if (landscape) {
-    const cols = kinds > 6 ? 3 : 2;
-    rows = Math.ceil(kinds / cols);
-    const trayW = cols * BRICK_W + (cols - 1) * 8 + TRAY_PAD * 2;
-    yardW = innerW - trayW - gap;
+export function screenLayout(W, H, ins = {}, o = {}) {
+  const i = { top: 0, right: 0, bottom: 0, left: 0, ...ins };
+  const L = i.left + M, R = W - i.right - M, T = i.top + M, B = H - i.bottom - M;
+  const land = W > H; const mode = o.mode || 'puzzle'; const bench = mode === 'bench' || mode === 'benchCubes';
+  const kinds = Math.max(1, o.kinds || 4);
+  const names0 = bench ? ['sound', 'undo', 'clear', 'plumb', 'mat', 'snap', 'wind', 'save', 'plans'].filter((n) => !(mode === 'benchCubes' && ['plumb', 'mat', 'snap', 'wind'].includes(n))) : mode === 'cubes' ? ['sound', 'undo', 'clear', 'hint'] : ['sound', 'undo', 'clear', 'plumb', 'hint'];
+  const names = o.auto ? names0.filter((n) => n !== 'plumb') : names0;
+  const sizes = { hint: 84 };
+  const lay = { W, H, land, mode, L, R, T, B, ctl: {} };
+  lay.ctl.home = rect(L, T, BTN, BTN);
+  const topLeft = L + BTN + 12;
+  const bar = flowRight(names, R, topLeft + (land ? 220 : 0), T, sizes);
+  Object.assign(lay.ctl, bar.out);
+  const barH = bar.rows * (BTN + 8) - 8;
+  const top = T + barH + 8;
+  const rackW = 236;
+  if (land) {
+    const leftOfBar = Math.min(...Object.values(bar.out).map((r) => r.x));
+    lay.note = rect(topLeft, T, Math.max(160, leftOfBar - 12 - topLeft), BTN);
+    lay.rack = rect(R - rackW, top, rackW, B - top);
+    const sx = L + (mode === 'cubes' || mode === 'benchCubes' ? 236 + 12 : 0);
+    lay.sheet = rect(sx, top, R - rackW - 12 - sx, B - top);
+    if (lay.sheet.x > L) lay.drawings = [0, 1, 2].map((k) => rect(L, top + k * 162, 220, 150));
+    // drawers: two columns of 104 x 88, three columns on a bench
+    const cols = bench ? 3 : 2; const dw = bench ? 72 : 104; const dh = bench ? 84 : 88;
+    lay.drawers = Array.from({ length: kinds }, (_, k) => rect(lay.rack.x + 8 + (k % cols) * (dw + 8), lay.rack.y + 8 + Math.floor(k / cols) * (dh + 6), dw, dh));
+    const rows = Math.ceil(kinds / cols);
+    const py = lay.rack.y + 8 + rows * (dh + 6) + 6;
+    lay.piece = { left: rect(lay.rack.x + 8, py, BTN, BTN), right: rect(lay.rack.x + 8 + BTN + 8, py, BTN, BTN), flip: rect(lay.rack.x + 8, py + BTN + 8, BTN, BTN), rack: rect(lay.rack.x + 8 + BTN + 8, py + BTN + 8, BTN, BTN) };
+    lay.take = lay.piece.rack;
+    lay.lever = rect(lay.rack.x + 8, B - 84, rackW - 16, 84);
+    const free = lay.lever.y - (py + 2 * BTN + 8) - 8; lay.rivet = { x: lay.rack.x + rackW - 60, y: B - 100, size: Math.max(0, Math.min(96, free)) };
+    lay.rivet = { x: lay.rack.x + rackW / 2, y: lay.lever.y - 14, size: 128, ok: free >= 90 };
   } else {
-    const rowCap = Math.max(1, Math.floor((innerW - TRAY_PAD * 2 + 8) / (BRICK_W + 8)));
-    rows = Math.max(1, Math.ceil(kinds / rowCap));
-    const trayH = TRAY_PAD * 2 + rows * BRICK_H + (rows - 1) * 12 + 12 + MIN_TAP;
-    yardH = innerH - trayH - gap;
+    lay.note = rect(L, top, R - L, BTN);
+    const strip = 284; const sTop = B - strip;
+    lay.rack = rect(L, sTop, R - L, strip);
+    lay.sheet = rect(L, top + BTN + 8 + (mode === 'cubes' || mode === 'benchCubes' ? 176 : 0), R - L, sTop - 8 - (top + BTN + 8) - (mode === 'cubes' || mode === 'benchCubes' ? 176 : 0));
+    if (mode === 'cubes' || mode === 'benchCubes') { const dw = (R - L - 16) / 3; lay.drawings = [0, 1, 2].map((k) => rect(L + k * (dw + 8), top + BTN + 8, dw, 168)); }
+    const dw = bench ? 72 : 104; const dh = bench ? 84 : 88; const per = Math.max(1, Math.floor((R - L) / (dw + 8)));
+    const rowY = sTop + 84 + 8;
+    lay.drawers = Array.from({ length: kinds }, (_, k) => rect(L + (k % per) * (dw + 8), rowY + Math.floor(k / per) * (dh + 6), dw, dh));
+    lay.piece = { left: rect(L, sTop, BTN, BTN), right: rect(L + BTN + 8, sTop, BTN, BTN), flip: rect(L + 2 * (BTN + 8), sTop, BTN, BTN), rack: rect(L + 3 * (BTN + 8), sTop, BTN, BTN) };
+    lay.take = lay.piece.rack;
+    lay.lever = rect(R - 190, sTop, 190, 84);
+    lay.rivet = { x: L + 4 * (BTN + 8) + 52, y: sTop + 86, size: 96, ok: true };
   }
-  const cell = Math.min(yardW / GRID_W, Math.max(0, yardH) / GRID_H);
-  return { cell, tray: Math.min(BRICK_W, BRICK_H), try: MIN_TAP, bar: BAR, rows, landscape };
+  // the sheet grid
+  if (o.grid) {
+    const g = o.grid; const s = lay.sheet; const pad = 12;
+    lay.cell = Math.max(24, Math.min((s.w - 2 * pad) / g.w, (s.h - 2 * pad) / g.h));
+    lay.x0 = s.x + (s.w - g.w * lay.cell) / 2;
+    const topPad = (s.h - g.h * lay.cell) / 2;
+    lay.groundY = s.y + topPad + (g.h + g.y0) * lay.cell;
+  }
+  const tw = Math.min(300, lay.sheet.w * 0.42); lay.title = rect(lay.sheet.x + lay.sheet.w - tw - 10, lay.sheet.y + 10, tw, 58);
+  return lay;
 }
 
-/** Job cards on the shelf. Ten cards: nine jobs and free build. */
-export function cardBox(width, height, insets = {}, count = 10) {
-  const padX = 28;
-  const padY = 20;
-  const gap = 10;
-  const line = 40;
-  const innerW = width - (insets.left || 0) - (insets.right || 0) - padX;
-  const innerH = height - (insets.top || 0) - (insets.bottom || 0) - padY - BAR - line;
-  const cols = innerW >= innerH ? 5 : 3;
-  const rows = Math.max(1, Math.ceil(count / cols));
-  const cardW = (innerW - gap * (cols - 1)) / cols;
-  const cardH = (innerH - gap * (rows - 1)) / rows;
-  return { card: Math.min(cardW, cardH), cols, rows };
-}
+export const rects = (lay) => {
+  const all = { ...lay.ctl, lever: lay.lever };
+  lay.drawers.forEach((d, k) => { all[`drawer${k}`] = d; });
+  for (const [k, v] of Object.entries(lay.piece)) all[`piece-${k}`] = v;
+  return all;
+};
