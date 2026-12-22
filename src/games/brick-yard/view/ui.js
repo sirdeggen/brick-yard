@@ -75,3 +75,9 @@ export function titleBlock(rect, line1, line2, scale = '1:20') {
   const { x, y, w, h } = rect;
   return `<g filter="url(#chalk4)" fill="none" stroke="${CHALK}" stroke-width="2.4"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"/><path d="M${f1(x)} ${f1(y + h * 0.5)}H${f1(x + w)}M${f1(x + w * 0.68)} ${f1(y + h * 0.5)}V${f1(y + h)}"/></g><text class="tb1" x="${f1(x + 10)}" y="${f1(y + h * 0.43)}" fill="${CHALK}">${esc(line1)}</text><text class="tb2" x="${f1(x + 10)}" y="${f1(y + h * 0.86)}" fill="${CHALK}">${esc(line2)}</text><text class="tb2" x="${f1(x + w * 0.68 + 10)}" y="${f1(y + h * 0.88)}" fill="${CHALK}">${scale}</text>`;
 }
+
+/** A small face for a choice card: skin, the hair colour and style from the cast list, eyes and a smile. */
+export function faceSvg(c) {
+  const hair = c.hair; const long = c.style === 'long' || c.style === 'bun' && false;
+  return `<svg class="face" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><g stroke="#06265E" stroke-width="2.4" stroke-linejoin="round">${long ? `<path d="M9 40Q6 8 32 8Q58 8 55 40L57 58H44L44 34H20L20 58H7z" fill="${hair}"/>` : ''}<circle cx="32" cy="36" r="19" fill="#F2D0B1"/><path d="M13 34Q12 9 32 9Q52 9 51 34Q44 22 32 22Q20 22 13 34z" fill="${hair}"/>${c.style === 'bun' ? `<circle cx="32" cy="7" r="6" fill="${hair}"/>` : ''}</g><circle cx="25" cy="38" r="2.4" fill="#06265E"/><circle cx="39" cy="38" r="2.4" fill="#06265E"/><path d="M26 46q6 5 12 0" fill="none" stroke="#06265E" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+}

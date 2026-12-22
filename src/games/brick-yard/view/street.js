@@ -2,7 +2,7 @@
 // built, unbuilt lots are chalk. One block per sheet; the camera slides between them. Also the plans chest and the ending.
 import { PUZZLES, byId, bySheet } from '../data/puzzles.js';
 import { isBuilt, suggestions, sheetDone, SHEET_NAMES, allBuilt, MENDS } from '../state/session.js';
-import { button, noteCard, frameSvg, stamp, ICONS } from './ui.js';
+import { button, noteCard, frameSvg, stamp, ICONS, faceSvg } from './ui.js';
 import { isoBox, proj, slab, outline, C, S as S30, modelSvg, diamond } from './iso.js';
 import { figureLayers, rivetSvg } from './figures.js';
 import { CHALK, CHALK_DIM, PALETTE, INK, f1, esc, rng } from './paper.js';
@@ -212,7 +212,7 @@ export class StreetScene {
   }
   chooser(ids) {
     const app = this.app; const over = this.q('#over'); const { W, H, land } = this.dims; const B = H - app.ins.bottom - 16; const w = 220, h = 96; const gap = 16; const total = ids.length * w + (ids.length - 1) * gap; const x0 = (W - total) / 2; const y = B - 84 - 24 - h;
-    over.insertAdjacentHTML('beforeend', ids.map((id, i) => { const p = byId(id); const who = p.friend; return button({ name: `choice:${id}`, label: (CAST[who]?.name || '').toUpperCase(), icon: null, rect: R(x0 + i * (w + gap), y, w, h), cls: 'choice', aria: `${CAST[who]?.name}: ${p.title}`, extra: `<em class="cap">${esc(p.title)}</em>` }); }).join(''));
+    over.insertAdjacentHTML('beforeend', ids.map((id, i) => { const p = byId(id); const who = p.friend; return button({ name: `choice:${id}`, label: (CAST[who]?.name || '').toUpperCase(), icon: null, rect: R(x0 + i * (w + gap), y, w, h), cls: 'choice', aria: `${CAST[who]?.name}: ${p.title}`, extra: `<em class="cap">${esc(p.title)}</em>` }).replace('<span class="in">', `<span class="in">${faceSvg(CAST[who])}`); }).join(''));
     for (const id of ids) over.querySelector(`[data-pt="choice:${id}"]`)?.addEventListener('click', () => { app.fx.tick(); this.tapLot(id); });
   }
   freeChooser() {

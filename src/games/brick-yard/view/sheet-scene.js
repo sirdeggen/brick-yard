@@ -20,7 +20,7 @@ export function needSvg(p, G) {
       s += dimV(G, g.x[1] + 0.3, 0, g.y, `${g.y}`);
     } else if (g.type === 'room') {
       const x = gx(G, g.x[0]), y = gy(G, g.y[1]), w = (g.x[1] - g.x[0]) * c, h = (g.y[1] - g.y[0]) * c;
-      s += `<rect x="${f1(x + 2)}" y="${f1(y + 2)}" width="${f1(w - 4)}" height="${f1(h - 4)}" rx="8" ${DASH}/>` + lab(x + w / 2, y - 10, 'room for the hedgehog', 'middle');
+      s += `<rect x="${f1(x + 2)}" y="${f1(y + 2)}" width="${f1(w - 4)}" height="${f1(h - 4)}" rx="8" ${DASH}/>` + lab(x + w / 2, y - 10, p.id === 'rivet' ? 'room for Rivet' : 'room for the hedgehog', 'middle');
     } else if (g.type === 'roof') {
       const y = gy(G, g.minY); s += `<path d="M${f1(gx(G, g.x[0]))} ${f1(y)}H${f1(gx(G, g.x[1]))}" ${DASH}/>` + lab(gx(G, (g.x[0] + g.x[1]) / 2), y - 12, 'roof covers everyone', 'middle');
     } else if (g.type === 'place') {

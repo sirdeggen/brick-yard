@@ -488,7 +488,7 @@ export class PuzzleScreen {
     go('street', () => app.toStreet()); go('next-job', () => app.openJob(next.id)); go('stay', () => { m.hidden = true; m.classList.remove('in'); this.phase = 'build'; this.outcome = null; this.rung = 0; this.renderPieces(); this.renderOverlay(); this.setRivet('sit'); app.stayedOn(this); });
     app.onResult(this);
   }
-  showRivetStamp(ready = false) { const w = this.q('#sw'); if (!w) return; if (!ready) { w.innerHTML = ''; return; } w.innerHTML = button({ name: 'rivet-lot', label: "PUT IT ON RIVET'S LOT", icon: 'street', rect: { x: this.lay.sheet.x + this.lay.sheet.w / 2 - 160, y: this.lay.sheet.y + 12, w: 320, h: 84 }, primary: true }); w.querySelector('button').addEventListener('click', () => this.app.finishRivet(this.pieces.map((q) => ({ ...q })))); }
+  showRivetStamp(ready = false) { const w = this.q('#sw'); if (!w) return; if (!ready) { w.innerHTML = ''; return; } w.innerHTML = button({ name: 'rivet-lot', label: "PUT IT ON RIVET'S LOT", icon: 'street', rect: { x: this.lay.sheet.x + 16, y: this.lay.sheet.y + 14, w: 320, h: 84 }, primary: true }); w.querySelector('button').addEventListener('click', () => this.app.finishRivet(this.pieces.map((q) => ({ ...q })))); }
   savePlan() { const app = this.app; const r = app.savePlan({ kind: 'elev', pieces: this.pieces.map((q) => ({ ...q })), snap: this.snapSet, gust: this.gustSet }); this.say(r ? 'SAVED' : 'SAVED'); }
   askClear() { if (!this.pieces.length) return; this.app.ask({ line: this.app.lines.CLEAR, yes: 'CLEAR', no: 'KEEP', yesIcon: 'trash', noIcon: 'keep', pic: 'rack' }, (ok) => { if (ok) { this.snapshot(); this.pieces = []; this.sel = null; this.commit(); } }); }
 

@@ -164,3 +164,6 @@ html[data-lite] svg [filter] { filter: none; }
 .screen.puzzle:not(.reduced) { animation: unroll .75s cubic-bezier(.65, 0, .35, 1) both; }
 @keyframes unroll { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { .screen.puzzle { animation: none !important; } }
+
+button.cell.choice .face { position: absolute; left: 14px; top: 20px; }
+button.cell.choice .in { padding-left: 84px; align-items: flex-start; text-align: left; }
