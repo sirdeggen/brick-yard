@@ -1,0 +1,532 @@
+/* Brick Yard. A workshop table, wooden bricks, one calm test. No score. */
+
+.by.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding:
+    calc(env(safe-area-inset-top) + 10px)
+    calc(env(safe-area-inset-right) + 14px)
+    calc(env(safe-area-inset-bottom) + 10px)
+    calc(env(safe-area-inset-left) + 14px);
+  color: var(--walnut);
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 100%, rgba(201, 167, 124, 0.35), transparent 70%),
+    var(--paper);
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.by.screen::after {
+  box-shadow: inset 0 0 60px rgba(94, 70, 50, 0.06);
+}
+
+.by button {
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--walnut);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.by button:focus-visible {
+  outline: 4px solid var(--walnut);
+  outline-offset: 3px;
+}
+
+.by-bar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-height: 84px;
+}
+
+.by .home-btn,
+.by-icon,
+.by-brick,
+.by-act,
+.by-card,
+.by-play {
+  color: var(--walnut);
+  background: var(--paper);
+  box-shadow: 0 6px 0 var(--birch-shade);
+  border-radius: 22px;
+}
+
+.by .home-btn,
+.by-icon {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 84px;
+  height: 84px;
+  min-width: 84px;
+  min-height: 84px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.by .home-btn svg,
+.by-icon svg {
+  width: 52px;
+  height: 52px;
+}
+
+.by .home-btn:active,
+.by-icon:active,
+.by-brick:active,
+.by-act:active,
+.by-card:active,
+.by-play:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--birch-shade);
+}
+
+/* A brick in the tray: its picture, its name, and how many are left. */
+.by-brick {
+  position: relative;
+  width: 96px;
+  height: 100px;
+  min-width: 84px;
+  min-height: 84px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.by-brick-art {
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.by-brick-art svg {
+  width: 84px;
+  height: 84px;
+  margin: -9px;
+}
+
+.by-brick-name {
+  font-size: 18px;
+  line-height: 1.1;
+  pointer-events: none;
+}
+
+.by-count {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--paper);
+  background: var(--walnut);
+  box-shadow: 0 0 0 3px var(--paper);
+  pointer-events: none;
+}
+
+.by-brick.is-on {
+  background: #fbf1d6;
+  box-shadow: 0 6px 0 var(--walnut), inset 0 0 0 4px var(--ochre);
+  transform: translateY(-4px);
+}
+
+.by-brick:disabled {
+  opacity: 0.45;
+}
+
+/* Try it, Put back, Next, Clear: wide, with their names on them. */
+.by-act {
+  position: relative;
+  min-width: 84px;
+  min-height: 84px;
+  height: 84px;
+  padding: 0 20px 0 12px;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.by .by-act {
+  font-size: 24px;
+}
+
+.by-act svg {
+  width: 56px;
+  height: 56px;
+  flex: none;
+}
+
+.by-try,
+.by-next {
+  background: var(--oak);
+  box-shadow: 0 6px 0 var(--walnut);
+}
+
+.by .by-try,
+.by .by-next {
+  font-size: 28px;
+}
+
+.by-try:active,
+.by-next:active {
+  box-shadow: 0 2px 0 var(--walnut);
+}
+
+.by-clear.is-sure {
+  background: var(--clay);
+  color: var(--paper);
+}
+
+.by-audrey {
+  height: 84px;
+  width: 68px;
+  flex: none;
+  display: grid;
+  place-items: end center;
+  pointer-events: none;
+}
+
+.by-audrey svg {
+  height: 84px;
+  width: auto;
+}
+
+.by-grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.by-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.by-work {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.by-stage {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+}
+
+.by-yard {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  touch-action: none;
+}
+
+.by-tip {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 20px;
+  white-space: nowrap;
+  background: #fbf1d6;
+  box-shadow: 0 3px 0 var(--birch-shade);
+  pointer-events: none;
+}
+
+.by-preview.is-fit {
+  opacity: 0.55;
+}
+
+.by-preview.is-no {
+  opacity: 0.25;
+}
+
+.by-svg {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 8 / 5.7;
+  touch-action: none;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 3px rgba(94, 70, 50, 0.18);
+}
+
+.by-tray {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 32%),
+    rgba(201, 167, 124, 0.28);
+  box-shadow: inset 0 0 0 2px rgba(94, 70, 50, 0.12);
+}
+
+.by-bricks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 8px;
+  justify-content: center;
+}
+
+.by-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.by-actions .by-act {
+  max-width: 340px;
+}
+
+.by-actions:empty {
+  display: none;
+}
+
+.by-line {
+  flex: none;
+  min-height: 36px;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(20px, 2.6vw, 28px);
+  line-height: 1.2;
+  color: var(--walnut);
+}
+
+.by-credit {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--walnut);
+  opacity: 0.75;
+}
+
+.by-gate,
+.by-pinboard {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.by-play {
+  width: min(460px, 78vw);
+  height: min(420px, 58vh);
+  min-width: 168px;
+  min-height: 168px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.by-play svg {
+  width: min(280px, 60%);
+  height: auto;
+}
+
+.by-gate-audrey {
+  position: absolute;
+  left: 6%;
+  bottom: 8%;
+  height: 58%;
+  pointer-events: none;
+}
+
+.by-gate-audrey svg {
+  height: 100%;
+  width: auto;
+}
+
+.by-shelf {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(84px, 1fr));
+  grid-auto-rows: minmax(84px, 1fr);
+  gap: 10px;
+  width: 100%;
+  align-content: center;
+  align-items: stretch;
+}
+
+.by-chapter {
+  display: contents;
+}
+
+.by-card {
+  position: relative;
+  min-width: 84px;
+  min-height: 84px;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+}
+
+.by-card svg {
+  width: 100%;
+  height: 100%;
+  max-height: 150px;
+}
+
+.by-card.is-wait {
+  opacity: 0.45;
+}
+
+.by-card.is-done {
+  box-shadow: 0 6px 0 var(--birch-shade), inset 0 0 0 4px var(--sage);
+}
+
+.by-dot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--sage);
+  box-shadow: inset 0 0 0 2px var(--walnut);
+}
+
+.by-free {
+  grid-column: 2;
+}
+
+.by-pinboard {
+  gap: 18px;
+  flex-wrap: wrap;
+  align-content: center;
+}
+
+.by-pin {
+  width: min(200px, 28vw);
+  min-width: 120px;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--walnut);
+  opacity: 0.4;
+  text-align: center;
+  font-size: 20px;
+}
+
+.by-pin svg {
+  width: 72px;
+  height: 72px;
+}
+
+.by-pin.is-on {
+  opacity: 1;
+}
+
+.by-ghost {
+  position: fixed;
+  z-index: 30;
+  width: 84px;
+  height: 84px;
+  margin-left: -42px;
+  margin-top: -52px;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 0 rgba(94, 70, 50, 0.15));
+}
+
+.by-ghost svg {
+  width: 84px;
+  height: 84px;
+}
+
+@media (orientation: landscape) {
+  /* The tray stands beside the table as a tool shelf, so the table keeps its height. */
+  .by-work {
+    flex-direction: row;
+  }
+
+  .by-tray {
+    width: 228px;
+    justify-content: space-between;
+  }
+
+  .by-tray[data-cols='3'] {
+    width: 332px;
+  }
+
+  .by-bricks {
+    display: grid;
+    grid-template-columns: repeat(2, 96px);
+    align-content: start;
+  }
+
+  .by-tray[data-cols='3'] .by-bricks {
+    grid-template-columns: repeat(3, 96px);
+  }
+
+  .by-actions {
+    flex-direction: column;
+  }
+
+  .by-tray[data-cols='3'] .by-actions {
+    flex-direction: row;
+  }
+
+  .by-shelf {
+    grid-template-columns: repeat(5, minmax(84px, 1fr));
+  }
+
+  .by-free {
+    grid-column: auto;
+  }
+
+  .by-play {
+    width: min(520px, 46vw);
+    height: min(360px, 70vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .by button:active,
+  .by-brick.is-on {
+    transform: none;
+  }
+}
