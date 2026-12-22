@@ -16,7 +16,7 @@ export const PALETTE = [
   { stops: ['#1B6FCB', '#1259B5', '#0B3F94'], glow: ['#FFB27A', 0.8, 0.62, 0.7, 0.55], name: 'dawn' },
   { stops: ['#0B3A86', '#0A2E6A', '#07225A'], glow: ['#9FD6FF', 0.3, 0.1, 0.7, 0.3], name: 'rain' },
   { stops: ['#2792E0', '#1E88D8', '#1566B8'], glow: ['#FFFFFF', 0.68, 0.14, 0.7, 0.5], name: 'noon' },
-  { stops: ['#3B2A86', '#1A2C7A', '#0A1A55'], glow: ['#FF6A8A', 0.5, 0.92, 0.7, 0.5], name: 'dusk' },
+  { stops: ['#1D5BB8', '#15449A', '#0A2A6C'], glow: ['#FFB27A', 0.5, 0.92, 0.55, 0.42], name: 'dusk' },
   { stops: ['#04153C', '#082A66', '#06265E'], glow: ['#CDEBFF', 0.18, 0.14, 0.7, 0.25], name: 'night' },
 ];
 

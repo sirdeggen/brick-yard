@@ -90,13 +90,13 @@ function groundSvg(p, G, S) {
 export function figures(env) {
   const { lay, puzzle: p, served } = env; const G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell, sheet: lay.sheet };
   const nh = lay.land ? 150 : 124; const ah = lay.land ? 118 : 96; let s = '';
-  const g0 = lay.groundY; const add = (id, x, h, pose, opts = {}) => { const L = figureLayers(id, x, g0, h, { pose, ...opts }); s += `<g data-fig="${id}"><g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}${served ? '' : L.faceChalk}</g>`; };
+  const g0 = lay.groundY; const add = (id, x, h, pose, opts = {}) => { const L = figureLayers(id, x, g0, h, { pose, ...opts }); s += `<g data-fig="${id}">${served ? '' : `<g opacity=".5">${L.colour}</g>`}<g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}${served ? '' : L.faceChalk}</g>`; };
   const at = p.at ? gx(G, Math.min(p.grid.w - 0.5, p.at.x)) : gx(G, p.grid.w - 0.8);
   const poseN = env.nbrPose || (served ? 'glad' : (env.wait === 'rain' ? 'rain' : env.wait === 'night' ? 'night' : 'idle'));
   if (p.at?.who) add(p.at.who, at, nh * (CAST[p.at.who]?.grownUp ? 1.08 : 1), poseN);
   if (p.also) add(p.also.who, gx(G, p.also.x), nh, served ? 'glad' : 'idle');
   const rightSide = p.at && p.at.x < 1.8;
-  s += `<g class="bob">`; { const L = figureLayers('audrey', rightSide ? lay.sheet.x + lay.sheet.w - 50 : lay.land ? lay.sheet.x + 56 : lay.sheet.x + 44, g0, ah, { pose: served ? 'glad' : env.audrey || 'work' }); s += `<g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}`; } s += `</g>`;
+  s += `<g class="bob">`; { const L = figureLayers('audrey', rightSide ? lay.sheet.x + lay.sheet.w - 50 : lay.land ? lay.sheet.x + 56 : lay.sheet.x + 44, g0, ah, { pose: served ? 'glad' : env.audrey || 'work' }); s += `${served ? '' : `<g opacity=".5">${L.colour}</g>`}<g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}${served ? '' : L.faceChalk}`; } s += `</g>`;
   return s;
 }
 

@@ -142,7 +142,10 @@ export function skyline(W, H, gy, c) {
   for (let i = 0; i < 6; i++) { const bx = W * (0.08 + i * 0.045 + rnd() * 0.02), by = gy - c * (3.4 + (i % 3) * 0.4 + rnd() * 0.3); P.add(`M${f1(bx - 10)} ${f1(by)}q10 -10 10 0q0 -10 10 0`, null, { w: 2, lop: 0.8 }); }
   const hs = land ? [[0.01, 1.25, 1.5], [0.12, 1.0, 1.2], [0.22, 1.4, 1.9], [0.62, 1.1, 1.3], [0.74, 1.3, 1.7], [0.87, 1.0, 1.1]] : [[0.0, 1.6, 1.7], [0.2, 1.3, 1.3], [0.55, 1.4, 1.9], [0.78, 1.5, 1.4]];
   hs.forEach(([fx, wv, hv], i) => house(P, W * fx, gy - c * 0.02, c * wv, c * hv, OR, { win: i % 2 ? 1 : 2 }));
-  const tx = land ? [0.38, 0.52, 0.47] : [0.4, 0.14, 0.9]; tx.forEach((fx, i) => tree(P, W * fx, gy - c * 0.02, c * (0.95 + (i % 2) * 0.2), rnd, { fruit: true }));
+  const T = new Plate(); const tx = land ? [0.38, 0.52, 0.47] : [0.4, 0.14, 0.9]; tx.forEach((fx, i) => tree(T, W * fx, gy - c * 0.02, c * (0.95 + (i % 2) * 0.2), rnd, { fruit: true }));
   picket(P, W * (land ? 0.3 : 0.62), W * (land ? 0.36 : 0.74), gy - c * 0.02, c * 0.9, c * 0.21);
-  return { chalk: P.chalk({ filter: 'chalk2' }), colour: P.colour(), P };
+  // the trees stand in front: the lines of the houses behind them are masked out so no ghost walls show through the leaves
+  const occ = T.fills.join('').replace(/fill="[^"]+"/g, 'fill="#000"').replace(/ opacity="[^"]+"/g, '');
+  const chalk = `<mask id="occ" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>${occ}</mask><g mask="url(#occ)">${P.chalk({ filter: 'chalk2' })}</g>${T.chalk({ filter: 'chalk2' })}`;
+  return { chalk, colour: P.colour() + T.colour(), P };
 }

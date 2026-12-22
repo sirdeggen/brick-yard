@@ -46,7 +46,7 @@ export function screenLayout(W, H, ins = {}, o = {}) {
     lay.rack = rect(R - rackW, top, rackW, B - top);
     const sx = L + (mode === 'cubes' || mode === 'benchCubes' ? 236 + 12 : 0);
     lay.sheet = rect(sx, top, R - rackW - 12 - sx, B - top);
-    if (lay.sheet.x > L) lay.drawings = [0, 1, 2].map((k) => rect(L, top + k * 162, 220, 150));
+    if (lay.sheet.x > L) { const dh = Math.floor(Math.min(190, (B - top - 16) / 3)); lay.drawings = [0, 1, 2].map((k) => rect(L, top + k * (dh + 8), 220, dh)); }
     // drawers: two columns of 104 x 88, three columns on a bench
     const cols = bench ? 3 : 2; const dw = bench ? 72 : 104; const dh = bench ? 70 : 88;
     lay.drawers = Array.from({ length: kinds }, (_, k) => rect(lay.rack.x + 8 + (k % cols) * (dw + 8), lay.rack.y + 8 + Math.floor(k / cols) * (dh + 6), dw, dh));

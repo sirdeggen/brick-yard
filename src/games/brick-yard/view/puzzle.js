@@ -40,7 +40,7 @@ export class PuzzleScreen {
   }
 
   get phase() { return this._ph; }
-  set phase(v) { this._ph = v; if (v === 'build' && this.stale && !this.dead) setTimeout(() => { if (!this.dead && this.stale && this._ph === 'build') this.settle(); }, 0); }
+  set phase(v) { this._ph = v; if ((v === 'build' || v === 'result') && this.stale && !this.dead) setTimeout(() => { if (this.dead || !this.stale || this._ph !== v) return; if (v === 'build') this.settle(); else this.relayout(); }, 0); }
   get kinds() { return this.bench ? (this.bench === 'rivet' ? this.p.rack.map((r) => r.kind) : BENCH_KINDS) : this.p.rack.map((r) => `${r.kind}/${r.mat || 'white'}`); }
   drawerList() { return this.bench ? this.kinds.map((k) => `${k}/${['sign', 'bucket', 'lamp'].includes(k) ? 'white' : this.mat}`) : this.kinds; }
   get puzzle() { return { ...this.p, snap: this.snapSet, gust: this.gustSet }; }
@@ -252,7 +252,15 @@ export class PuzzleScreen {
     if (this.pieces.length >= MAX_PIECES) return null;
     this.snapshot(); const q = { id: this.newId(), kind, x: res.x, y: res.y }; if (mat && mat !== 'white') q.mat = mat; this.pieces.push(q); this.sel = q.id;
     if (!silent) { this.app.fx.tak(res.y + KINDS[kind].h); }
-    this.commit(); return q;
+    this.commit(); if (!silent) this.settleFx(q); return q;
+  }
+  /** a brick set down squashes a touch and puffs chalk dust at both feet */
+  settleFx(q) {
+    if (this.app.reduced || this.dead) return; const k = KINDS[q.kind]; const G = this.G;
+    const el = this.q(`#brk [data-id="${q.id}"]`); if (el?.animate) { el.style.transformBox = 'fill-box'; el.style.transformOrigin = '50% 100%'; el.animate([{ transform: 'scale(1.05, .86)' }, { transform: 'scale(.99, 1.03)', offset: 0.55 }, { transform: 'scale(1, 1)' }], { duration: 240, easing: 'ease-out' }); }
+    const fx = this.q('#fxG'); if (!fx || this.phase !== 'build') return; let d = '';
+    for (const [fx0, dir] of [[q.x, -1], [q.x + k.w, 1]]) for (let i = 0; i < 3; i++) d += `<circle class="spk" cx="${f1(gx(G, fx0) + dir * (4 + i * 7))}" cy="${f1(gy(G, q.y) - 3 - i * 2)}" r="${3.4 - i * 0.7}" fill="${CHALK}" fill-opacity=".8" style="animation-delay:${i * 50}ms"/>`;
+    fx.innerHTML = `<g class="dustp">${d}</g>`; this.later(() => { if (this.phase === 'build') this.q('#fxG')?.replaceChildren(); }, 800);
   }
   liftPiece(id, { toRack = true } = {}) { const i = this.pieces.findIndex((q) => q.id === id); if (i < 0) return; this.snapshot(); this.pieces.splice(i, 1); if (this.sel === id) this.sel = null; this.app.fx.pick(); this.commit(); }
   undo() { if (!this.history.length || this.phase !== 'build') return; this.pieces = JSON.parse(this.history.pop()); if (!this.pieces.find((q) => q.id === this.sel)) this.sel = null; this.app.fx.tick(); this.commit(); }
