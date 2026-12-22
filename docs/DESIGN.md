@@ -31,6 +31,15 @@ Everything in this file is built in `src/games/brick-yard/` (see the file plan i
 - **9.4 slip.** `verify.mjs` reads a DESIGN.md path, not `puzzles.js`. The test `brick-yard-puzzles.test.js` instead asserts that `src/games/brick-yard/data/puzzles.js` is exactly the JSON block in section 4, and runs every solution and trap through the shipped engine.
 - **Gate behaviour.** The play script waits on `state().ready` (false while a sheet is being drawn or a result is animating) instead of fixed sleeps.
 
+**Look-and-improve rounds (6.3 and the visual bar).** Each round was a screenshot of every scene in Chrome and WebKit at 1024x768 and 768x1024, a hard look, and a redraw.
+
+1. *First light.* Title and lookout sheet. Found: trees drawn as circles inside circles, a mist band that looked like a stripe, a title block that collided with the ruler, tiny backdrop under a huge empty sky. Changed: one scalloped outline per canopy, a soft blurred mist, the title block moved to the top right of the sheet, the dawn backdrop redrawn two sizes bigger with hills, birds and clouds.
+2. *Depth and meaning.* All five backdrops and the cube sheet. Found: the weather CSS never matched (rain and wind streaks were solid black), the neighbour and Audrey stood on the same spot in the crane sheet, the long-brick scaffold crossed the whole build, the seesaw rider was a numbered box. Changed: a real child on the board, a short scaffold at the ends, hidden lines fade with distance (far hills 30 percent, houses 55), a windsock and wind streaks whenever there is a gust.
+3. *Colour.* Served sheets and the street. Found: the chalk fill washed the bloom colours milky, the street lots were thin strips, figures overlapped lots. Changed: the chalk fill is masked away where colour has bloomed, plinths take orange and sunflower, models are sized to their layout, trees go green when something on the block is built, figures shrink to 90 px, every lot has its own plinth.
+4. *People and the first minute.* Title, opening, grown-ups note, new-game question. Found: chalk figures showed the skyline through them, the ear in panel three was eaten by the chalk filter, button captions fell out of their buttons, the portrait BEGIN was a full-width bar. Changed: a dark knock-out under every chalk figure, the ear is a filled shape with a chalk edge, captions live inside the button, the opening scenes are raised into the frame with clouds and birds.
+
+Play-tested by real pointer input (not by calling the game): all 18 jobs in landscape and portrait through the hint order, a gust fall with rewind, a needs-outcome, the hint ladder, a mid-puzzle reload, the free bench with save and the plans chest, the rest stamps, the sheet 2 and sheet 5 choices, the ending and Rivet's house, reduced motion, a 390 x 844 phone.
+
 Decisions that were made once and must not be reopened:
 
 - The verdict of "does it stand" is decided by exact statics (a small linear program, section 3.6), never by a physics engine. `matter-js` only animates the fall of the pieces that statics says give way.

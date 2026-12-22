@@ -137,7 +137,9 @@ export function plate(n, S, G) {
 /** A tall skyline for the title: roofs, trees, fence; returns a plate across width W with ground at gy. */
 export function skyline(W, H, gy, c) {
   c *= 0.72; const P = new Plate(); const rnd = rng(77); const S = { x: 0, y: 0, w: W, h: H }; const land = W > H;
-  P.add(hillPath(S, gy, [[0, c * 1.4], [0.2, c * 1.9], [0.45, c * 1.2], [0.7, c * 1.8], [1, c * 1.2]]), '#5BB6F0', { op: 0.5, w: 2 });
+  P.add(hillPath(S, gy, [[0, c * 1.4], [0.2, c * 1.9], [0.45, c * 1.2], [0.7, c * 1.8], [1, c * 1.2]]), '#5BB6F0', { op: 0.5, w: 2, lop: 0.45 });
+  cloudBand(P, { x: 0, y: 0, w: W, h: H }, gy - c * 4.4, land ? 4 : 3, rnd, c * 0.9);
+  for (let i = 0; i < 6; i++) { const bx = W * (0.08 + i * 0.045 + rnd() * 0.02), by = gy - c * (3.4 + (i % 3) * 0.4 + rnd() * 0.3); P.add(`M${f1(bx - 10)} ${f1(by)}q10 -10 10 0q0 -10 10 0`, null, { w: 2, lop: 0.8 }); }
   const hs = land ? [[0.01, 1.25, 1.5], [0.12, 1.0, 1.2], [0.22, 1.4, 1.9], [0.62, 1.1, 1.3], [0.74, 1.3, 1.7], [0.87, 1.0, 1.1]] : [[0.0, 1.6, 1.7], [0.2, 1.3, 1.3], [0.55, 1.4, 1.9], [0.78, 1.5, 1.4]];
   hs.forEach(([fx, wv, hv], i) => house(P, W * fx, gy - c * 0.02, c * wv, c * hv, OR, { win: i % 2 ? 1 : 2 }));
   const tx = land ? [0.38, 0.52, 0.47] : [0.4, 0.14, 0.9]; tx.forEach((fx, i) => tree(P, W * fx, gy - c * 0.02, c * (0.95 + (i % 2) * 0.2), rnd, { fruit: true }));

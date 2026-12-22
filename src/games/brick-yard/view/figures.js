@@ -165,7 +165,7 @@ export function personSvg(id, cx, gy, height, { pose = 'idle', blink = false, fl
   const backFill = p.back.map(([d, col]) => `<path d="${d}" fill="${cel(col)}"/>`).join(''); const backLine = p.back.map(([d]) => `<path d="${d}"/>`).join('');
   const colour = wrap(`<g transform="translate(${f1(2.5 / kk)} ${f1(2.5 / kk)})">${backFill}${p.fill}${prop.fill}</g><g transform="translate(0 0)">${p.face}${p.blush}</g>`);
   const lines = wrap(`<g fill="none" stroke="${CHALK}" stroke-width="${f1(sw)}" stroke-linejoin="round" stroke-linecap="round">${backLine}${p.line}${prop.line}</g>`);
-  return { colour, lines, faceChalk: wrap(p.faceChalk), chalkFills: wrap(`<g fill="#EAF4FF" fill-opacity=".1">${p.back.map(([d]) => `<path d="${d}"/>`).join('')}${p.fill.replace(/fill="[^"]+"/g, 'fill="#EAF4FF" fill-opacity=".1"')}</g>`), h: height };
+  return { colour, lines, faceChalk: wrap(p.faceChalk), chalkFills: wrap(`<g fill="#0A3C8C" fill-opacity=".72">${p.back.map(([d]) => `<path d="${d}"/>`).join('')}${p.fill.replace(/fill="[^"]+"/g, 'fill="#0A3C8C" fill-opacity=".72"')}</g><g fill="#EAF4FF" fill-opacity=".1">${p.back.map(([d]) => `<path d="${d}"/>`).join('')}${p.fill.replace(/fill="[^"]+"/g, 'fill="#EAF4FF" fill-opacity=".1"')}</g>`), h: height };
 }
 
 /** A figure as finished markup. state 'chalk' = still waiting (a drawing), 'colour' = served. */
