@@ -352,7 +352,26 @@ Button: BUILD IT (Rivet's house, free bench with a room-and-roof goal, section 5
 - harmonic (hugh): I still do not understand it.
 - lantern (daddy): The whole street crossed in one go.
 
-### 2.8 Grown-ups note (long-press the title, or the small GROWN-UPS tab at the title's lower corner)
+### 2.8 Pronunciation and fact check
+
+`createVoice(...).speak(text, { who, respell })`: pass `respell` with `{ plumb: 'plum', lintel: 'lin-tul', cantilever: 'can-tih-lee-ver', gully: 'gull-ee', Rivet: 'riv-it', Tristan: 'tris-tun' }` for every line, and call `voice.prepare(allLinesForThisScene)` on entering a scene (the narrator only; cast lines are prepared with their `who`).
+
+Every fact taught, checked:
+
+- Bricks stack when each sits on the one below: trivial and true.
+- A wide base lets a tall build stand in wind: a build tips when the line of its weight, leaned by the wind, leaves the base; a wider base moves that limit out. The solver proves it for these exact builds.
+- A lintel is a horizontal beam across an opening: correct definition.
+- Something balances when its middle sits over its support: for a rigid body on a flat support, the centre of mass must be above the support; "middle" is the child's word for centre of mass, and the plumb line is its picture.
+- A plumb line is a weight on a string and hangs straight down: correct.
+- A heavy end pulls the balance point toward it: the centre of mass of two bodies lies between them, nearer the heavier.
+- A lever turns on one point; weight times distance must match: the law of the lever (moments about the fulcrum).
+- A pier is a post in the water that holds the middle of a bridge up: correct.
+- A slope is how steeply something climbs: correct. The toy ramp is much steeper than a real one (real accessible ramps are about 1 in 12); the lines say only "long and low, with no steps".
+- A cantilever reaches out, held down by weight behind it: a beam supported at one end; the weight behind (a counterweight) resists the tipping moment.
+- A front, side and top view are what you see looking at a build from that side (orthographic views); two views can fit many builds; volume is how much space a build fills: correct.
+- Stacked planks can reach as far as you like, each higher plank stepping out less (1/2, 1/4, 1/6 ... of a plank length): the harmonic stacking result; the sum grows without bound.
+
+### 2.9 Grown-ups note (long-press the title block 600 ms, or the small GROWN-UPS tab at the title's lower corner)
 
 Typeset as a drawn "specification sheet", Architects Daughter 22 px, one screen, no scrolling:
 
@@ -506,7 +525,7 @@ The HINT button (84x72) is Rivet's head. Each tap goes one rung; the rung return
 
 ## 4. The puzzles
 
-Eighteen puzzles in five sheets. Seventeen are elevation builds (statics) or cube builds (views); each has **one new idea**, a difficulty from 1 to 10, **at least one stored solution (usually three that really differ)**, and **traps**: plausible layouts that must fail, with the reason they fail, so the control of error is tested too. Everything below is verified by `node docs/proto/verify.mjs` (it parses the JSON in this file, checks every solution and trap with `statics.mjs` and `rules.mjs`, matches the cube builds, and lints section 2). Run `--search` to recompute the counts quoted here (`--slow` adds the long ones).
+Eighteen puzzles in five sheets: fifteen elevation builds (statics) and three cube builds (views). Each has **one new idea**, a difficulty from 1 to 10, **at least one stored solution (usually three that really differ)**, and **traps**: plausible layouts that must fail, with the reason they fail, so the control of error is tested too. Everything below is verified by `node docs/proto/verify.mjs` (it parses the JSON in this file, checks every solution and trap with `statics.mjs` and `rules.mjs`, matches the cube builds, and lints section 2). Run `--search` to recompute the counts quoted here (`--slow` adds the long ones).
 
 How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` rows from `y0` up); `snap` the step; `gust` the wind (0 none, 0.3 a big wind); `plumb` `auto` (drawn without asking) or `tap`; `solids` fixed rectangles (`w: 0` is a point support); `keepout` where nothing may be placed (water, the pit under a seesaw); `given` locked bodies (seesaw board and rider, mass in `mass`); `start` a broken build she begins from (mends); `rack` what she may use `{kind, mat?, n}`; `goals` section 3.7; `carry` a rolling load that must survive every position; `solutions` layouts `{kind, mat?, x, y}` (`x, y` is the lower left corner after the drop rule, order does not matter); `traps` `{name, layout, fails}` where `fails` is the start of the reason string returned by `check()` (`falls`, `carry`, `goal:<type>`, `illegal`, `views`, `stock`); `use` is the animation the world plays when the need is met; `at`/`also` where the neighbour stands in cells. Cube puzzles: `size` (base n), `maxH`, `views.front[x]`, `views.side[z]`, `views.top[z][x]`, `stock` (the bricks she has), solutions are height maps `h[z][x]` (section 3.10).
 
@@ -1178,9 +1197,9 @@ Portrait 768x1024: the skyline fills `y 0.40-0.62`, the sun at (0.78 W, 0.14 H),
 1. A wide chalk view of Orchard Row at dawn, empty lots as dotted plots with numbers 1 to 7, sun low right. Caption OPEN1.
 2. Audrey (360 px) centre-left, Rivet at her feet holding the orange hard hat in his mouth, hat in colour (the only colour), caption OPEN2.
 3. A plan sheet unrolling across the panel from the right, notes pinned on it; Audrey's ear drawn large listening; caption OPEN3.
-SKIN SKIP 84 px, top-right under SOUND.
+SKIP is an 84 px button, top-right under SOUND. Portrait: the same three drawings with the figures larger (Audrey 420 px) and the caption card across the bottom; panel 1 shows the street as a tall view with the lots stacked up the page.
 
-**Elevation sheet (puzzle).** Section 3.1 and 5.1 numbers. Landscape: top bar y 16-88 (HOME, note card, SOUND, UNDO, PLUMB, HINT), sheet 16-760 by 96-752, rack column 764-1008 by 96-752 (drawers, piece bar, lever). Portrait: top bar y 16-88, note card y 96-168 (full width), sheet y 176-716, strip y 724-1008 (piece bar and lever row 84, drawers below). Audrey (small, 120 px) stands at the left end of the ground line, `work` pose, `glad` on success; the neighbour (150 px) stands at the right end of the ground line or where the need is; Rivet sits at the foot of the rack column or strip (96 px) beside HINT; he never covers the sheet.
+**Elevation sheet (puzzle).** Section 3.1 and 5.1 numbers. Landscape: top bar y 16-88 (HOME, note card, SOUND, UNDO, PLUMB, HINT), sheet 16-760 by 96-752, rack column 772-1008 by 96-752 (drawers, piece bar, lever). Portrait: top bar y 16-88, note card y 96-168 (full width), sheet y 176-716, strip y 724-1008 (piece bar and lever row 84, drawers below). Audrey (small, 120 px) stands at the left end of the ground line, `work` pose, `glad` on success; the neighbour (150 px) stands at the right end of the ground line or where the need is; Rivet sits at the foot of the rack column or strip (96 px) beside HINT; he never covers the sheet.
 
 **Backdrop plates (per sheet; the chalk drawing behind the build).**
 
@@ -1240,7 +1259,7 @@ All loops pause when `document.hidden`; all motion respects `prefers-reduced-mot
 
 Character: a drafting room. Pencil and chalk on paper, wooden rulers, a quiet music-box bloom when something works. Nothing loud, nothing that punishes. All sound goes through `withMix(audio, (ctx, dest, time) => ...)` or `audio.tone({ freq, dur, type, gain, slideTo, delay })` from `src/sound.js`; never touch `src/audio.js`. The mixer keeps at most 24 voices and holds a queued sound for 800 ms until the context runs, so every event below uses at most 5 voices and nothing is scheduled more than 3 s ahead.
 
-Master levels: effects peak at gain 0.03 per voice (0.02 for noise); the bloom chord peaks at 0.035; ambience sits at 0.008 to 0.012; **voice is never ducked by effects, ambience ducks by 6 dB (ramp 150 ms) while a line is spoken.** Sound and voice have separate switches (SOUND: effects and ambience; VOICE: speech), both saved, both on the title and on every sheet. Silent play is complete: every message is also text, every state is also visual.
+Master levels: effects peak at gain 0.03 per voice (0.02 for noise); the bloom chord peaks at 0.035; ambience sits at 0.008 to 0.012; **voice is never ducked by effects, ambience ducks by 6 dB (ramp 150 ms) while a line is spoken.** Sound and voice have separate switches (SOUND: effects and ambience; VOICE: speech), both saved. The title has both as two buttons. On every other scene one SOUND button (72 px) cycles ALL ON, VOICE OFF, ALL OFF, and its icon shows the state (bell and speaker, bell only, crossed bell); tapping the note card or the small speaker mark on it speaks the line again. Silent play is complete: every message is also text, every state is also visual.
 
 | event | recipe |
 |---|---|
