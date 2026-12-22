@@ -354,7 +354,7 @@ Button: BUILD IT (Rivet's house, free bench with a room-and-roof goal, section 5
 
 ### 2.8 Pronunciation and fact check
 
-`createVoice(...).speak(text, { who, respell })`: pass `respell` with `{ plumb: 'plum', lintel: 'lin-tul', cantilever: 'can-tih-lee-ver', gully: 'gull-ee', Rivet: 'riv-it', Tristan: 'tris-tun' }` for every line, and call `voice.prepare(allLinesForThisScene)` on entering a scene (the narrator only; cast lines are prepared with their `who`).
+`createVoice(...).speak(text, { who, respell })`: pass `respell` with `{ plumb: 'plum', lintel: 'lin-tul', cantilever: 'can-tih-lee-ver', gully: 'gull-ee', Rivet: 'riv-it', Tristan: 'tris-tun' }` for every line, (extend the wrapper in `speech.js` to `speak(text, who = 'narrator')` passing this `respell` map to `voice.speak`), and call `voice.prepare(allLinesForThisScene)` on entering a scene (the narrator only; cast lines are prepared with their `who`).
 
 Every fact taught, checked:
 
@@ -465,7 +465,7 @@ Units are cells. A **body** is a piece (`kind`, `mat`, `x`, `y` for its lower le
 
 **Forces.** At each end of each patch the lower body pushes up with a normal force `n >= 0` and sideways with friction `t`, `|t| <= 0.6 n`. Gravity acts at the centre of mass. **Wind** (`gust`, 0 for most puzzles) pushes each body sideways with `gust x area` at its centre of mass.
 
-**Verdict.** The build stands if and only if there are forces that give every body zero net force and zero net moment. This is a linear feasibility problem with at most a few hundred unknowns; `statics.mjs` solves it with a phase-one simplex using Bland's rule and tolerance `1e-9`. **A tie stands**: exact balance within `1e-9` counts as balanced (the seesaw needs this; the grip margin keeps ordinary builds away from knife edges). On a tie the pieces do not wobble.
+**Verdict.** The build stands if and only if there are forces that give every body zero net force and zero net moment. This is a linear feasibility problem with at most a few hundred unknowns; `statics.mjs` solves it with a phase-one simplex using Bland's rule (pivots above `1e-9`, feasible when the leftover is below `1e-7`). **A tie stands**: exact balance within `1e-9` counts as balanced (the seesaw needs this; the grip margin keeps ordinary builds away from knife edges). On a tie the pieces do not wobble.
 
 **What fell.** `explain()` removes bodies by the following rule: for each body from the lowest up, take it and everything that rests on it transitively as one assembly, treat all other bodies as fixed, and test the assembly. The lowest body whose assembly fails is `first`, and its assembly is `moving`. Only `moving` is animated.
 
@@ -1008,7 +1008,7 @@ The street is an **isometric diorama** of Orchard Row drawn on the same blueprin
 
 - **One block per sheet.** Sheet 1: Olivia's perch, Hugh's lookout, Bella's house. Sheet 2: shelter, sign shelter, seesaw. Sheet 3: footbridge over a creek, ramp to the library, the gully bridge. Sheet 4: treehouse, den, plan house (cube builds). Sheet 5: six lots (three mended, crane, harmonic balcony, lantern bridge) plus **Rivet's lot**, the seventh, drawn as an empty plinth with his bowl.
 - **Previous blocks** recede into the distance behind and above the current one in colour at 55% size (a small skyline of what she made). Later blocks that she has not reached are not shown at all (no teasing).
-- **Her actual builds.** Each lot holds a scale model of the layout she solved with: every brick extruded 1.6 cells deep in isometric projection, in its own colour and weight hatching, on a chalk plinth with a small chalk label of the neighbour's name. Cube builds are drawn as the cubes she placed. Mended builds carry a small sunflower-coloured brace on the model (a drawn bracket) so a mend is visible forever. Models are scaled so that the widest fits 3 street tiles (scale `min(1, 3u / (grid.w * 0.4u))`).
+- **Her actual builds.** Each lot holds a scale model of the layout she solved with: every brick extruded 1.6 cells deep in isometric projection, in its own colour and weight hatching, on a chalk plinth with a small chalk label of the neighbour's name. Cube builds are drawn as the cubes she placed. Mended builds carry a small sunflower-coloured brace on the model (a drawn bracket) so a mend is visible forever. Models are drawn at 0.4 street tile per cell and scaled down so the widest fits 3 tiles (`scale = min(1, 3 / (0.4 * grid.w))`).
 - **Neighbours in the street** stand by their lot, glad-idle, wave when she arrives; tapping one speaks their street line (2.7) and offers BUILD AGAIN. Neighbours of unbuilt lots are chalk-only and tapping them opens the job.
 - **Small life** (all optional, stopped when hidden): the bluebird flaps from the perch every 7 s, the cart crosses the footbridge every 9 s, Luke's seesaw rocks once when she taps it, windows glow at dusk and night, a light kite sways. Nothing loops faster than 0.4 Hz and nothing flashes.
 - **Visit:** she can tap any lot at any time, any sheet from the roll rack, and the **plans chest** shows her free creations.
