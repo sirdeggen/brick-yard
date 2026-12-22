@@ -326,7 +326,7 @@ Plays after `lantern` is built and each time she taps "The last sheet" on the st
 - END1 (narrator): Morning came. Every lot on the sheet was coloured in.
 - END2 (narrator): One lot is still empty. Nobody asked for it.
 - END3 (narrator): Rivet is looking at it.
-Button: BUILD IT (Rivet's house, free bench with a room-and-roof goal, section 5.4). Equal button: LOOK AROUND.
+Button: BUILD IT (Rivet's house, free bench with a room-and-roof goal, section 5.3). Equal button: LOOK AROUND.
 - END4 (narrator): Nobody asked for this one. Audrey noticed anyway.
 - END5 (narrator): Rivet curls up inside. The street is quiet and warm.
 - END6 (narrator): The end. The street is yours to visit.
@@ -965,7 +965,7 @@ Within a sheet difficulty rises (sheet 5 is deliberately a breather first: the t
 - **seesaw** (Luke weighs 4, rack one gold, three white, two orange): 4 builds with three bricks, 55 with four, at least 171 with five; the lever law is the only way in (nothing may be propped under the board: that space is keepout).
 - **footbridge:** a plank resting 1/2 cell on each bank, or a two-brick pier with a beam and the long beam. The plank anywhere else falls.
 - **gully:** the family two planks on the banks, a beam across their tips, and up to two gold and two white weights on the planks has exactly 40 members that carry the wheelbarrow. All of them reach 1.5 cells out on each side; none works without weights; weights at the tips fail.
-- **harmonic:** at quarter-cell snap, **four planks reach at most 3.75 cells past the edge, five reach 4.0**; there are 29 stable five-plank stacks that reach a full plank length (all of the form: the bottom plank starts at 0.25, the top plank's left end is at x = 4). One plank alone reaches half its length; with n planks the best reach grows as the harmonic sum `L/2 (1 + 1/2 + 1/3 + ...)`, without limit.
+- **harmonic:** at quarter-cell snap, **four planks reach at most 3.75 cells past the edge, five reach 4.0**; there are 29 stable five-plank stacks that reach a full plank length: in every one the top plank hangs entirely past the edge (its left end is exactly at the edge, `x = 4`) and the bottom plank starts between a quarter and one and a quarter cells from the table's left end. One plank alone reaches half its length; with n planks the best reach grows as the harmonic sum `L/2 (1 + 1/2 + 1/3 + ...)`, without limit.
 - **lantern:** the search over (cantilever planks or a long beam on each bank, a bridging plank or beam on top, up to three gold weights anywhere on the bricks) finds 137 builds that carry the cart in calm air; **66 of them survive the big wind**, in four families (three planks and two weights; plus a beam on top; with the long beam on the right bank; both). Random placements with the drop rule found a build only twice in 610,000 tries, so no greedy or accidental stacking finishes it.
 - **cubes:** treehouse: 275 builds fit the two drawings (6 to 14 bricks). den: 68 builds fit the three drawings (12 to 18 bricks), two with exactly 12. plan: 583 builds fit (18 to 27 bricks), **one** with exactly 18.
 
@@ -1417,25 +1417,26 @@ window.__sparkleTest = {
 
 ```js
 export async function play({ page, shot, reload, assert, tap, drag }) {
-  const T = (expr, arg) => page.evaluate(([e, a]) => new Function('t', 'a', `return ${e}`)(window.__sparkleTest, a), [expr, arg]);
-  const state = () => T('t.state()');
-  const press = async (name) => { const p = await T('t.point(a)', name); assert(p, `no control ${name}`); await tap(p.x, p.y); await page.waitForTimeout(150); };
-  const until = (fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { timeout: ms });
-  const screen = (name) => until((n) => window.__sparkleTest.state().screen === n, name);
+  const state = () => page.evaluate(() => window.__sparkleTest.state());
+  const point = (name) => page.evaluate((n) => window.__sparkleTest.point(n), name);
+  const nextStep = () => page.evaluate(() => window.__sparkleTest.nextStep());
+  const press = async (name) => { const p = await point(name); assert(p, `no control ${name}`); await tap(p.x, p.y); await page.waitForTimeout(150); };
+  const screen = (name) => page.waitForFunction((n) => window.__sparkleTest.state().screen === n, name, { timeout: 20000 });
 
-  async function solveCurrent(id, label) {
+  async function solveCurrent(id) {
     for (let guard = 0; guard < 40; guard++) {
-      const step = await T('t.nextStep()');
+      const step = await nextStep();
       if (!step) break;
       const before = (await state()).placed.length;
       await drag(step.from.x, step.from.y, step.to.x, step.to.y);
       await page.waitForTimeout(140);
       if (step.type === 'place') assert((await state()).placed.length === before + 1, `${id}: brick did not land`);
     }
-    await shot(`${label}-built`);
+    await shot(`${id}-built`);
     await press('lever');
-    await until(() => window.__sparkleTest.state().outcome === 'stands', null, 20000);
-    await shot(`${label}-bloom`);
+    await screen('result');                                   // the bloom has played and the card is up
+    assert((await state()).outcome === 'stands', `${id}: it should stand`);
+    await shot(`${id}-bloom`);
     await press('street');
     await screen('street');
   }
@@ -1443,22 +1444,17 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   let solved = 0;
   assert((await state()).screen === 'title', 'starts on the title');
   await press('begin'); await screen('opening'); await press('skip'); await screen('street');
-  for (const id of ['perch', 'lookout']) {
-    await press(`lot:${id}`); await screen('puzzle');
-    await solveCurrent(id, id); solved++;
-  }
+  for (const id of ['perch', 'lookout']) { await press(`lot:${id}`); await screen('puzzle'); await solveCurrent(id); solved++; }
   assert((await state()).builtCount >= 2, 'progress is kept');
   await reload();
-  await press('continue'); await screen('street');            // Continue is proven
+  await press('continue'); await screen('street');             // Continue is proven
   const continued = (await state()).builtCount >= 2;
   await reload();
   await press('new-game'); await press('erase'); await screen('opening');
-  const reset = (await state()).builtCount === 0;            // New game is proven
+  const reset = (await state()).builtCount === 0;             // New game is proven
   return { solved, continued, reset };
 }
 ```
-
-(The `T` helper is only a sketch of reading the hook; use `page.evaluate` directly.) Walk-through for portrait: the same, because `point()` returns screen coordinates for whatever layout is on screen. The script must leave no pointer down.
 
 ### 9.4 Tests (`node --test`)
 
@@ -1471,7 +1467,7 @@ Replace, do not keep, the tests for deleted code: delete `test/brick-yard.test.j
 - `brick-yard-save.test.js`: round trip; every junk payload (truncated JSON, `null`, `[]`, numbers, `{"v":99,"x":[1,`, `{"v":2,"chapter":"zz","done":7,"progress":null}`, prototype keys, 10 MB arrays) gives a fresh session; v1 migration table row by row; `getItem` and `setItem` that throw; no `localStorage`.
 - `brick-yard-drop.test.js`: the drop rule: ceiling choice, outward search, keepout, wedge slopes carrying nothing, tap placement, nudge falling to the next surface.
 - `brick-yard-hints.test.js`: nearest solution selection, lift-then-place order, ladder reset on placement.
-- `brick-yard-layout.test.js`: for the eight `IPAD_VIEWS` (1024x768, 768x1024, 744x1133, 1133x744, 1366x1024, 1024x1366 and the two with insets) every control rectangle is at least 64 px (84 for primary), nothing overflows, the cell is at least 64 px for every puzzle at 768 wide.
+- `brick-yard-layout.test.js`: for eight iPad views (1024x768, 768x1024, 744x1133, 1133x744, 1366x1024, 1024x1366, each also with safe-area insets) every control rectangle is at least 64 px (84 for primary), nothing overflows, the cell is at least 64 px for every puzzle at 768 wide.
 - `brick-yard-hook.test.js`: `__sparkleTest` exists, is read-only (state hash before and after calling all methods), `nextStep` replays every stored solution through the same drop rule and reproduces it exactly (a dry run without DOM).
 - `brick-yard-assets.test.js`: every font in `REQUIRED` exists in `public/fonts`, `OFL-*.txt` present, no Fredoka/Andika reference anywhere, `meta.js` and `favicon.svg` and the icon script contain none of the old palette hexes, manifest colours are the new ones.
 - `brick-yard-lines.test.js`: every spoken line in `story.js` is at most 12 words and its speaker is `narrator` or a cast id.
