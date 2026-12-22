@@ -54,7 +54,8 @@ export function screenLayout(W, H, ins = {}, o = {}) {
     lay.rivet = { x: lay.rack.x + rackW / 2, y: lay.lever.y - 14, size: 128, ok: free >= 90 };
   } else {
     lay.note = rect(L, top, R - L, BTN);
-    const strip = 284; const sTop = B - strip;
+    const dw0 = bench ? 72 : 104; const dh0 = bench ? 84 : 88; const per0 = Math.max(1, Math.floor((R - L) / (dw0 + 8)));
+    const strip = 84 + 8 + Math.ceil(kinds / per0) * (dh0 + 6) + 6; const sTop = B - strip;
     lay.rack = rect(L, sTop, R - L, strip);
     lay.sheet = rect(L, top + BTN + 8 + (mode === 'cubes' || mode === 'benchCubes' ? 176 : 0), R - L, sTop - 8 - (top + BTN + 8) - (mode === 'cubes' || mode === 'benchCubes' ? 176 : 0));
     if (mode === 'cubes' || mode === 'benchCubes') { const dw = (R - L - 16) / 3; lay.drawings = [0, 1, 2].map((k) => rect(L + k * (dw + 8), top + BTN + 8, dw, 168)); }

@@ -21,12 +21,15 @@ function blend(img, x, y, r, g, b, a) {
   img.data[i + 3] = out * 255;
 }
 
-const PAPER = [245, 239, 228, 255];
-const BIRCH = [230, 213, 184, 255];
-const OAK = [201, 167, 124, 255];
-const WALNUT = [94, 70, 50, 255];
-const SAGE = [157, 176, 143, 255];
-const OCHRE = [212, 168, 87, 255];
+const BLUE_TOP = [27, 111, 203, 255];
+const BLUE_BOTTOM = [11, 63, 148, 255];
+const CHALK = [244, 249, 255, 255];
+const BRICKS = [
+  { top: [255, 255, 255, 255], left: [251, 248, 238, 255], right: [174, 187, 211, 255] },
+  { top: [255, 178, 122, 255], left: [255, 106, 19, 255], right: [201, 74, 0, 255] },
+  { top: [255, 232, 143, 255], left: [255, 194, 14, 255], right: [201, 143, 0, 255] },
+];
+const SUNFLOWER = [255, 194, 14, 255];
 
 function fillSolid(img, color) {
   const [r, g, b, a] = color;
@@ -115,35 +118,71 @@ function fillPoly(img, pts, color) {
   }
 }
 
-function drawScene(img, pad) {
+function fillBackground(img) {
   const s = img.w;
-  const u = (n) => pad + (n / 100) * (s - pad * 2);
-  const span = s - pad * 2;
-  fillCircle(img, u(68), u(28), span * 0.1, OCHRE);
-  fillEllipse(img, u(50), u(74), span * 0.4, span * 0.14, SAGE);
-  fillPoly(img, [
-    [u(30), u(58)],
-    [u(70), u(58)],
-    [u(70), u(82)],
-    [u(30), u(82)],
-  ], PAPER);
-  fillPoly(img, [
-    [u(24), u(60)],
-    [u(50), u(36)],
-    [u(76), u(60)],
-  ], OAK);
-  fillPoly(img, [
-    [u(45), u(68)],
-    [u(55), u(68)],
-    [u(55), u(82)],
-    [u(45), u(82)],
-  ], WALNUT);
+  for (let y = 0; y < s; y += 1) {
+    const t = y / (s - 1);
+    for (let x = 0; x < s; x += 1) {
+      const i = (y * s + x) * 4;
+      const diag = (t + x / (s - 1)) / 2;
+      for (let c = 0; c < 3; c += 1) img.data[i + c] = BLUE_TOP[c] + (BLUE_BOTTOM[c] - BLUE_TOP[c]) * diag;
+      img.data[i + 3] = 255;
+    }
+  }
+  // a faint blueprint grid
+  const step = s / 8;
+  for (let k = 1; k < 8; k += 1) {
+    const at = Math.round(k * step);
+    for (let t = 0; t < s; t += 1) {
+      for (const [x, y] of [[at, t], [t, at]]) blend(img, x, y, 205, 235, 255, 40);
+    }
+  }
+}
+
+function line(img, x0, y0, x1, y1, w, color) {
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = (-dy / len) * (w / 2);
+  const ny = (dx / len) * (w / 2);
+  fillPoly(img, [[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]], color);
+}
+
+/** An isometric brick: top rhombus, left and right faces, a white chalk outline. cx, cy is the bottom centre of the front corner. */
+function brick(img, cx, cy, a, h, cols, w) {
+  const f = a * 0.5;
+  const top = [[cx - a, cy - h], [cx, cy - h - f], [cx + a, cy - h], [cx, cy - h + f]];
+  const left = [[cx - a, cy - h], [cx, cy - h + f], [cx, cy + f], [cx - a, cy]];
+  const right = [[cx, cy - h + f], [cx + a, cy - h], [cx + a, cy], [cx, cy + f]];
+  fillPoly(img, left, cols.left);
+  fillPoly(img, right, cols.right);
+  fillPoly(img, top, cols.top);
+  for (const poly of [left, right, top]) for (let i = 0; i < poly.length; i += 1) line(img, poly[i][0], poly[i][1], poly[(i + 1) % poly.length][0], poly[(i + 1) % poly.length][1], w, CHALK);
+}
+
+function drawScene(img, k) {
+  const s = img.w;
+  const U = (n) => s / 2 + (n - s / 2) * k;
+  const a = s * 0.22 * k;
+  const h = s * 0.15 * k;
+  const w = Math.max(2, s * 0.012 * k);
+  const base = U(s * 0.74);
+  const x = s / 2;
+  BRICKS.forEach((cols, i) => brick(img, x, base - i * h * 0.98, a * (1 - i * 0.08), h, cols, w));
+  // plumb line from the top brick to a bracket under the tower
+  const topY = base - 2 * h * 0.98 - h * 0.5;
+  const bobY = U(s * 0.9);
+  for (let y = topY; y < bobY - s * 0.03; y += s * 0.04 * k) line(img, x, y, x, y + s * 0.02 * k, w * 0.8, SUNFLOWER);
+  fillCircle(img, x, bobY, s * 0.028 * k, SUNFLOWER);
+  line(img, x - a * 0.9, U(s * 0.9) + s * 0.012, x + a * 0.9, U(s * 0.9) + s * 0.012, w, CHALK);
+  line(img, x - a * 0.9, U(s * 0.9) - s * 0.02, x - a * 0.9, U(s * 0.9) + s * 0.04, w, CHALK);
+  line(img, x + a * 0.9, U(s * 0.9) - s * 0.02, x + a * 0.9, U(s * 0.9) + s * 0.04, w, CHALK);
 }
 
 function render(size, maskable) {
   const img = create(size, size);
-  fillSolid(img, BIRCH);
-  drawScene(img, maskable ? size * 0.18 : size * 0.08);
+  fillBackground(img);
+  drawScene(img, maskable ? 0.74 : 0.92);
   return img;
 }
 

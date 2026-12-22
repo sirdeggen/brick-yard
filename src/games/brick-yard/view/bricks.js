@@ -45,6 +45,15 @@ export function brickParts(it, G, o = {}) {
     if (o.tag) label += lab(px + pw * 0.5, py + ph * 0.92, '3', 0.26).replace(INK, CHALK);
     return { fill, line, label };
   }
+  if (it.kind === 'rider') {
+    // a child sitting on the board: hoodie, head, hair
+    const bodyD = `M${f1(px + pw * 0.15)} ${f1(py + ph)}Q${f1(px + pw * 0.05)} ${f1(py + ph * 0.5)} ${f1(px + pw * 0.3)} ${f1(py + ph * 0.42)}H${f1(px + pw * 0.7)}Q${f1(px + pw * 0.95)} ${f1(py + ph * 0.5)} ${f1(px + pw * 0.85)} ${f1(py + ph)}z`;
+    const hx = px + pw * 0.5, hy = py + ph * 0.24, hr = pw * 0.22;
+    fill += `<path transform="translate(${mis} ${mis})" d="${bodyD}" fill="#FF6A13"/><circle cx="${f1(hx + mis)}" cy="${f1(hy + mis)}" r="${f1(hr)}" fill="#F2D0B1"/><path transform="translate(${mis} ${mis})" d="M${f1(hx - hr)} ${f1(hy)}Q${f1(hx - hr)} ${f1(hy - hr * 1.3)} ${f1(hx + hr * 0.1)} ${f1(hy - hr * 1.2)}Q${f1(hx + hr)} ${f1(hy - hr * 1.1)} ${f1(hx + hr)} ${f1(hy - hr * 0.2)}Q${f1(hx + hr * 0.3)} ${f1(hy - hr * 0.8)} ${f1(hx - hr)} ${f1(hy)}z" fill="#4A3224"/><circle cx="${f1(hx - hr * 0.35 + mis)}" cy="${f1(hy + hr * 0.1 + mis)}" r="2.2" fill="#06265E"/><circle cx="${f1(hx + hr * 0.4 + mis)}" cy="${f1(hy + hr * 0.1 + mis)}" r="2.2" fill="#06265E"/><path d="M${f1(hx - hr * 0.3 + mis)} ${f1(hy + hr * 0.55 + mis)}q${f1(hr * 0.3)} ${f1(hr * 0.25)} ${f1(hr * 0.6)} 0" stroke="#06265E" stroke-width="2" fill="none"/>`;
+    line += `<path d="${bodyD}"/><circle cx="${f1(hx)}" cy="${f1(hy)}" r="${f1(hr)}"/>`;
+    if (o.tag) label = lab(px + pw * 0.5, py + ph * 0.72, weightText(weightOf(it)), 0.3);
+    return { fill, line, label };
+  }
   const front = `M${f1(px)} ${f1(py)}h${f1(pw)}v${f1(ph)}h${f1(-pw)}z`;
   const top = `M${f1(px)} ${f1(py)}l${f1(dx)} ${f1(dy)}h${f1(pw)}l${f1(-dx)} ${f1(-dy)}z`;
   const side = `M${f1(px + pw)} ${f1(py)}l${f1(dx)} ${f1(dy)}v${f1(ph)}l${f1(-dx)} ${f1(-dy)}z`;
@@ -84,20 +93,21 @@ export function scaffoldSvg(items, G, puzzle, o = {}) {
   const bodies = items.map((it) => body(it));
   const minX = Math.min(...bodies.map((b) => b.x)), maxX = Math.max(...bodies.map((b) => b.x + b.w)); const top = Math.max(...bodies.map((b) => b.y + b.h));
   const c = G.cell; let d = '';
-  const x1 = gx(G, minX) - c * 0.16, x2 = gx(G, maxX) + c * 0.42;
-  d += `M${f1(x1)} ${f1(gy(G, 0))}V${f1(gy(G, top) - c * 0.25)}M${f1(x2)} ${f1(gy(G, 0))}V${f1(gy(G, top) - c * 0.25)}`;
-  for (let y = 0; y <= top + 0.01; y += 1) d += `M${f1(x1)} ${f1(gy(G, y))}H${f1(x2)}`;
-  for (let y = 0; y < top - 0.01; y += 1) d += `M${f1(x1)} ${f1(gy(G, y))}L${f1(x2)} ${f1(gy(G, y + 1))}`;
-  // props under spans over water
+  const x1 = gx(G, minX) - c * 0.2, x2 = gx(G, maxX) + c * 0.46; const y0 = gy(G, 0);
+  // two tubes with short ledgers and cross braces at every level, like the scaffold around a real build
+  for (const [x, dir] of [[x1, 1], [x2, -1]]) {
+    d += `M${f1(x)} ${f1(y0)}V${f1(gy(G, top) - c * 0.3)}`;
+    for (let y = 0; y <= top + 0.01; y += 1) d += `M${f1(x)} ${f1(gy(G, y))}h${f1(dir * c * 0.34)}`;
+    for (let y = 0; y < top - 0.01; y += 1) d += `M${f1(x)} ${f1(gy(G, y))}L${f1(x + dir * c * 0.34)} ${f1(gy(G, y + 1))}`;
+  }
   const water = (puzzle.keepout || []);
   for (const b of bodies) {
     if (b.y < 0.5 || b.tri || b.noTop) continue;
     const bed = water.find((w) => b.x + b.w / 2 >= w.x && b.x + b.w / 2 <= w.x + w.w && b.y >= w.y);
     if (!bed) continue;
-    const y0 = bed.y;
-    for (const t of [0.25, 0.75]) { const x = gx(G, b.x + b.w * t); d += `M${f1(x)} ${f1(gy(G, b.y))}L${f1(x - c * 0.18)} ${f1(gy(G, y0))}M${f1(x)} ${f1(gy(G, b.y))}L${f1(x + c * 0.18)} ${f1(gy(G, y0))}`; }
+    for (const t of [0.25, 0.75]) { const x = gx(G, b.x + b.w * t); d += `M${f1(x)} ${f1(gy(G, b.y))}L${f1(x - c * 0.18)} ${f1(gy(G, bed.y))}M${f1(x)} ${f1(gy(G, b.y))}L${f1(x + c * 0.18)} ${f1(gy(G, bed.y))}`; }
   }
-  return `<g class="scaffold" style="${o.style || ''}" fill="none" stroke="${CHALK}" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"><path d="${d}"/></g>`;
+  return `<g class="scaffold" fill="none" stroke="${CHALK}" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"><path d="${d}"/></g>`;
 }
 
 /** The plumb line from the balance point and the bracket on the base level (docs 3.4). p = livePlumb() result, base = y of the base. */

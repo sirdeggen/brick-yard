@@ -5,6 +5,13 @@ import { Plate, CHALK, rng, f1 } from './paper.js';
 const LEAF = '#2FB36E', LEAF_D = '#1E8A52', SUN = '#FFC20E', OR = '#FF6A13', W = '#FBF8EE', SKY = '#4FC3E8', DEEP = '#0A3C8C', VIO = '#8E5BD0';
 
 const circle = (cx, cy, r) => `M${f1(cx - r)} ${f1(cy)}a${f1(r)} ${f1(r)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-2 * r)} 0z`;
+/** A scalloped leaf cloud: one outline for the whole canopy. */
+function canopy(P, cx, cy, r, rnd, colour, n = 11) {
+  const pts = []; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + rnd() * 0.2; const rr = r * (0.92 + rnd() * 0.22); pts.push([cx + Math.cos(a) * rr * 1.12, cy + Math.sin(a) * rr * 0.9]); }
+  let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`; for (let i = 1; i <= n; i++) { const p = pts[i % n], q = pts[i - 1]; const dist = Math.hypot(p[0] - q[0], p[1] - q[1]); d += `A${f1(dist * 0.62)} ${f1(dist * 0.62)} 0 0 1 ${f1(p[0])} ${f1(p[1])}`; }
+  P.add(d + 'z', colour, { cel: 0.22 });
+  for (let i = 0; i < 5; i++) { const a = rnd() * 6.283, dd = r * (0.25 + rnd() * 0.45); const lx = cx + Math.cos(a) * dd, ly = cy + Math.sin(a) * dd * 0.8; P.add(`M${f1(lx - r * 0.1)} ${f1(ly)}q${f1(r * 0.1)} ${f1(-r * 0.14)} ${f1(r * 0.2)} 0`, null, { w: 1.6, lop: 0.55 }); }
+}
 /** A round apple tree: trunk and a cluster canopy with fruit. */
 function tree(P, x, gy, r, rnd, { fruit = true, lean = 0, canopy = LEAF, apple = SUN } = {}) {
   const th = r * 1.1, tw = r * 0.13;
@@ -74,7 +81,7 @@ export function plate(n, S, G) {
     // a tree bent by the wind
     tree(P, left + S.w * (land ? 0.33 : 0.42), gy - c * 0.36, c * 0.55, rnd, { lean: c * 0.35, fruit: false });
     // puddles
-    for (const fx of [0.2, 0.55, 0.8]) P.add(`M${f1(left + S.w * fx - c * 0.5)} ${f1(gy + c * 0.12)}q${f1(c * 0.5)} ${f1(-c * 0.12)} ${f1(c)} 0q${f1(-c * 0.5)} ${f1(c * 0.12)} ${f1(-c)}z`, '#4FC3E8', { op: 0.5, w: 1.8 });
+    for (const fx of [0.2, 0.55, 0.8]) P.add(`M${f1(left + S.w * fx - c * 0.5)} ${f1(gy + c * 0.12)}q${f1(c * 0.5)} ${f1(-c * 0.12)} ${f1(c)} 0q${f1(-c * 0.5)} ${f1(c * 0.12)} ${f1(-c)} 0z`, '#4FC3E8', { op: 0.5, w: 1.8 });
     anim.push(`<g class="rain">${Array.from({ length: land ? 70 : 54 }, () => { const x = left + rnd() * S.w, y = S.y + rnd() * S.h; return `<path d="M${f1(x)} ${f1(y)}l-3 20" />`; }).join('')}</g>`);
   } else if (n === 3) { // Willow Creek at noon
     const sx = left + S.w * 0.68, sy = S.y + c * 1.1;
@@ -102,7 +109,7 @@ export function plate(n, S, G) {
     // the great oak with a treehouse platform
     const ox = left + S.w * (land ? 0.5 : 0.5), oR = c * 1.35;
     P.add(`M${f1(ox - c * 0.34)} ${f1(gy)}Q${f1(ox - c * 0.2)} ${f1(gy - c * 1.5)} ${f1(ox - c * 0.22)} ${f1(gy - c * 2.4)}h${f1(c * 0.5)}Q${f1(ox + c * 0.2)} ${f1(gy - c * 1.5)} ${f1(ox + c * 0.34)} ${f1(gy)}z`, '#E4DDC8');
-    for (const [dx, dy, s] of [[0, 0, 1], [-0.75, 0.2, 0.7], [0.75, 0.25, 0.7], [-0.3, -0.55, 0.65], [0.4, -0.5, 0.62]]) P.circle(ox + dx * oR, gy - c * 3.2 + dy * oR, oR * s, LEAF, { cel: 0.22 });
+    canopy(P, ox, gy - c * 3.3, oR * 1.05, rnd, LEAF, 14);
     P.rect(ox - c * 0.8, gy - c * 2.15, c * 1.6, c * 0.1, W); P.rect(ox - c * 0.6, gy - c * 2.9, c * 1.2, c * 0.75, OR, { cel: 0.2 }); P.rect(ox - c * 0.25, gy - c * 2.7, c * 0.5, c * 0.35, SUN);
     picket(P, left + c * 0.2, left + S.w * 0.28, gy - c * 0.02, c * 0.8, c * 0.2);
     // village windows below the hill line

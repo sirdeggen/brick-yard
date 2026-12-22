@@ -11,9 +11,9 @@ import { tween, ease, wait, reduced, dur } from '../motion/tween.js';
 import { CAST } from '../../../cast.js';
 import { benchPuzzle } from './puzzle.js';
 
-const U = 64;
-const LOTS_L = { 3: [[1.8, 1.4], [4.5, 2.6], [7.2, 1.4]], 7: [[1.4, 1.2], [3.4, 2.8], [5.4, 1.2], [1.4, 3.8], [3.4, 1.0], [5.4, 2.8], [7.6, 2.6]] };
-const LOTS_P = { 3: [[1.5, 1.5], [3.0, 3.0], [4.5, 1.5]] };
+let U = 64;
+const LOTS_L = { 3: [[1.9, 1.5], [4.5, 2.7], [7.1, 1.5]], 7: [[1.2, 3.7], [3.4, 3.7], [5.6, 3.7], [2.3, 1.3], [4.5, 1.3], [6.7, 1.3], [7.8, 3.7]] };
+const LOTS_P = { 3: [[1.5, 1.5], [3.0, 3.0], [4.5, 1.5]], 7: [[1.0, 5.0], [3.0, 5.0], [5.0, 5.0], [1.0, 2.7], [3.0, 2.7], [5.0, 2.7], [3.0, 0.9]] };
 const R = (x, y, w, h) => ({ x, y, w, h });
 const KIND_W = { block: 1, beam: 2, long: 3, plank: 4, board: 6, post: 1, wedge: 2, wedgeL: 2, sign: 1, bucket: 1, lamp: 1 };
 const sheetJobs = (n) => (n === 5 ? [...bySheet(5), { id: 'rivet', friend: 'audrey', chapter: 5, rivet: true }] : bySheet(n));
@@ -21,7 +21,7 @@ const sheetJobs = (n) => (n === 5 ? [...bySheet(5), { id: 'rivet', friend: 'audr
 export class StreetScene {
   constructor(app, o = {}) { this.app = app; this.o = o; this.sheet = app.session.scene.sheet || 1; this.anims = []; this.timers = []; this.bubble = null; this.phase = 'street'; this.mode = o.mode || 'street'; }
   get dims() { const { W, H } = this.app; const land = W > H; return { W, H, land, w: land ? 9 : 6, d: land ? 5 : 6, cx: W / 2, cy: H * (land ? 0.56 : 0.5) }; }
-  lotsFor(n) { const { land, w, d } = this.dims; const jobs = sheetJobs(n); if (jobs.length === 7) { const k = land ? 1 : 0.66; return LOTS_L[7].map(([x, z]) => [x * k, z * k * (land ? 1 : 1.3)]); } return (land ? LOTS_L[3] : LOTS_P[3]); }
+  lotsFor(n) { const { land, w, d } = this.dims; const jobs = sheetJobs(n); return jobs.length === 7 ? (land ? LOTS_L[7] : LOTS_P[7]) : (land ? LOTS_L[3] : LOTS_P[3]); }
   blockConfig(n, cur) {
     const { W, H, land } = this.dims; const d = n - cur; const cx = W / 2, cy = this.dims.cy;
     if (d === 0) return { x: cx, y: cy, s: 1, o: 1 };
@@ -29,6 +29,7 @@ export class StreetScene {
     if (land) return { x: cx + sgn * (a === 1 ? W * 0.3 : W * 0.43), y: H * (a === 1 ? 0.2 : 0.13), s, o: 0.95 };
     return { x: cx + sgn * (a === 1 ? W * 0.3 : W * 0.4), y: H * (a === 1 ? 0.16 : 0.1), s: s * 0.8, o: 0.95 };
   }
+  uFor(n) { return n === 5 ? 64 : this.dims.land ? 68 : 60; }
   slabOrigin() { const { w, d } = this.dims; return { x: -((w + d) * C * U) / 2, y: -((w - d) / 2) * S30 * U }; }
   tile(x, z, y = 0) { return proj(this.slabOrigin(), U, x, z, y); }
 
@@ -41,32 +42,47 @@ export class StreetScene {
     let out = `<g><g>${sl.fill}</g><g filter="url(#chalk1)" fill="none" stroke="${CHALK}" stroke-width="2.6" stroke-linejoin="round">${sl.line}<path d="${sl.grid}" stroke-width="1.3" stroke-opacity=".4"/></g></g>`;
     // street markings: a dashed centre line along the lots
     out += `<path d="M${this.tile(0.2, d / 2).x} ${this.tile(0.2, d / 2).y}L${this.tile(w - 0.2, d / 2).x} ${this.tile(w - 0.2, d / 2).y}" stroke="${CHALK}" stroke-opacity=".28" stroke-width="2" stroke-dasharray="12 12" fill="none" transform="translate(0 0)"/>`;
-    this.lotPos = this.lotPos || {};
+    this.lotPos = this.lotPos || {}; this.lotIndex = 0;
+    out += this.scenery(n, lots, full);
     for (const { j, lx, lz } of items) out += this.lot(n, j, lx, lz, full);
     return out;
+  }
+  /** trees and lamp posts along the back edge and the road: leaf green once something on the block is built */
+  scenery(n, lots, full) {
+    const o = this.slabOrigin(); const { w, d } = this.dims; const s = this.app.session; const alive = sheetJobs(n).some((j) => (j.rivet ? !!s.rivet : isBuilt(s, j.id)));
+    const r = rng(n * 7 + 3); let out = ''; const trees = [];
+    const spots = this.dims.land ? [[0.5, 4.5], [3.0, 4.7], [5.6, 4.6], [8.4, 4.4], [0.5, 0.4], [8.4, 0.5], [4.4, 0.3]] : [[0.5, 5.4], [3, 5.6], [5.5, 5.4], [0.5, 0.5], [5.5, 0.5]];
+    for (const [x, z] of spots) {
+      if (lots.some(([lx, lz]) => Math.abs(lx - x) < 1.5 && Math.abs(lz - z) < 1.2)) continue;
+      const base = this.tile(x, z); const tr = 20 + r() * 8; const col = alive ? '#2FB36E' : '#EAF4FF';
+      trees.push(`<g><path d="M${f1(base.x - 4)} ${f1(base.y)}h8l-1 -30h-6z" fill="${alive ? '#C94A00' : '#EAF4FF'}" fill-opacity="${alive ? 1 : 0.1}"/><circle cx="${f1(base.x)}" cy="${f1(base.y - 44)}" r="${f1(tr)}" fill="${col}" fill-opacity="${alive ? 1 : 0.1}"/><circle cx="${f1(base.x + 9)}" cy="${f1(base.y - 36)}" r="${f1(tr * 0.7)}" fill="#021A52" fill-opacity="${alive ? 0.12 : 0}"/><g fill="none" stroke="${CHALK}" stroke-width="2"><circle cx="${f1(base.x)}" cy="${f1(base.y - 44)}" r="${f1(tr)}"/><path d="M${f1(base.x - 4)} ${f1(base.y)}h8l-1 -30h-6z"/></g></g>`);
+    }
+    return `<g class="scen">${trees.join('')}</g>`;
   }
   lot(n, j, lx, lz, full) {
     const sess = this.app.session; const o = this.slabOrigin(); const built = j.rivet ? !!sess.rivet : isBuilt(sess, j.id); const p = j.rivet ? null : byId(j.id);
     const waiting = full && !built && this.isWaiting(j.id, n);
     let layoutItems = null; let cube = null;
     if (j.rivet) layoutItems = sess.rivet; else if (built) { const b = sess.built[j.id]; if (b.layout.h) cube = b.layout.h; else layoutItems = b.layout; } else if (p) { if (p.family === 'cubes') cube = p.solutions[0]; else layoutItems = p.solutions[0]; }
-    const gridW = p?.grid?.w || 8; const s = p ? Math.min(0.4, 3.0 / gridW) * (full ? 1 : 1) : 0.36; const depth = 1.6;
-    const pw = p ? (p.family === 'cubes' ? 1.6 : Math.min(3.0, gridW * s)) + 0.5 : 2.2; const pd = (p && p.family === 'cubes' ? 1.6 : depth * s) + 0.7;
+    const cap = n === 5 ? 1.4 : 2.4; const gridW = p?.grid?.w || 8; const s = p ? Math.min(0.4, cap / Math.max(3, p.family === 'cubes' ? 4 : this.extent(layoutItems, gridW))) : 0.36; const depth = 1.6;
+    const ext = layoutItems && layoutItems.length ? this.bounds(layoutItems) : { min: 0, max: gridW };
+    const pw = p ? (p.family === 'cubes' ? 1.6 : (ext.max - ext.min) * s) + 0.6 : 2.0; const pd = (p && p.family === 'cubes' ? 1.6 : depth * s) + 0.7;
     const X0 = lx - pw / 2, Z0 = lz - pd / 2;
-    const plinth = isoBox(o, U, X0, Z0, 0, pw, pd, 0.12, 'white', { left: '#AEBBD3', right: '#8FA2C4', top: '#E8F3FF' });
+    const tone = built ? (this.lotIndex++ % 2 ? { left: '#E8A400', right: '#C98F00', top: '#FFD94D' } : { left: '#E8590A', right: '#C94A00', top: '#FF8A3D' }) : { left: '#AEBBD3', right: '#8FA2C4', top: '#E8F3FF' };
+    const plinth = isoBox(o, U, X0, Z0, 0, pw, pd, 0.14, 'white', tone);
     let model = [];
-    if (cube) { const cs = 0.42; const nn = cube.length; for (let z = 0; z < nn; z++) for (let x = 0; x < nn; x++) for (let y = 0; y < cube[z][x]; y++) model.push(isoBox(o, U, X0 + 0.45 + x * cs, Z0 + 0.4 + z * cs, 0.12 + y * cs, cs, cs, cs, 'white', { left: '#E4DDC8', right: '#AEBBD3' })); model.sort((a, b) => a.depth - b.depth); }
+    if (cube) { const cs = n === 5 ? 0.3 : 0.42; const nn = cube.length; for (let z = 0; z < nn; z++) for (let x = 0; x < nn; x++) for (let y = 0; y < cube[z][x]; y++) model.push(isoBox(o, U, X0 + 0.45 + x * cs, Z0 + 0.4 + z * cs, 0.12 + y * cs, cs, cs, cs, 'white', { left: '#E4DDC8', right: '#AEBBD3' })); model.sort((a, b) => a.depth - b.depth); }
     else if (layoutItems && p) {
       // terrain: banks and the creek for bridge sheets
-      const terrain = []; for (const sd of p.solids) { if (sd.w === 0) continue; if (p.grid.y0 >= -1) continue; terrain.push(isoBox(o, U, X0 + 0.25 + sd.x * s, Z0 + 0.35, 0.12 + (sd.y + 4) * s * 0 - 0, sd.w * s, depth * s, Math.max(0.05, sd.h * s), 'white', { left: '#0A3C8C', right: '#072B6E', top: '#1B6FCB' })); }
+      const terrain = []; for (const sd of p.solids) { if (sd.w === 0) continue; if (p.grid.y0 >= -1) continue; terrain.push(isoBox(o, U, X0 + 0.3 - ext.min * s + sd.x * s, Z0 + 0.35, 0.12 + (sd.y + 4) * s * 0 - 0, sd.w * s, depth * s, Math.max(0.05, sd.h * s), 'white', { left: '#0A3C8C', right: '#072B6E', top: '#1B6FCB' })); }
       const base = p.grid.y0 < -1 ? -p.grid.y0 * s : 0;
-      model = modelSvg(o, U, layoutItems.map((q) => ({ ...q, y: q.y })), { tx: X0 + 0.25, tz: Z0 + 0.35, s, depth }).map((m, i) => m);
+      model = modelSvg(o, U, layoutItems.map((q) => ({ ...q, y: q.y })), { tx: X0 + 0.3 - ext.min * s, tz: Z0 + 0.35, s, depth });
       // lift models by the terrain height when there is a gap
       model = layoutItems.length ? model : [];
       if (terrain.length) model = [...terrain, ...model];
     }
     const parts = [plinth, ...model];
-    const brace = built && (p?.id || '').startsWith('mend') ? (() => { const bx = X0 + 0.25, bz = Z0 + pd - 0.25; return isoBox(o, U, bx, bz - 0.12, 0.12, 0.34, 0.12, 0.5, 'gold'); })() : null; if (brace) parts.push(brace);
+    const brace = built && (p?.id || '').startsWith('mend') ? (() => { const bx = X0 + 0.3, bz = Z0 + pd - 0.25; return isoBox(o, U, bx, bz - 0.12, 0.12, 0.34, 0.12, 0.5, 'gold'); })() : null; if (brace) parts.push(brace);
     const ghost = !built;
     const body = ghost
       ? `<g opacity=".95"><g>${plinth.fill.replace(/fill="[^"]+"/g, 'fill="#EAF4FF" fill-opacity=".06"')}</g><g filter="url(#chalk2)" fill="none" stroke="${CHALK}" stroke-width="2" stroke-dasharray="6 8" stroke-opacity=".9">${plinth.line}</g><g filter="url(#chalk3)" fill="none" stroke="${CHALK}" stroke-width="1.6" stroke-opacity=".55">${model.map((m) => m.line).join('')}</g></g>`
@@ -75,7 +91,7 @@ export class StreetScene {
     const nx = X0 - 0.15, nz = Z0 + pd * 0.6; const np = this.tile(nx, nz); const who = j.rivet ? null : p?.friend || j.friend;
     let fig = '';
     if (full && who && who !== 'audrey') {
-      const L = figureLayers(who, np.x, np.y + 8, CAST[who]?.grownUp ? 128 : 116, { pose: built ? (this.o.arrive === j.id ? 'wave' : 'idle') : waiting ? (n === 2 ? 'rain' : 'night') : 'idle' });
+      const L = figureLayers(who, np.x, np.y + 6, CAST[who]?.grownUp ? 100 : 90, { pose: built ? (this.o.arrive === j.id ? 'wave' : 'idle') : waiting ? (n === 2 ? 'rain' : 'night') : 'idle' });
       fig = built ? `${L.colour}${L.chalkFills}${L.lines}` : `${L.chalkFills}${L.lines}${L.faceChalk}`;
       fig = `<g class="fig" data-who="${who}" style="animation-delay:${(who.length * 0.37).toFixed(2)}s">${fig}</g>`;
     }
@@ -85,13 +101,15 @@ export class StreetScene {
     this.lotPos[key] = { local: { x: c.x, y: c.y }, nb: np };
     return `<g class="lot" data-lot="${key}">${body}${bowl}${label}${fig}</g>`;
   }
+  bounds(items) { const wOf = (k) => KIND_W[k] || 1; return { min: Math.min(...items.map((q) => q.x)), max: Math.max(...items.map((q) => q.x + wOf(q.kind))) }; }
+  extent(items, gridW) { if (!items || !items.length) return gridW; const b = this.bounds(items); return Math.max(3, b.max - b.min); }
   isWaiting(id, n) { const s = this.app.session; if (n === 2) { if (!isBuilt(s, 'shelter')) return false; if (id === 'sign') return s.choices.ch2 === 'luke' || false; if (id === 'seesaw') return s.choices.ch2 === 'mommy'; return false; } if (n === 5) return MENDS.includes(id) && !isBuilt(s, id) && s.choices.ch5.length > 0; return false; }
 
   /* ---- the whole scene ---- */
   mount() {
-    const app = this.app; const s = app.session; const { W, H, land } = this.dims; const n = this.sheet; const pal = this.mode === 'ending' ? 1 : n; const ins = app.ins;
+    const app = this.app; const s = app.session; const { W, H, land } = this.dims; const n = this.sheet; U = this.uFor(n); const pal = this.mode === 'ending' ? 1 : n; const ins = app.ins;
     this.lotPos = {}; const L = ins.left + 16, Rr = W - ins.right - 16, T = ins.top + 16, B = H - ins.bottom - 16;
-    const blocks = [1, 2, 3, 4, 5].map((k) => { const cfg = this.blockConfig(k, n); const full = k === n; const g = `<g id="blk${k}" class="blk${full ? ' cur' : ''}" transform="translate(${f1(cfg.x)} ${f1(cfg.y)}) scale(${cfg.s})" opacity="${cfg.o}">${this.block(k, full)}</g>`; return { k, g, cfg }; });
+    const blocks = [1, 2, 3, 4, 5].map((k) => { U = this.uFor(k); const cfg = this.blockConfig(k, n); const full = k === n; const g = `<g id="blk${k}" class="blk${full ? ' cur' : ''}" transform="translate(${f1(cfg.x)} ${f1(cfg.y)}) scale(${cfg.s})" opacity="${cfg.o}">${this.block(k, full)}</g>`; return { k, g, cfg }; });
     const order = blocks.sort((a, b) => (a.k === n ? 1 : 0) - (b.k === n ? 1 : 0) || Math.abs(b.k - n) - Math.abs(a.k - n));
     const sun = this.skyMarks(n, W, H, land);
     const roll = []; const rw = 84; const gap = 10; const total = 5 * rw + 4 * gap; const startX = (W - total) / 2; const ry = B - 84;
@@ -112,15 +130,15 @@ export class StreetScene {
 <svg class="L frm" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${frameSvg(W, H, ins)}</svg>
 <div class="L ui" id="ui"><div id="hits"></div>${button({ name: 'home', label: 'HOME', icon: 'home', rect: R(L, T, 72, 72) })}${noteCard(this.noteText, noteRect)}${button({ name: 'sound', label: s.settings.sound ? 'SOUND' : 'MUTED', icon: s.settings.sound ? 'sound' : 'soundoff', rect: R(Rr - 72, T, 72, 72) })}${lastBtn}${free}${plans}${roll.join('')}<div id="over"></div></div><div class="L modal" id="modal" hidden></div></div>`;
     this.el = app.root.firstElementChild; this.q = (x) => this.el.querySelector(x);
-    this.place(); this.bind(); this.afterMount();
+    U = this.uFor(n); this.place(); this.bind(); this.afterMount();
     app.ready(this, 600);
   }
   cardLine(n) { const k = `CARD${n}`; return this.app.lines[k]?.text || ''; }
   skyMarks(n, W, H, land) {
     const pal = PALETTE[n]; let s = ''; const r = rng(n * 31);
     const celestial = (cx, cy, rr, col) => { const P = sunSymbol(cx, cy, rr); return `<g>${P.colour()}${P.chalk({ filter: 'chalk3' })}</g>`; };
-    if (n === 1 || n === 3) s += celestial(W * (land ? 0.84 : 0.8), H * (land ? 0.2 : 0.12), W * 0.04);
-    if (n === 4) s += celestial(W * 0.12, H * 0.34, W * 0.03);
+    if (n === 1 || n === 3) s += celestial(W * (land ? 0.1 : 0.84), H * (land ? 0.33 : 0.36), W * 0.04);
+    if (n === 4) s += celestial(W * 0.1, H * 0.34, W * 0.03);
     if (n === 4 || n === 5) for (let i = 0; i < 18; i++) { const x = r() * W, y = r() * H * 0.45; s += `<path d="M${f1(x - 5)} ${f1(y)}h10M${f1(x)} ${f1(y - 5)}v10" stroke="${CHALK}" stroke-width="1.6" stroke-opacity=".7"/>`; }
     if (n === 5) s += `<path d="M${W * 0.14} ${H * 0.13}a${W * 0.035} ${W * 0.035} 0 1 0 ${W * 0.02} ${W * 0.056}a${W * 0.027} ${W * 0.027} 0 1 1 ${-W * 0.02} ${-W * 0.056}z" fill="#fff" fill-opacity=".9" stroke="${CHALK}" stroke-width="2.4"/>`;
     if (n === 2) s += `<g class="rain">${Array.from({ length: 60 }, () => { const x = r() * W, y = r() * H; return `<path d="M${f1(x)} ${f1(y)}l-3 20"/>`; }).join('')}</g>`;
@@ -129,7 +147,7 @@ export class StreetScene {
   place() { // hit areas follow the final block transform
     const cur = this.blockConfig(this.sheet, this.sheet); const hits = [];
     const jobs = sheetJobs(this.sheet);
-    for (const j of jobs) { const key = j.rivet ? 'rivet' : j.id; const lp = this.lotPos[key]; if (!lp) continue; const x = cur.x + lp.local.x * cur.s, y = cur.y + lp.local.y * cur.s; hits.push(`<button class="lothit" type="button" data-pt="lot:${key}" data-lot="${key}" aria-label="${esc(key === 'rivet' ? "Rivet's lot" : byId(key)?.title || key)}" style="left:${f1(x - 92)}px;top:${f1(y - 100)}px;width:184px;height:150px"></button>`); }
+    for (const j of jobs) { const key = j.rivet ? 'rivet' : j.id; const lp = this.lotPos[key]; if (!lp) continue; const x = cur.x + lp.local.x * cur.s, y = cur.y + lp.local.y * cur.s; hits.push(`<button class="lothit" type="button" data-pt="lot:${key}" data-lot="${key}" aria-label="${esc(key === 'rivet' ? "Rivet's lot" : byId(key)?.title || key)}" style="left:${f1(x - 62)}px;top:${f1(y - 54)}px;width:124px;height:108px"></button>`); }
     this.q('#hits').innerHTML = hits.join('');
     // Rivet sits by the suggested lot
     const sg = suggestions(this.app.session); const key = sg.find((id) => jobs.some((j) => j.id === id)); const lp = key && this.lotPos[key];

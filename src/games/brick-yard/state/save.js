@@ -55,7 +55,7 @@ export function cleanHeights(raw) {
 function cleanLayout(raw) {
   const d = PLAIN(raw);
   if (d && has(d, 'h')) { const h = cleanHeights(d.h); return h ? { h } : null; }
-  const l = cleanPieces(raw); return l.length ? l : null;
+  const l = cleanPieces(raw).map(({ id, ...rest }) => rest); return l.length ? l : null;
 }
 
 function cleanPlan(raw, used) {
