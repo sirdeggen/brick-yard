@@ -1,4 +1,5 @@
 // Verifies docs/DESIGN.md. Usage: node docs/proto/verify.mjs [path/to/DESIGN.md] [--search] [--slow]
+// Also: every build puzzle declares minPieces, and the verifier searches all builds with fewer bricks to prove none meets the goals.
 // Reads the fenced block "json puzzles" in section 4, checks every stored solution and trap with the reference rules,
 // checks the cube puzzles, and lints the spoken lines of section 2 (at most 12 words, valid speaker).
 import { readFileSync } from 'node:fs';
@@ -47,7 +48,17 @@ for (const p of puzzles) {
     else if (t.fails && !why.startsWith(t.fails)) fail(`${p.id}: trap "${t.name}" fails as ${why}, expected ${t.fails}`);
   }
   if (p.start) { const r = check(p, p.start); if (r.ok) fail(`${p.id}: the start layout already passes`); }
-  console.log(`${p.id.padEnd(12)} D${String(p.difficulty).padEnd(2)} ${p.solutions.length} solutions, ${(p.traps || []).length} traps${p.start ? ', starts broken' : ''}`);
+  if (p.minPieces) { // no build with fewer bricks than declared may meet the goals: this catches bypasses the stored layouts cannot show
+    const smallest = Math.min(...p.solutions.map((s) => s.length));
+    if (smallest < p.minPieces) fail(`${p.id}: a stored solution uses ${smallest} bricks, below minPieces ${p.minPieces}`);
+    if (p.minPieces > 1) {
+      const rep = levels(p, p.minPieces - 1, { maxLevel: 250000 });
+      const hit = rep.find((r) => r.ok.length);
+      if (hit) fail(`${p.id}: ${hit.ok.length} build(s) of ${hit.k} bricks already meet the goals: ${JSON.stringify(hit.ok[0])}`);
+      else if (rep.at(-1).truncated) console.log(`  note ${p.id}: minPieces checked only up to k=${rep.at(-1).k - 1} complete levels (search capped)`);
+    }
+  }
+  console.log(`${p.id.padEnd(12)} D${String(p.difficulty).padEnd(2)} ${p.solutions.length} solutions, ${(p.traps || []).length} traps${p.start ? ', starts broken' : ''}${p.minPieces ? `, minPieces ${p.minPieces}` : ''}`);
 }
 
 // ---- story lint ----

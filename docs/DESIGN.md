@@ -20,7 +20,6 @@ Decisions that were made once and must not be reopened:
 - The verdict of "does it stand" is decided by exact statics (a small linear program, section 3.6), never by a physics engine. `matter-js` only animates the fall of the pieces that statics says give way.
 - Grid, units and snapping are in cells; a cell is the width of the 1x1 block. Snap is 1, 1/2 or 1/4 cell per puzzle.
 - No locks, no pins, no scores. Nothing is "later". Every sheet and every job is open from the first minute; the game only suggests the next one.
-- The commit trailer used for this design is the session's attribution line (`Claude Sonnet 5.5`), not the `Opus 5.6` line the task text asked for. Say so in the PR if it matters.
 
 ---
 
@@ -167,6 +166,7 @@ Each puzzle lists: the note (what the neighbour says), hints 1 and 2, the line o
 - DONE (narrator): Dry at last. Mia and Luke share the roof.
 - THANKS (luke): Thanks, Audrey!
 - TEACH (narrator): Something balances when its middle sits over its support.
+- TEACH2 (narrator): The middle is where both halves match. That is symmetry.
 
 Choice after `shelter`: CHOICE2, two equal cards with the neighbour's face: Mommy (sign) and Luke (seesaw). The one not chosen first stands in the rain until visited (art: leaf over head, small shiver).
 - WAITED_MOMMY (mommy): I stood in the rain. It is all right.
@@ -218,7 +218,7 @@ Choice after `shelter`: CHOICE2, two equal cards with the neighbour's face: Momm
 - NOTE (tristan): My wheelbarrow must cross the gully.
 - TIP (narrator): The gully is too deep for a pier.
 - HINT1 (narrator): No plank reaches across. Let each bank reach out.
-- HINT2 (narrator): A plank that sticks out needs a weight on its back.
+- HINT2 (narrator): A reaching plank needs weight behind it, or a plank on top.
 - DONE (narrator): Two planks reach out and a beam joins them.
 - THANKS (tristan): Whee! Thank you, Audrey!
 - TEACH (narrator): A cantilever reaches out, held down by weight behind it.
@@ -248,6 +248,7 @@ Choice after `shelter`: CHOICE2, two equal cards with the neighbour's face: Momm
 - DONE (narrator): Twelve bricks, and all three drawings match.
 - THANKS (hugh): Just enough. Thank you!
 - TEACH (narrator): Volume is how much space a build fills.
+- TEACH2 (narrator): A mirror makes a second build that fits. That is symmetry.
 
 **plan** (7)
 - NOTE (bella): We have eighteen bricks. Can you make the plans fit?
@@ -267,6 +268,9 @@ Choice after `shelter`: CHOICE2, two equal cards with the neighbour's face: Momm
 Three mends open together (CHOICE5, equal cards). The ones not chosen yet: the neighbour stands with a lantern and a small shiver. SHEET_WAIT is spoken when she opens the chooser a second time.
 - WAITED_MEND (narrator): They waited with their lanterns. Nobody minded.
 - CAME_MEND (narrator): Thank you for coming back.
+- CAME_MEND_NEW (narrator): Thank you for coming.
+
+Every sheet is open, so she may start on sheet 5. The mends then read the same, with three swaps when the original job has not been built: CAME_MEND becomes CAME_MEND_NEW, mend-perch's THANKS becomes (olivia) "Thank you for coming!", and mend-perch's HINT1 becomes (narrator) "A single column falls in a gust. Look at the plumb line." The ending lines END1 becomes (narrator) "Morning came. The street was waking up." when any lot is still a chalk outline; END2 and the rest are unchanged.
 
 **mend-perch** (2)
 - NOTE (olivia): The wind knocked my perch over. The bluebird is waiting.
@@ -293,10 +297,10 @@ Three mends open together (CHOICE5, equal cards). The ones not chosen yet: the n
 - TEACH (narrator): Mending starts with finding what gave way.
 
 **crane** (6)
-- NOTE (mommy): The roof tiles need lifting. Can you build a crane?
+- NOTE (mommy): The bucket must hang over the pond. Can you build a crane?
 - HINT1 (narrator): The bucket pulls one way. Put weights the other way.
 - HINT2 (narrator): Use the plumb line. It must land on the mast.
-- DONE (narrator): The bucket rises to the roof.
+- DONE (narrator): The bucket hangs steady over the pond.
 - THANKS (mommy): Lift and balance. Lovely work.
 - TEACH (narrator): A crane balances a heavy load with weights behind it.
 
@@ -309,7 +313,7 @@ Three mends open together (CHOICE5, equal cards). The ones not chosen yet: the n
 - THANKS (hugh): How is that still up?
 - TEACH (narrator): With enough planks you can reach as far as you like.
 
-**lantern** (10)
+**lantern** (8)
 - NOTE (daddy): The whole street waits on the far bank.
 - TIP (narrator): The creek is wide and deep. Think about every piece.
 - HINT1 (narrator): Reach out from both banks, and build upward.
@@ -348,7 +352,7 @@ Button: BUILD IT (Rivet's house, free bench with a room-and-roof goal, section 5
 - mend-perch (olivia): Stronger than before.
 - mend-shelter (mia): The roof never leans now.
 - mend-bridge (daddy): The new pier holds firm.
-- crane (mommy): Up she goes. Gently.
+- crane (mommy): Over the pond and steady.
 - harmonic (hugh): I still do not understand it.
 - lantern (daddy): The whole street crossed in one go.
 
@@ -375,7 +379,7 @@ Every fact taught, checked:
 
 Typeset as a drawn "specification sheet", Architects Daughter 22 px, one screen, no scrolling:
 
-- WHAT THIS TEACHES: balance and the centre of mass, stable bases, levers and counterweights, spans and slopes, reading a plan (front, side and top views), counting volume, and service: listening to a need before building.
+- WHAT THIS TEACHES: balance and the centre of mass, symmetry (the middle of a roof, a build and its mirror image), stable bases, levers and counterweights, spans and slopes, reading a plan (front, side and top views), counting volume, and service: listening to a need before building.
 - TALK ABOUT IT: "Where did you put the post so the roof did not tip, and how could you tell?"
 - TRY AWAY FROM THE SCREEN: "Balance a ruler on a pencil. Put a coin on one end. Where must the pencil move?"
 - CREDITS: "Brick Yard is part of Sparkle Games. Fonts: Architects Daughter and Barlow Condensed (SIL Open Font Licence). All drawings, rules and sounds are made in code." Then the `VOICE_CREDIT` string from `src/sound.js` on its own line.
@@ -441,6 +445,7 @@ A **plumb line** is a weight on a string; it hangs straight down. In the game it
 
 - Inside: solid sunflower line, filled bob, a tick on the bracket. Outside: dashed orange line, the bob swings gently (1.5 s), the bracket is dashed. Never colour alone.
 - `plumb: "auto"` puzzles (sheet 1) show it for every bottom brick automatically, as chalk. `"tap"` puzzles show it for the selected brick when the PLUMB button (72 px, a plumb-bob icon) is on; the button state is saved. Rivet's first hint tip switches it on.
+- **Centre line (symmetry).** Under any brick that spans a support (a roof, a plank, a seesaw board) an architect's centre line is drawn through its middle: long-short chalk dashes, chalk dim. The plumb line landing on the centre line is symmetry made visible, and the shelter and den lines name it (TEACH2).
 - It is computed in closed form (see `plumb()` in `statics.mjs`), not by the solver, so it moves live while dragging. It is exact for a brick resting on one support patch and a conservative guide for several; the verdict is always the solver.
 
 ### 3.5 Taking the scaffold away (the verdict)
@@ -469,7 +474,7 @@ Units are cells. A **body** is a piece (`kind`, `mat`, `x`, `y` for its lower le
 
 **What fell.** `explain()` removes bodies by the following rule: for each body from the lowest up, take it and everything that rests on it transitively as one assembly, treat all other bodies as fixed, and test the assembly. The lowest body whose assembly fails is `first`, and its assembly is `moving`. Only `moving` is animated.
 
-**Walkers and carts.** A goal of type `walk` asks whether a walker can get from `from` to `to`: build a graph of walkable surface segments (flat tops, minus the stretch under any brick at least half a brick tall that stands on them; wedge slopes), join two segments that touch or lie within `gap` of each other with a height difference at most `maxStep`, ignore segments steeper than `maxSlope`, then search. A cart (`carry`) rolls along the path in steps of 1/4 cell as a point load of the given mass; **every** position must stand. The cart on a kerb is the walker's wheel: kerbs of up to 1 brick are climbed by the cart and the wheelbarrow (`maxStep` 1), never by the chair (`maxStep` 0).
+**Walkers and carts.** A goal of type `walk` asks whether a walker can get from `from` to `to`: build a graph of walkable surface segments (flat tops, minus the stretch under any brick at least half a brick tall that stands on them; wedge slopes), join two segments that touch or lie within `gap` of each other with a height difference at most `maxStep`, ignore segments steeper than `maxSlope` or lower than `minY`, then search. A cart (`carry`) rolls along the path in steps of 1/4 cell as a point load of the given mass; **every** position must stand. The cart on a kerb is the walker's wheel: kerbs of up to 1 brick are climbed by the cart and the wheelbarrow (`maxStep` 1), never by the chair (`maxStep` 0).
 
 **Why not a physics engine.** A solver with these rules is deterministic, proves the stored solutions, and gives the same answer on every iPad. `matter-js` only plays the fall afterwards.
 
@@ -481,7 +486,7 @@ Units are cells. A **body** is a piece (`kind`, `mat`, `x`, `y` for its lower le
 | `room {x:[a,b], y:[y0,y1]}` | that box holds no brick and a flat brick at least `y1` high spans it (a roof) |
 | `roof {x:[a,b], minY}` | a flat brick with its underside at least `minY` spans `[a,b]` |
 | `place {kind, x:[a,b], minY}` | a brick of that kind sits within `[a,b]` at least `minY` up |
-| `walk {from,to,maxStep,gap,maxSlope}` | see 3.6 |
+| `walk {from,to,maxStep,gap,maxSlope,minY}` | see 3.6; `minY` is the water line, a walker never goes below it (so a plank lying on a creek bed is a ford, not a bridge) |
 | `overhang {x, minY}` | some brick's far end reaches at least `x` at height `minY` or more |
 | `use {min}` | at least `min` of her bricks are placed (the seesaw: the verdict itself is the goal) |
 | cubes: front, side, top, count | see 3.10 |
@@ -507,7 +512,7 @@ The HINT button (84x72) is Rivet's head. Each tap goes one rung; the rung return
 
 1. **Look here.** The HINT1 line, and a chalk ring (two soft pulses) around the need drawing (perch square, hedgehog room, two people, creek, chair) or, for cube sheets, around the first drawing that does not match.
 2. **A partial step.** The HINT2 line, the drawer of the next brick in the nearest stored solution glows, and a dotted band the width of that brick appears where it goes (not the exact cell: the band is that brick's width plus one cell each side).
-3. **Show me.** HINT3 line; Rivet walks across the sheet, lifts off any brick that is in the way (one tap) or places the **next brick of the stored solution closest to her current layout** (a second tap), exactly like a player, with the same sounds. Each further tap places the next one. When it is complete the lever pulses once softly.
+3. **Show me.** HINT3 line; Rivet walks across the sheet, lifts off any brick that is in the way (one tap) or places the **next brick of the stored solution closest to her current layout** (a second tap), exactly like a player, with the same sounds. **Bricks are always placed bottom-up** (ascending `y`, then ascending `x`), because a brick must rest on something that is already there; `nextStep()` in the test hook uses the same order. The order of a stored solution list itself does not matter to the rules. Each further tap places the next one. When it is complete the lever pulses once softly.
 
 **Idle wiggle:** after 25 s without input on a puzzle, Rivet does one small thing (ears flick, head turns toward the rack) and the HINT button gives one soft shimmer. At most twice per visit; never speaks; never repeats until she has touched the screen and then been idle again.
 
@@ -527,7 +532,7 @@ The HINT button (84x72) is Rivet's head. Each tap goes one rung; the rung return
 
 Eighteen puzzles in five sheets: fifteen elevation builds (statics) and three cube builds (views). Each has **one new idea**, a difficulty from 1 to 10, **at least one stored solution (usually three that really differ)**, and **traps**: plausible layouts that must fail, with the reason they fail, so the control of error is tested too. Everything below is verified by `node docs/proto/verify.mjs` (it parses the JSON in this file, checks every solution and trap with `statics.mjs` and `rules.mjs`, matches the cube builds, and lints section 2). Run `--search` to recompute the counts quoted here (`--slow` adds the long ones).
 
-How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` rows from `y0` up); `snap` the step; `gust` the wind (0 none, 0.3 a big wind); `plumb` `auto` (drawn without asking) or `tap`; `solids` fixed rectangles (`w: 0` is a point support); `keepout` where nothing may be placed (water, the pit under a seesaw); `given` locked bodies (seesaw board and rider, mass in `mass`); `start` a broken build she begins from (mends); `rack` what she may use `{kind, mat?, n}`; `goals` section 3.7; `carry` a rolling load that must survive every position; `solutions` layouts `{kind, mat?, x, y}` (`x, y` is the lower left corner after the drop rule, order does not matter); `traps` `{name, layout, fails}` where `fails` is the start of the reason string returned by `check()` (`falls`, `carry`, `goal:<type>`, `illegal`, `views`, `stock`); `use` is the animation the world plays when the need is met; `at`/`also` where the neighbour stands in cells. Cube puzzles: `size` (base n), `maxH`, `views.front[x]`, `views.side[z]`, `views.top[z][x]`, `stock` (the bricks she has), solutions are height maps `h[z][x]` (section 3.10).
+How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` rows from `y0` up); `snap` the step; `gust` the wind (0 none, 0.3 a big wind); `plumb` `auto` (drawn without asking) or `tap`; `solids` fixed rectangles (`w: 0` is a point support); `keepout` where nothing may be placed (water, the pit under a seesaw); `given` locked bodies (seesaw board and rider, mass in `mass`); `start` a broken build she begins from (mends); `rack` what she may use `{kind, mat?, n}`; `goals` section 3.7; `carry` a rolling load that must survive every position; `solutions` layouts `{kind, mat?, x, y}` (`x, y` is the lower left corner after the drop rule, order does not matter); `minPieces` (no build with fewer bricks meets the goals; `verify.mjs` searches to prove it), `traps` `{name, layout, fails}` where `fails` is the start of the reason string returned by `check()` (`falls`, `carry`, `goal:<type>`, `illegal`, `views`, `stock`); `use` is the animation the world plays when the need is met; `at`/`also` where the neighbour stands in cells. Cube puzzles: `size` (base n), `maxH`, `views.front[x]`, `views.side[z]`, `views.top[z][x]`, `stock` (the bricks she has), solutions are height maps `h[z][x]` (section 3.10).
 
 ```json puzzles
 [
@@ -540,6 +545,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "family": "build",
     "friend": "olivia",
     "idea": "bricks stack; the scaffold comes away",
+    "minPieces": 3,
     "use": "bird",
     "at": {"who":"olivia","x":6.5},
     "grid": {"w":8,"h":6,"y0":-1},
@@ -562,6 +568,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "family": "build",
     "friend": "hugh",
     "idea": "a tall build needs a wide foot in the gust",
+    "minPieces": 5,
     "use": "view",
     "at": {"who":"hugh","x":7},
     "scenery": [{"fence":[6,8,2]}],
@@ -585,6 +592,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "family": "build",
     "friend": "bella",
     "idea": "a roof rests on two walls",
+    "minPieces": 3,
     "use": "hedgehog",
     "at": {"who":"bella","x":6.9},
     "grid": {"w":8,"h":6,"y0":-1},
@@ -607,6 +615,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "family": "build",
     "friend": "mia",
     "idea": "a roof balances on a post under its middle",
+    "minPieces": 2,
     "use": "people",
     "at": {"who":"mia","x":2.5},
     "also": {"who":"luke","x":5.5},
@@ -630,6 +639,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "family": "build",
     "friend": "mommy",
     "idea": "a heavy end moves the balance point",
+    "minPieces": 3,
     "use": "bus",
     "at": {"who":"mommy","x":6.6},
     "grid": {"w":8,"h":6,"y0":-1},
@@ -652,9 +662,10 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "family": "build",
     "friend": "luke",
     "idea": "weight times distance: a lever",
+    "minPieces": 3,
     "use": "rock",
     "at": {"who":"luke","x":1.5},
-    "grid": {"w":8,"h":5,"y0":-1},
+    "grid": {"w":8,"h":7,"y0":-1},
     "snap": 0.5,
     "gust": 0,
     "plumb": "tap",
@@ -675,6 +686,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "family": "build",
     "friend": "daddy",
     "idea": "a span rests on both ends; a pier shortens it",
+    "minPieces": 1,
     "use": "cart",
     "at": {"who":"daddy","x":0.5},
     "grid": {"w":9,"h":6,"y0":-3},
@@ -684,7 +696,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "solids": [{"x":0,"y":-3,"w":3,"h":3},{"x":6,"y":-3,"w":3,"h":3},{"x":3,"y":-3,"w":3,"h":1}],
     "given": [],
     "rack": [{"kind":"plank","n":1},{"kind":"long","n":1},{"kind":"beam","n":2},{"kind":"block","n":2}],
-    "goals": [{"type":"walk","from":[0.5,0],"to":[8.5,0],"maxStep":1,"gap":0.5,"maxSlope":0.5}],
+    "goals": [{"type":"walk","from":[0.5,0],"to":[8.5,0],"maxStep":1,"gap":0.5,"maxSlope":0.5,"minY":0}],
     "carry": {"mass":2,"from":0.5,"to":7.5},
     "solutions": [[{"kind":"plank","x":2.5,"y":0}],[{"kind":"block","x":3.5,"y":-2},{"kind":"block","x":3.5,"y":-1},{"kind":"beam","x":2,"y":0},{"kind":"long","x":4,"y":0}]],
     "traps": [{"name":"plank rests on one bank","layout":[{"kind":"plank","x":1.5,"y":0}],"fails":"falls"},{"name":"plank only touches","layout":[{"kind":"plank","x":2,"y":0}],"fails":"falls"},{"name":"pier too short","layout":[{"kind":"block","x":3.5,"y":-2},{"kind":"beam","x":2,"y":0},{"kind":"long","x":4,"y":0}],"fails":"falls"}]
@@ -698,6 +710,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "family": "build",
     "friend": "mommy",
     "idea": "a ramp is long and low, with no steps",
+    "minPieces": 3,
     "use": "chair",
     "at": {"who":"mommy","x":8.2},
     "grid": {"w":9,"h":5,"y0":-1},
@@ -708,7 +721,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "given": [],
     "rack": [{"kind":"wedge","n":2},{"kind":"block","n":4},{"kind":"beam","n":3},{"kind":"post","n":2}],
     "goals": [{"type":"walk","from":[0.5,0],"to":[7.5,2],"maxStep":0,"gap":0,"maxSlope":0.5}],
-    "solutions": [[{"kind":"wedge","x":1,"y":0},{"kind":"beam","x":3,"y":0},{"kind":"beam","x":5,"y":0},{"kind":"wedge","x":5,"y":1}],[{"kind":"wedge","x":1,"y":0},{"kind":"beam","x":3,"y":0},{"kind":"wedge","x":3,"y":1},{"kind":"post","x":5,"y":0},{"kind":"post","x":6,"y":0}],[{"kind":"wedge","x":1,"y":0},{"kind":"block","x":3,"y":0},{"kind":"block","x":4,"y":0},{"kind":"beam","x":5,"y":0},{"kind":"wedge","x":5,"y":1}]],
+    "solutions": [[{"kind":"wedge","x":3,"y":0},{"kind":"beam","x":5,"y":0},{"kind":"wedge","x":5,"y":1}],[{"kind":"wedge","x":1,"y":0},{"kind":"beam","x":3,"y":0},{"kind":"beam","x":5,"y":0},{"kind":"wedge","x":5,"y":1}],[{"kind":"wedge","x":1,"y":0},{"kind":"beam","x":3,"y":0},{"kind":"wedge","x":3,"y":1},{"kind":"post","x":5,"y":0},{"kind":"post","x":6,"y":0}],[{"kind":"wedge","x":1,"y":0},{"kind":"block","x":3,"y":0},{"kind":"block","x":4,"y":0},{"kind":"beam","x":5,"y":0},{"kind":"wedge","x":5,"y":1}]],
     "traps": [{"name":"both wedges on the ground","layout":[{"kind":"wedge","x":1,"y":0},{"kind":"wedge","x":3,"y":0}],"fails":"goal:walk"},{"name":"a block left on the landing","layout":[{"kind":"wedge","x":1,"y":0},{"kind":"beam","x":3,"y":0},{"kind":"beam","x":5,"y":0},{"kind":"wedge","x":5,"y":1},{"kind":"block","x":3,"y":1}],"fails":"goal:walk"}]
   },
   {
@@ -719,7 +732,8 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "difficulty": 6,
     "family": "build",
     "friend": "tristan",
-    "idea": "a cantilever reaches out, held down by weight behind it",
+    "idea": "reach out from both banks: a cantilever needs weight behind it, or a plank resting on its tip",
+    "minPieces": 3,
     "use": "wheelbarrow",
     "at": {"who":"tristan","x":0.4},
     "grid": {"w":10,"h":6,"y0":-4},
@@ -730,10 +744,10 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "keepout": [{"x":3,"y":-4,"w":4,"h":4}],
     "given": [],
     "rack": [{"kind":"plank","n":2},{"kind":"beam","n":2},{"kind":"block","mat":"gold","n":2},{"kind":"block","n":2}],
-    "goals": [{"type":"walk","from":[0.5,0],"to":[9.5,0],"maxStep":1,"gap":0.5,"maxSlope":0.5}],
+    "goals": [{"type":"walk","from":[0.5,0],"to":[9.5,0],"maxStep":1,"gap":0.5,"maxSlope":0.5,"minY":0}],
     "carry": {"mass":3,"from":0.5,"to":9},
-    "solutions": [[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":5.5,"y":0},{"kind":"beam","x":4,"y":1},{"kind":"block","mat":"gold","x":1,"y":1},{"kind":"block","mat":"gold","x":8,"y":1}],[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":5.5,"y":0},{"kind":"beam","x":4,"y":1},{"kind":"block","mat":"gold","x":1,"y":1},{"kind":"block","x":2,"y":1},{"kind":"block","mat":"gold","x":8,"y":1}],[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":5.5,"y":0},{"kind":"beam","x":4,"y":1},{"kind":"block","mat":"gold","x":1,"y":1},{"kind":"block","x":6,"y":1},{"kind":"block","mat":"gold","x":7.5,"y":1}]],
-    "traps": [{"name":"no weight behind the planks","layout":[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":5.5,"y":0},{"kind":"beam","x":4,"y":1}],"fails":"carry"},{"name":"planks reach too little","layout":[{"kind":"plank","x":0,"y":0},{"kind":"plank","x":6,"y":0},{"kind":"block","mat":"gold","x":0.5,"y":1},{"kind":"block","mat":"gold","x":8.5,"y":1}],"fails":"goal:walk"},{"name":"weights too far out","layout":[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":5.5,"y":0},{"kind":"beam","x":4,"y":1},{"kind":"block","mat":"gold","x":3,"y":1},{"kind":"block","mat":"gold","x":6,"y":1}],"fails":"carry"}]
+    "solutions": [[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":3,"y":1},{"kind":"beam","x":6,"y":0}],[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":5.5,"y":0},{"kind":"beam","x":4,"y":1},{"kind":"block","mat":"gold","x":1,"y":1},{"kind":"block","mat":"gold","x":8,"y":1}],[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":5.5,"y":0},{"kind":"beam","x":4,"y":1},{"kind":"block","mat":"gold","x":1,"y":1},{"kind":"block","x":2,"y":1},{"kind":"block","mat":"gold","x":8,"y":1}],[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":5.5,"y":0},{"kind":"beam","x":4,"y":1},{"kind":"block","mat":"gold","x":1,"y":1},{"kind":"block","x":6,"y":1},{"kind":"block","mat":"gold","x":7.5,"y":1}]],
+    "traps": [{"name":"planks and beam, no weight and no plank on top","layout":[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":5.5,"y":0},{"kind":"beam","x":4,"y":1}],"fails":"carry"},{"name":"planks reach too little","layout":[{"kind":"plank","x":0,"y":0},{"kind":"plank","x":6,"y":0},{"kind":"block","mat":"gold","x":0.5,"y":1},{"kind":"block","mat":"gold","x":8.5,"y":1}],"fails":"goal:walk"},{"name":"weights too far out","layout":[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":5.5,"y":0},{"kind":"beam","x":4,"y":1},{"kind":"block","mat":"gold","x":3,"y":1},{"kind":"block","mat":"gold","x":6,"y":1}],"fails":"carry"}]
   },
   {
     "id": "treehouse",
@@ -798,6 +812,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "family": "build",
     "friend": "olivia",
     "idea": "mending: find what gave way and build it stronger",
+    "minPieces": 3,
     "use": "bird",
     "at": {"who":"olivia","x":6.5},
     "grid": {"w":8,"h":6,"y0":-1},
@@ -821,6 +836,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "family": "build",
     "friend": "mia",
     "idea": "mending: a fallen branch has moved the balance point",
+    "minPieces": 3,
     "use": "people",
     "at": {"who":"mia","x":2.5},
     "grid": {"w":8,"h":6,"y0":-1},
@@ -831,7 +847,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "given": [],
     "start": [{"kind":"post","x":3.5,"y":0},{"kind":"plank","x":2,"y":2},{"kind":"sign","x":5,"y":3}],
     "rack": [{"kind":"post","n":2},{"kind":"plank","n":1},{"kind":"sign","n":1},{"kind":"block","mat":"gold","n":1},{"kind":"block","n":2}],
-    "goals": [{"type":"roof","x":[2,6],"minY":2}],
+    "goals": [{"type":"roof","x":[2,6],"minY":2},{"type":"place","kind":"sign","x":[1,6],"minY":3}],
     "solutions": [[{"kind":"post","x":3.5,"y":0},{"kind":"post","x":5,"y":0},{"kind":"plank","x":2,"y":2},{"kind":"sign","x":5,"y":3}],[{"kind":"post","x":4,"y":0},{"kind":"plank","x":2,"y":2},{"kind":"sign","x":5,"y":3},{"kind":"block","mat":"gold","x":2,"y":3}],[{"kind":"post","x":3,"y":0},{"kind":"plank","x":2,"y":2},{"kind":"sign","x":2,"y":3}]],
     "traps": [{"name":"as the wind left it","layout":[{"kind":"post","x":3.5,"y":0},{"kind":"plank","x":2,"y":2},{"kind":"sign","x":5,"y":3}],"fails":"falls"}]
   },
@@ -844,6 +860,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "family": "build",
     "friend": "daddy",
     "idea": "mending: the bank has crumbled, so the span must change",
+    "minPieces": 2,
     "use": "cart",
     "at": {"who":"daddy","x":0.5},
     "grid": {"w":9,"h":6,"y0":-3},
@@ -854,7 +871,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "given": [],
     "start": [{"kind":"plank","x":2.5,"y":0}],
     "rack": [{"kind":"plank","n":1},{"kind":"long","n":1},{"kind":"beam","n":2},{"kind":"block","n":3}],
-    "goals": [{"type":"walk","from":[0.5,0],"to":[8.5,0],"maxStep":1,"gap":0.5,"maxSlope":0.5}],
+    "goals": [{"type":"walk","from":[0.5,0],"to":[8.5,0],"maxStep":1,"gap":0.5,"maxSlope":0.5,"minY":0}],
     "carry": {"mass":2,"from":0.5,"to":7.5},
     "solutions": [[{"kind":"block","x":3.5,"y":-2},{"kind":"block","x":3.5,"y":-1},{"kind":"beam","x":2,"y":0},{"kind":"long","x":4,"y":0}],[{"kind":"block","x":5,"y":-2},{"kind":"block","x":5,"y":-1},{"kind":"plank","x":2.5,"y":0}]],
     "traps": [{"name":"the old plank","layout":[{"kind":"plank","x":2.5,"y":0}],"fails":"falls"}]
@@ -868,18 +885,20 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "family": "build",
     "friend": "mommy",
     "idea": "a crane balances the load against weights behind the mast",
+    "minPieces": 4,
     "use": "bucket",
     "at": {"who":"mommy","x":0.6},
-    "grid": {"w":9,"h":7,"y0":-1},
+    "grid": {"w":9,"h":8,"y0":-2},
     "snap": 0.5,
     "gust": 0,
     "plumb": "tap",
-    "solids": [{"x":0,"y":-1,"w":9,"h":1}],
+    "solids": [{"x":0,"y":-2,"w":5.5,"h":2},{"x":5.5,"y":-2,"w":3.5,"h":1}],
+    "keepout": [{"x":5.5,"y":-2,"w":3.5,"h":4}],
     "given": [],
-    "rack": [{"kind":"post","n":1},{"kind":"board","n":1},{"kind":"plank","n":1},{"kind":"bucket","n":1},{"kind":"block","mat":"gold","n":3},{"kind":"block","n":2}],
+    "rack": [{"kind":"post","n":1},{"kind":"plank","n":1},{"kind":"long","n":1},{"kind":"bucket","n":1},{"kind":"block","mat":"gold","n":3},{"kind":"block","n":2}],
     "goals": [{"type":"place","kind":"bucket","x":[6,8],"minY":3}],
-    "solutions": [[{"kind":"post","x":3,"y":0},{"kind":"board","x":1,"y":2},{"kind":"bucket","x":6,"y":3},{"kind":"block","mat":"gold","x":1,"y":3},{"kind":"block","mat":"gold","x":1,"y":4},{"kind":"block","mat":"gold","x":1,"y":5}]],
-    "traps": [{"name":"no weight behind the mast","layout":[{"kind":"post","x":3,"y":0},{"kind":"board","x":1,"y":2},{"kind":"bucket","x":6,"y":3}],"fails":"falls"}]
+    "solutions": [[{"kind":"post","x":4.5,"y":0},{"kind":"plank","x":3,"y":2},{"kind":"bucket","x":6,"y":3},{"kind":"block","mat":"gold","x":3,"y":3}],[{"kind":"post","x":4.5,"y":0},{"kind":"long","x":4,"y":2},{"kind":"bucket","x":6,"y":3},{"kind":"block","mat":"gold","x":4,"y":3},{"kind":"block","mat":"gold","x":4,"y":4}],[{"kind":"post","x":4.5,"y":0},{"kind":"plank","x":3.5,"y":2},{"kind":"bucket","x":6.5,"y":3},{"kind":"block","mat":"gold","x":3.5,"y":3},{"kind":"block","mat":"gold","x":3.5,"y":4}]],
+    "traps": [{"name":"no weight behind the mast","layout":[{"kind":"post","x":4.5,"y":0},{"kind":"plank","x":3,"y":2},{"kind":"bucket","x":6,"y":3}],"fails":"falls"},{"name":"a tower where the pond is","layout":[{"kind":"post","x":6,"y":-1},{"kind":"block","mat":"gold","x":6,"y":1},{"kind":"bucket","x":6,"y":2}],"fails":"illegal"}]
   },
   {
     "id": "harmonic",
@@ -890,28 +909,30 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "family": "build",
     "friend": "hugh",
     "idea": "stack reach: each plank higher steps out less than the one below",
+    "minPieces": 4,
     "use": "lamp",
     "at": {"who":"hugh","x":0.6},
-    "grid": {"w":10,"h":7,"y0":-4},
+    "grid": {"w":10,"h":7,"y0":-1},
     "snap": 0.25,
     "gust": 0,
     "plumb": "tap",
-    "solids": [{"x":0,"y":-3,"w":4,"h":3},{"x":0,"y":-4,"w":10,"h":1}],
+    "solids": [{"x":0,"y":-1,"w":4,"h":1}],
     "given": [],
     "rack": [{"kind":"plank","n":5}],
     "goals": [{"type":"overhang","x":8,"minY":0}],
     "solutions": [[{"kind":"plank","x":0.25,"y":0},{"kind":"plank","x":0.75,"y":1},{"kind":"plank","x":1.25,"y":2},{"kind":"plank","x":2.25,"y":3},{"kind":"plank","x":4,"y":4}],[{"kind":"plank","x":0.25,"y":0},{"kind":"plank","x":0.75,"y":1},{"kind":"plank","x":1.5,"y":2},{"kind":"plank","x":2.25,"y":3},{"kind":"plank","x":4,"y":4}],[{"kind":"plank","x":0.25,"y":0},{"kind":"plank","x":1,"y":1},{"kind":"plank","x":1.25,"y":2},{"kind":"plank","x":2.25,"y":3},{"kind":"plank","x":4,"y":4}]],
-    "traps": [{"name":"four planks, as far as they go","layout":[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":1,"y":1},{"kind":"plank","x":2,"y":2},{"kind":"plank","x":3.75,"y":3}],"fails":"goal:overhang"},{"name":"one step each, the same every time","layout":[{"kind":"plank","x":1,"y":0},{"kind":"plank","x":2,"y":1},{"kind":"plank","x":3,"y":2},{"kind":"plank","x":4,"y":3},{"kind":"plank","x":5,"y":4}],"fails":"falls"},{"name":"half a plank each time","layout":[{"kind":"plank","x":1.75,"y":0},{"kind":"plank","x":3.75,"y":1},{"kind":"plank","x":5.75,"y":2},{"kind":"plank","x":6,"y":3},{"kind":"plank","x":6,"y":4}],"fails":"falls"}]
+    "traps": [{"name":"a plain stack of four planks, as far as it goes","layout":[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":1,"y":1},{"kind":"plank","x":2,"y":2},{"kind":"plank","x":3.75,"y":3}],"fails":"goal:overhang"},{"name":"one step each, the same every time","layout":[{"kind":"plank","x":1,"y":0},{"kind":"plank","x":2,"y":1},{"kind":"plank","x":3,"y":2},{"kind":"plank","x":4,"y":3},{"kind":"plank","x":5,"y":4}],"fails":"falls"},{"name":"half a plank each time","layout":[{"kind":"plank","x":1.75,"y":0},{"kind":"plank","x":3.75,"y":1},{"kind":"plank","x":5.75,"y":2},{"kind":"plank","x":6,"y":3},{"kind":"plank","x":6,"y":4}],"fails":"falls"}]
   },
   {
     "id": "lantern",
     "title": "The lantern bridge",
     "chapter": 5,
     "n": 18,
-    "difficulty": 9,
+    "difficulty": 8,
     "family": "build",
     "friend": "daddy",
     "idea": "a bridge can climb: a plank rests on the tips of two cantilevers, and the wind decides where the weights go",
+    "minPieces": 4,
     "use": "street",
     "at": {"who":"daddy","x":9.4},
     "grid": {"w":10,"h":8,"y0":-4},
@@ -922,7 +943,7 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
     "keepout": [{"x":2.5,"y":-4,"w":5,"h":4}],
     "given": [],
     "rack": [{"kind":"plank","n":3},{"kind":"long","n":1},{"kind":"beam","n":2},{"kind":"block","mat":"gold","n":3},{"kind":"block","n":2}],
-    "goals": [{"type":"walk","from":[0.25,0],"to":[9.75,0],"maxStep":1,"gap":0.5,"maxSlope":0.5}],
+    "goals": [{"type":"walk","from":[0.25,0],"to":[9.75,0],"maxStep":1,"gap":0.5,"maxSlope":0.5,"minY":0}],
     "carry": {"mass":3,"from":0.25,"to":9},
     "solutions": [[{"kind":"block","mat":"gold","x":1,"y":1},{"kind":"block","mat":"gold","x":8,"y":1},{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":3,"y":1},{"kind":"plank","x":5.5,"y":0}],[{"kind":"block","mat":"gold","x":1,"y":1},{"kind":"block","mat":"gold","x":5,"y":2},{"kind":"block","mat":"gold","x":7.5,"y":1},{"kind":"long","x":6.5,"y":0},{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":3,"y":1}],[{"kind":"beam","x":1.5,"y":2},{"kind":"block","mat":"gold","x":1,"y":1},{"kind":"block","mat":"gold","x":8,"y":1},{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":3,"y":1},{"kind":"plank","x":5.5,"y":0}]],
     "traps": [{"name":"one plank each side, nothing in the middle","layout":[{"kind":"plank","x":0,"y":0},{"kind":"plank","x":6,"y":0}],"fails":"goal:walk"},{"name":"the right pieces, no weights","layout":[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":3,"y":1},{"kind":"plank","x":5.5,"y":0}],"fails":"falls"},{"name":"a beam bridges the tips, weights where they cannot help","layout":[{"kind":"plank","x":0.5,"y":0},{"kind":"plank","x":5.5,"y":0},{"kind":"beam","x":4,"y":1},{"kind":"block","mat":"gold","x":1,"y":1},{"kind":"block","mat":"gold","x":8,"y":1}],"fails":"falls"}]
@@ -942,16 +963,16 @@ How to read a puzzle record: `grid {w,h,y0}` is the visible sheet in cells (`h` 
 | 6 | seesaw | 2 | 5 | weight times distance: a lever | exact balance on a point; Luke weighs four |
 | 7 | footbridge | 3 | 3 | a span rests on both ends; a pier shortens it | the first moving load |
 | 8 | ramp | 3 | 4 | a ramp is long and low, with no steps | wedges; surfaces must meet exactly |
-| 9 | gully | 3 | 6 | a cantilever reaches out, held down by weight behind it | water forbids piers; weights have a right place |
+| 9 | gully | 3 | 6 | reach out from both banks: a cantilever needs weight behind it, or a plank resting on its tip | water forbids piers; two different families of answers |
 | 10 | treehouse | 4 | 5 | two views fit many builds | the cube sheet |
 | 11 | den | 4 | 6 | volume: count the bricks the drawings allow | a budget equal to the fewest possible, two ways |
 | 12 | plan | 4 | 7 | the fewest bricks: one tall column serves two drawings | 4x4, unique fewest build |
 | 13 | mend-perch | 5 | 2 | mending: the old build now falls in the wind | she starts from the wreck |
 | 14 | mend-shelter | 5 | 3 | mending: a fallen branch moved the balance point | three different fixes |
 | 15 | mend-bridge | 5 | 4 | mending: the bank crumbled, so the span must change | the old plank no longer rests |
-| 16 | crane | 5 | 6 | a crane balances a heavy load with weights behind the mast | the plumb line must land on the mast top |
-| 17 | harmonic | 5 | 8 | each plank higher steps out less than the one below | four planks cannot, five can |
-| 18 | lantern | 5 | 9 | a plank rests on the tips of two cantilevers; the wind decides where the weights go | everything at once, in a big wind |
+| 16 | crane | 5 | 6 | a crane balances a heavy load with weights behind the mast | the pond forbids a tower under the load; the plumb line must land on the mast top |
+| 17 | harmonic | 5 | 8 | each plank higher steps out less than the one below | a plain stack needs five; four can do it only by holding each other down |
+| 18 | lantern | 5 | 8 | a plank rests on the tips of two cantilevers; the wind decides where the weights go | everything at once, in a big wind |
 
 Within a sheet difficulty rises (sheet 5 is deliberately a breather first: the three mends, then the three hard ones). Sheet 2's two choice jobs (`sign` D4, `seesaw` D5) are open together by design.
 
@@ -963,16 +984,19 @@ Within a sheet difficulty rises (sheet 5 is deliberately a breather first: the t
 - **house:** 16 builds of three bricks, 207 of four. Surprise worth keeping: a roof can stand on **one** wall if a block holds the other end down (`block@2,0 plank@1,1 block@1,2`).
 - **shelter:** one build with two bricks (post at 3.5 and the plank at 2); 28 with three; 482 with four. With the post anywhere else the plumb line leaves the bracket (the traps).
 - **seesaw** (Luke weighs 4, rack one gold, three white, two orange): 4 builds with three bricks, 55 with four, at least 171 with five; the lever law is the only way in (nothing may be propped under the board: that space is keepout).
-- **footbridge:** a plank resting 1/2 cell on each bank, or a two-brick pier with a beam and the long beam. The plank anywhere else falls.
-- **gully:** the family two planks on the banks, a beam across their tips, and up to two gold and two white weights on the planks has exactly 40 members that carry the wheelbarrow. All of them reach 1.5 cells out on each side; none works without weights; weights at the tips fail.
-- **harmonic:** at quarter-cell snap, **four planks reach at most 3.75 cells past the edge, five reach 4.0**; there are 29 stable five-plank stacks that reach a full plank length: in every one the top plank hangs entirely past the edge (its left end is exactly at the edge, `x = 4`) and the bottom plank starts between a quarter and one and a quarter cells from the table's left end. One plank alone reaches half its length; with n planks the best reach grows as the harmonic sum `L/2 (1 + 1/2 + 1/3 + ...)`, without limit.
-- **lantern:** the search over (cantilever planks or a long beam on each bank, a bridging plank or beam on top, up to three gold weights anywhere on the bricks) finds 137 builds that carry the cart in calm air; **66 of them survive the big wind**, in four families (three planks and two weights; plus a beam on top; with the long beam on the right bank; both). Random placements with the drop rule found a build only twice in 610,000 tries, so no greedy or accidental stacking finishes it.
+- **ramp:** the shortest ramp has three bricks (wedge, beam, wedge: a wedge starting at `x = 3`, a beam under the second wedge); two builds of three exist, none of two. Longer ramps with a landing, or a raised platform of posts, are the other families.
+- **footbridge:** one brick is enough (a plank resting half a cell on each bank); a two-brick pier with a beam and the long beam also works, and so does a beam on the creek bed carrying the long beam flush with the banks. The plank anywhere else falls. A walker may not go below the water line, so a long beam laid on the creek bed is a ford and does not count.
+- **gully:** three bricks are enough in the cleverest way (a plank on the left bank, a second plank resting on its tip and on the beam that sits on the right bank), and the family "two planks on the banks, a beam across their tips, up to two gold and two white weights" has exactly 40 members that carry the wheelbarrow. No build with fewer than three bricks works. Weights at the tips fail.
+- **harmonic:** at quarter-cell snap, a plain stack of planks (each resting on the one below, nothing held down) reaches at most 3.75 cells past the edge with four planks and 4.0 with five; there are 29 stable five-plank stacks that reach a full plank length, and in every one the top plank hangs entirely past the edge (its left end is exactly at the edge, `x = 4`) and the bottom plank starts between a quarter and one and a quarter cells from the table's left end. One plank alone reaches half its length; with n planks the best stack reaches `L/2 (1 + 1/2 + 1/3 + ...)`, without limit. **Planks can also hold each other down**: at least 94 four-plank builds reach a full plank length (a plank across the back of the far plank, with another on top). Three planks never do.
+- **lantern:** a structured search (cantilever planks or a long beam on each bank, a bridging plank or beam on top, up to three gold weights anywhere on the bricks), stopped by a time limit, finds **at least 137** builds that carry the cart in calm air, of which **at least 66** also survive the big wind, in four families (three planks and two weights; plus a beam on top; with the long beam on the right bank; both). No build with three bricks or fewer works. A random placement search with the drop rule (610,000 tries, calm air, a lighter cart) found a build only twice, so no greedy or accidental stacking finishes it.
 - **cubes:** treehouse: 275 builds fit the two drawings (6 to 14 bricks). den: 68 builds fit the three drawings (12 to 18 bricks), two with exactly 12. plan: 583 builds fit (18 to 27 bricks), **one** with exactly 18.
 
 ### 4.3 Notes on the hard ones
 
-- **harmonic (D8).** The tempting build is a staircase of equal steps or half a plank each time; both fall (traps). The way in is to build from the top: the top plank may step out half its length past the plank under it, the next a quarter of its length, then a sixth, an eighth, a tenth. At quarter snaps the total just reaches one full plank for five planks, and the grip margin makes the last quarter-cell matter; the piece bar's quarter steps are how a finger does it. It is the famous leaning-tower-of-planks result, honestly computed.
-- **lantern (D9).** Two cantilevers have to be held down by the right amount of weight at the right place, and a plank bridges their tips from above. Weights near the tips fail; weights on the very end block the way down for the cart (the walker cannot step 2 cells); in the wind the weights must also keep each cantilever from tipping away from the gust. Hint 2 gives the principle; the layout is hers to find.
+- **harmonic (D8).** The tempting build is a staircase of equal steps or half a plank each time; both fall (traps). A plain stack of four planks cannot reach a full plank (3.75 at best); four planks can only do it by holding each other down, which is a second, cleverer family of answers. The way in is to build from the top: the top plank may step out half its length past the plank under it, the next a quarter of its length, then a sixth, an eighth, a tenth. At quarter snaps the total just reaches one full plank for five planks, and the grip margin makes the last quarter-cell matter; the piece bar's quarter steps are how a finger does it. It is the famous leaning-tower-of-planks result, honestly computed.
+- **lantern (D8, harder than harmonic in wind and fiddliness, equal in rank: the last two are the adult pause).** Two cantilevers have to be held down by the right amount of weight at the right place, and a plank bridges their tips from above. Weights near the tips fail; weights on the very end block the way down for the cart (the walker cannot step 2 cells); in the wind the weights must also keep each cantilever from tipping away from the gust. Hint 2 gives the principle; the layout is hers to find.
+- **crane (D6).** The pond is keepout up to the arm's height, so a tower under the bucket is illegal; the bucket has to hang from an arm that a mast on the bank holds up, and the weights behind the mast do the rest.
+- **Where the floor is not.** Harmonic has no ground beyond the table (a plank dropped there has nothing to land on, so no pile of planks on a floor), and the gully, lantern and crane have keepout water, so no stored layout is a tower or a ford in disguise. The verifier checks this: every build puzzle declares `minPieces` and `verify.mjs` searches all builds with fewer bricks and fails if any meets the goals.
 - **Plumb line and the hard puzzles.** The plumb tool is on tap for sheets 2 to 5. It reads one assembly at a time, which helps with each plank but never gives the whole answer.
 - **Fairness.** No puzzle depends on pixel precision: quarter steps are on the piece bar, the drop rule forgives, and the verdict has a 1/16 grip margin so a brick that is visibly inside its support stands.
 
@@ -1007,7 +1031,7 @@ Home (72 px, top-left, always visible, calls `onHome`) leaves the game from ever
 The street is an **isometric diorama** of Orchard Row drawn on the same blueprint paper. Built lots are in full colour (orange, sunflower, white, leaf green for plants), unbuilt lots are chalk outlines with the neighbour drawn in chalk, waiting.
 
 - **One block per sheet.** Sheet 1: Olivia's perch, Hugh's lookout, Bella's house. Sheet 2: shelter, sign shelter, seesaw. Sheet 3: footbridge over a creek, ramp to the library, the gully bridge. Sheet 4: treehouse, den, plan house (cube builds). Sheet 5: six lots (three mended, crane, harmonic balcony, lantern bridge) plus **Rivet's lot**, the seventh, drawn as an empty plinth with his bowl.
-- **Previous blocks** recede into the distance behind and above the current one in colour at 55% size (a small skyline of what she made). Later blocks that she has not reached are not shown at all (no teasing).
+- **Other blocks** recede into the distance behind and above the current one at 55% size: blocks she has built are in colour, blocks she has not built are chalk outlines. Every block is open and reachable from the roll rack at any time; nothing is hidden and nothing is locked, so there is nothing to tease.
 - **Her actual builds.** Each lot holds a scale model of the layout she solved with: every brick extruded 1.6 cells deep in isometric projection, in its own colour and weight hatching, on a chalk plinth with a small chalk label of the neighbour's name. Cube builds are drawn as the cubes she placed. Mended builds carry a small sunflower-coloured brace on the model (a drawn bracket) so a mend is visible forever. Models are drawn at 0.4 street tile per cell and scaled down so the widest fits 3 tiles (`scale = min(1, 3 / (0.4 * grid.w))`).
 - **Neighbours in the street** stand by their lot, glad-idle, wave when she arrives; tapping one speaks their street line (2.7) and offers BUILD AGAIN. Neighbours of unbuilt lots are chalk-only and tapping them opens the job.
 - **Small life** (all optional, stopped when hidden): the bluebird flaps from the perch every 7 s, the cart crosses the footbridge every 9 s, Luke's seesaw rocks once when she taps it, windows glow at dusk and night, a light kite sways. Nothing loops faster than 0.4 Hz and nothing flashes.
@@ -1136,19 +1160,19 @@ Piece drawings for the rack drawers are the same drawings scaled to fit 80 px wi
 
 **Unserved = chalk.** Until the neighbour's need is met the figure's fills are `#EAF4FF` at 10% (the figure is a chalk drawing); eyes and mouth are drawn in chalk. On success the fills fade to colour through the bloom mask (6.6) and the blush appears.
 
-**Designs.** Hair colour and style (ponytail, long, bun, short, swept) from `CAST`; skin `SKIN`. Outfit colours use only the three bloom colours; props make the silhouettes differ.
+**Designs.** Hair colour and style (ponytail, long, bun, short, swept) from `CAST`; skin `SKIN`. Outfit colours use only the three bloom colours; outfit, prop and pose make the silhouettes differ. Everyone has the same build; the one difference is that the two grown-ups are drawn 10% taller than the children. No body shape or trait is invented for anyone.
 
 | who | outfit | silhouette note | prop |
 |---|---|---|---|
 | Audrey | orange hard hat, white shirt, sunflower dungarees, blue shoes (`#0A3C8C`) | ponytail out the back of the hat | tape measure, rolled plan |
-| Olivia | sunflower dress, white collar | bun, small | bluebird on her finger |
-| Hugh | orange jacket, white shirt | tall, short auburn hair | kite on a string |
+| Olivia | sunflower dress, white collar | bun | bluebird on her finger |
+| Hugh | orange jacket, white shirt | short auburn hair | kite on a string |
 | Bella | white raincoat, orange boots | long chestnut hair | hedgehog in her arms |
 | Mia | sunflower raincoat with hood down | long black hair | big leaf over her head in rain |
-| Luke | orange hoodie | swept dark hair, round | ball under one arm |
+| Luke | orange hoodie | swept dark hair | ball under one arm |
 | Tristan | white tee, orange cap | short sandy hair | wheelbarrow handles |
 | Mommy | sunflower cardigan, white blouse | long light-brown hair | tile bucket |
-| Daddy | orange vest over white shirt | short blond hair, broad | cart handle, lantern on sheet 5 |
+| Daddy | orange vest over white shirt | short blond hair | cart handle, lantern on sheet 5 |
 
 **Rivet.** Body ellipse 1.3 x 0.8 H, head circle 0.5 H, floppy sunflower ears (two bezier lobes) that swing with 90 ms lag, tail as a 3-segment chain, orange hard hat with a chalk brim, white fur with sunflower patches. Height at the sheet 96 px, street 70 px. States: `sit` (idle, ear flick every 4.5 s), `point` (nose toward target, tail still), `think` (head tilt 15 degrees), `glad` (stands up, tail wags 3 Hz, two hops), `droop` (ears down, lies low; used on falls), `sleep` (curled, chest breathing 0.25 Hz), `walk` (4-frame cycle, 8 px stride) used for hint 3 and the ending. He has a tiny eye glint and an ink nose. He makes only the sound in section 7.
 
@@ -1461,7 +1485,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
 Replace, do not keep, the tests for deleted code: delete `test/brick-yard.test.js`, `test/brick-yard-controls.test.js`, `test/kit-wood.test.js`, `test/kit-physics.test.js`, and `test/kit-motion.test.js` if `kit/motion.js` goes. Keep the voice and audio tests untouched. New:
 
 - `brick-yard-statics.test.js`: columns tip under gust at the heights in 3.6, an exact seesaw balances and a hair off does not, overhang stacks (the 5-plank harmonic max in section 4), the grip margin makes an edge tie fail, wedge COM, `explain` returns the lowest failing assembly.
-- `brick-yard-puzzles.test.js`: imports `data/puzzles.js`; **every stored solution passes `check`**; every trap fails with the stated reason; every `start` fails; each puzzle has at least one solution; cube puzzles pass `matches`, their stock and counts match `histogram`; ids are unique and cover `story.js` keys; difficulty is in 1..10 and non-decreasing inside each sheet except the declared choice groups.
+- `brick-yard-puzzles.test.js`: imports `data/puzzles.js`; **every stored solution passes `check`**; every trap fails with the stated reason; every `start` fails; each puzzle has at least one solution; `minPieces` is true (the same search as `verify.mjs`, capped); cube puzzles pass `matches`, their stock and counts match `histogram`; ids are unique and cover `story.js` keys; difficulty is in 1..10 and non-decreasing inside each sheet except the declared choice groups.
 - `brick-yard-search.test.js`: re-runs the small searches whose counts section 4 quotes (perch, house k<=3, seesaw k<=3, harmonic max overhang) so the numbers cannot rot.
 - `brick-yard-cubes.test.js`: projections, drawing orientation, `histogram` against brute force on a 3x3.
 - `brick-yard-save.test.js`: round trip; every junk payload (truncated JSON, `null`, `[]`, numbers, `{"v":99,"x":[1,`, `{"v":2,"chapter":"zz","done":7,"progress":null}`, prototype keys, 10 MB arrays) gives a fresh session; v1 migration table row by row; `getItem` and `setItem` that throw; no `localStorage`.

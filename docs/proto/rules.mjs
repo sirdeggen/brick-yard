@@ -19,7 +19,7 @@ export function dropY(puzzle, bodies, kind, x, ceiling = Infinity) {
 export function collides(puzzle, bodies, item) {
   const k = KINDS[item.kind]; const a = { x: item.x, y: item.y, w: k.w, h: k.h };
   const hit = (b) => a.x < b.x + b.w - E && b.x < a.x + a.w - E && a.y < b.y + b.h - E && b.y < a.y + a.h - E;
-  return puzzle.solids.some((s) => s.w > 0 && hit(s)) || (puzzle.keepout || []).some(hit) || bodies.some(hit) || a.x < -E || a.x + a.w > puzzle.grid.w + E;
+  return puzzle.solids.some((s) => s.w > 0 && hit(s)) || (puzzle.keepout || []).some(hit) || bodies.some(hit) || a.x < -E || a.x + a.w > puzzle.grid.w + E || a.y < puzzle.grid.y0 - E || a.y + a.h > puzzle.grid.y0 + puzzle.grid.h + E; // inside the sheet, both ways
 }
 
 function bodiesOf(puzzle, layout) {
@@ -61,8 +61,9 @@ function segments(puzzle, bodies) {
   for (const b of bodies) if (b.tri === 'R') seg.push({ x0: b.x, x1: b.x + b.w, y0: b.y, y1: b.y + b.h }); else if (b.tri === 'L') seg.push({ x0: b.x, x1: b.x + b.w, y0: b.y + b.h, y1: b.y });
   return seg;
 }
-export function walkable(puzzle, bodies, { from, to, maxStep = 0, maxSlope = 0.5, gap = 0 }) {
-  const seg = segments(puzzle, bodies).filter((s) => Math.abs((s.y1 - s.y0) / (s.x1 - s.x0)) <= maxSlope + E);
+export function walkable(puzzle, bodies, { from, to, maxStep = 0, maxSlope = 0.5, gap = 0, minY = -Infinity }) {
+  // minY: the water line. A walker never goes below it, so a plank lying on a creek bed is a ford, not a bridge.
+  const seg = segments(puzzle, bodies).filter((s) => Math.abs((s.y1 - s.y0) / (s.x1 - s.x0)) <= maxSlope + E && Math.min(s.y0, s.y1) >= minY - E);
   const yAt = (s, x) => s.y0 + ((s.y1 - s.y0) * (x - s.x0)) / (s.x1 - s.x0);
   const near = (a, b) => { // can walk from a to b: they touch or lie within the gap, and the step is small enough
     const xs = [a.x0, a.x1, b.x0, b.x1].filter((x) => x >= Math.max(a.x0, b.x0) - E && x <= Math.min(a.x1, b.x1) + E);
