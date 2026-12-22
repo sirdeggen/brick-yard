@@ -27,12 +27,12 @@ export class TitleScene {
   mount() {
     const app = this.app; const { W, H, ins } = app; const land = W > H; const s = app.session; const has = app.hasProgress();
     const L = ins.left + 16, Rr = W - ins.right - 16, T = ins.top + 16, B = H - ins.bottom - 16;
-    const gy = H * 0.8; const c = land ? 96 : Math.min(88, W / 9);
+    const gy = H * 0.8; const f = land ? Math.max(1, Math.min(W / 1024, H / 768)) : Math.max(1, Math.min(W / 768, H / 1024)); const c = (land ? 96 : Math.min(88, W / 9)) * f;
     const sunR = (land ? 0.07 : 0.075) * W; const sx = W * (land ? 0.8 : 0.78), sy = H * (land ? 0.2 : 0.14);
     const sk = skyline(W, H, gy, c); const sun = sunSymbol(sx, sy, sunR);
     // title block: ruled rectangle that carries the lettering
     const tb = land ? R(W * 0.07, H * 0.2, W * 0.53, H * 0.27) : R(W * 0.07, H * 0.17, W * 0.86, H * 0.17);
-    const fs = land ? 132 : 112; const tw = tb.w - 48;
+    const fs = (land ? 132 : 112) * f; const tw = tb.w - 48;
     const titleText = (x, y, extra = '') => `<text x="${f1(x)}" y="${f1(y)}" font-size="${fs}" textLength="${f1(tw)}" lengthAdjust="spacingAndGlyphs" style="font-family:'Barlow Condensed';font-weight:700" ${extra}>BRICK YARD</text>`;
     const ty = tb.y + tb.h * 0.66;
     const sub = `<text x="${f1(tb.x + 28)}" y="${f1(tb.y + tb.h - 18)}" font-size="${land ? 34 : 30}" fill="${CHALK}" class="sub">Audrey builds.</text>`;
@@ -42,12 +42,12 @@ export class TitleScene {
     const dims = `<g stroke="${CHALK}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-opacity=".9"><path d="M${f1(tb.x)} ${f1(dimY - 8)}v16M${f1(tb.x + tb.w)} ${f1(dimY - 8)}v16M${f1(tb.x)} ${f1(dimY)}H${f1(tb.x + tb.w)}M${f1(tb.x + 9)} ${f1(dimY - 5)}L${f1(tb.x)} ${f1(dimY)}l9 5M${f1(tb.x + tb.w - 9)} ${f1(dimY - 5)}L${f1(tb.x + tb.w)} ${f1(dimY)}l-9 5"/></g><text x="${f1(tb.x + tb.w / 2)}" y="${f1(dimY - 8)}" font-size="20" fill="${CHALK}" text-anchor="middle">apprentice's set . sheets 1 to 5</text>`;
     const plateBox = `<g filter="url(#chalk5)" fill="none" stroke="${CHALK}" stroke-width="3"><path d="M${f1(tb.x + 14)} ${f1(tb.y)}H${f1(tb.x + tb.w)}V${f1(tb.y + tb.h - 14)}L${f1(tb.x + tb.w - 14)} ${f1(tb.y + tb.h)}H${f1(tb.x)}V${f1(tb.y + 14)}z"/><path d="M${f1(tb.x + 14)} ${f1(tb.y + tb.h * 0.72)}H${f1(tb.x + tb.w - 14)}" stroke-width="1.8" stroke-opacity=".7"/></g><path d="M${f1(tb.x + 14)} ${f1(tb.y)}H${f1(tb.x + tb.w)}V${f1(tb.y + tb.h - 14)}L${f1(tb.x + tb.w - 14)} ${f1(tb.y + tb.h)}H${f1(tb.x)}V${f1(tb.y + 14)}z" fill="#06265E" fill-opacity=".38"/>`;
     // a stack of bricks in the foreground, with a plumb line
-    const bo = { x: Rr - (land ? 120 : 90), y: gy + 30 }; const bu = land ? 56 : 50;
+    const bo = { x: Rr - (land ? 120 : 90) * f, y: gy + 30 * f }; const bu = (land ? 56 : 50) * f;
     const stack = [isoBox(bo, bu, 0, 0, 0, 1.6, 0.9, 0.5, 'white'), isoBox(bo, bu, 0.1, 0, 0.5, 1.4, 0.9, 0.5, 'orange'), isoBox(bo, bu, 0.2, 0, 1.0, 1.2, 0.9, 0.5, 'gold')];
     const rngf = rng(5);
     const ground = `<g filter="url(#chalk1)" fill="none" stroke="${CHALK}" stroke-linecap="round"><path d="M${f1(L)} ${f1(gy)}H${f1(Rr)}" stroke-width="2.8"/><path d="${Array.from({ length: Math.floor((Rr - L) / 22) }, (_, i) => `M${f1(L + i * 22)} ${f1(gy + 3)}l-9 13`).join('')}" stroke-width="1.6" stroke-opacity=".5"/></g>`;
     // figures
-    const aH = land ? 300 : 340; const aX = W * (land ? 0.72 : 0.3), rX = W * (land ? 0.6 : 0.66), rH = land ? 150 : 170;
+    const aH = (land ? 300 : 340) * f; const aX = W * (land ? 0.72 : 0.3), rX = W * (land ? 0.6 : 0.66), rH = (land ? 150 : 170) * f;
     const A = figureLayers('audrey', aX, gy, aH, { pose: 'idle' });
     this.figX = { aX, aH, gy };
     const btnY = land ? Math.round(H * 0.7) : Math.round(H * 0.84); const bw = land ? 300 : (W - 2 * L - 12) ;

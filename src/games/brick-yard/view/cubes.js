@@ -39,7 +39,7 @@ export class CubeScreen extends PuzzleScreen {
   build() {
     const app = this.app; const { W, H } = app; const lay = this.lay = this.layout(); const n = this.n; const maxH = this.p.maxH || 3; const area = lay.sheet;
     // fit the platform: width 2n*C*u, height n*u + maxH*u (plus the slab)
-    const u = Math.max(40, Math.min(72, (area.w - 24) / (2 * n * C), (area.h - 60) / (n + maxH + 0.4)));
+    const u = Math.max(40, Math.min(100, (area.w - 24) / (2 * n * C), (area.h - 60) / (n + maxH + 0.4)));
     this.u = u; this.maxH = maxH; const cx = area.x + area.w / 2;
     const contentH = (n * S30 * 2 + maxH) * u; this.o = { x: cx - n * C * u, y: area.y + Math.max(20, (area.h - contentH - 30) / 2) + maxH * u + n * S30 * u };
     const o = this.o; this.G = { x0: lay.x0 || area.x, groundY: o.y - n * S30 * u * 0.6, cell: u * 0.95 };

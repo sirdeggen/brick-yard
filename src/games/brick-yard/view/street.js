@@ -29,7 +29,7 @@ export class StreetScene {
     if (land) return { x: cx + sgn * (a === 1 ? W * 0.3 : W * 0.43), y: H * (a === 1 ? 0.2 : 0.13), s, o: 0.95 };
     return { x: cx + sgn * (a === 1 ? W * 0.3 : W * 0.4), y: H * (a === 1 ? 0.16 : 0.1), s: s * 0.8, o: 0.95 };
   }
-  uFor(n) { return n === 5 ? (this.dims.land ? 64 : 70) : this.dims.land ? 68 : 70; }
+  uFor(n) { const { W, H, land } = this.dims; const u = land ? Math.min((W - 140) / 12.1, (H * 0.72) / 7) : Math.min((W - 40) / 10.4, (H * 0.55) / 6); return Math.floor(Math.max(56, Math.min(110, n === 5 && land ? u * 0.92 : u))); }
   slabOrigin() { const { w, d } = this.dims; return { x: -((w + d) * C * U) / 2, y: -((w - d) / 2) * S30 * U }; }
   tile(x, z, y = 0) { return proj(this.slabOrigin(), U, x, z, y); }
 
