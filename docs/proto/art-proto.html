@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!-- Art recipe prototype for docs/DESIGN.md section 6. Open with ?w=1024&h=768 (or 768x1024). Fonts: set --fonts to a folder with the woff2 files. -->
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Architects Daughter';src:url(fonts/architects-daughter-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Barlow Condensed';src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'Barlow Condensed';src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2');font-weight:600}
+html,body{margin:0;background:#0A3C8C;overflow:hidden}
+#stage{position:fixed;inset:0}
+svg{display:block;width:100%;height:100%}
+text{font-family:'Architects Daughter',cursive}
+.cap{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.06em}
+</style></head><body><div id="stage"></div>
+<script>
+const q=new URLSearchParams(location.search);const W=+q.get('w')||1024,H=+q.get('h')||768;const mode=q.get('scene')||'sheet';
+const NS='http://www.w3.org/2000/svg';
+const CHALK='#F4F9FF', INK='#06265E';
+const MAT={white:{a:'#FBF8EE',b:'#E4DDC8',side:'#AEBBD3',top:'#FFFFFF'},orange:{a:'#FF8A3D',b:'#FF6A13',side:'#C94A00',top:'#FFB27A'},gold:{a:'#FFD94D',b:'#FFC20E',side:'#C98F00',top:'#FFE88F'}};
+// paper grain tile made on a canvas once
+function grainURL(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const d=g.createImageData(256,256);let s=7;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};
+for(let i=0;i<d.data.length;i+=4){const n=r();d.data[i]=n>.5?210:0;d.data[i+1]=n>.5?240:10;d.data[i+2]=255;d.data[i+3]=Math.abs(n-.5)*60}g.putImageData(d,0,0);
+g.strokeStyle='rgba(200,235,255,.10)';g.lineWidth=1;for(let i=0;i<70;i++){g.beginPath();const x=r()*256,y=r()*256,a=r()*6.28,l=6+r()*18;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
+return c.toDataURL()}
+const land=W>H;
+const cell=land?Math.min(Math.floor((W-300)/8),Math.floor((H-250)/5.2)):Math.min(Math.floor((W-60)/8),Math.floor((H-520)/5.2));
+const sx=land?40:(W-cell*8)/2, gy=land?H-120:H-330; // ground line y
+const X=x=>sx+x*cell, Y=y=>gy-y*cell;
+let o=`<svg xmlns="${NS}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>
+<linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B6FCB"/><stop offset=".55" stop-color="#1259B5"/><stop offset="1" stop-color="#0B3F94"/></linearGradient>
+<radialGradient id="glow" cx=".78" cy=".26" r=".7"><stop offset="0" stop-color="#FFB27A" stop-opacity=".55"/><stop offset=".35" stop-color="#FF8E6A" stop-opacity=".18"/><stop offset="1" stop-color="#FF8E6A" stop-opacity="0"/></radialGradient>
+<radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#021A52" stop-opacity="0"/><stop offset="1" stop-color="#021A52" stop-opacity=".55"/></radialGradient>
+<pattern id="grain" width="256" height="256" patternUnits="userSpaceOnUse"><image href="${grainURL()}" width="256" height="256"/></pattern>
+<pattern id="gridm" width="${cell/4}" height="${cell/4}" patternUnits="userSpaceOnUse" x="${sx}" y="${gy}"><path d="M${cell/4} 0H0V${cell/4}" fill="none" stroke="#BFE3FF" stroke-opacity=".07" stroke-width="1"/></pattern>
+<pattern id="gridM" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse" x="${sx}" y="${gy}"><path d="M${cell} 0H0V${cell}" fill="none" stroke="#CDEBFF" stroke-opacity=".20" stroke-width="1.2"/></pattern>
+<filter id="chalk" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.1 0 0 0 -0.78" result="c"/><feComposite in="d" in2="c" operator="in"/></filter>
+<filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+${Object.entries(MAT).map(([k,m])=>`<linearGradient id="m-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m.a}"/><stop offset="1" stop-color="${m.b}"/></linearGradient>`).join('')}
+</defs>
+<rect width="${W}" height="${H}" fill="url(#paper)"/><rect width="${W}" height="${H}" fill="url(#glow)"/>
+<rect width="${W}" height="${H}" fill="url(#gridm)"/><rect width="${W}" height="${H}" fill="url(#gridM)"/>
+<rect width="${W}" height="${H}" fill="url(#grain)" style="mix-blend-mode:screen" opacity=".55"/>
+<path d="M${W*.5} 0V${H}M0 ${H*.5}H${W}" stroke="#04184A" stroke-opacity=".28" stroke-width="2"/><path d="M${W*.5+2} 0V${H}M0 ${H*.5+2}H${W}" stroke="#9FD6FF" stroke-opacity=".12" stroke-width="1.5"/>
+<rect width="${W}" height="${H}" fill="url(#vig)"/>`;
+
+// ---- characters: colour fill misregistered 2.5px under the chalk line; state chalk = not yet served
+function figure(cx,gyy,sc,p,state){ // p: {hair,hairStyle,top,bottom}; state: 'chalk'|'glad'
+ const fills=[],lines=[];const S=(d,f,w=2.6)=>{fills.push(`<path d="${d}" fill="${state==='chalk'?'#EAF4FF':f}" fill-opacity="${state==='chalk'?.10:1}"/>`);lines.push(`<path d="${d}"/>`)};
+ const k=sc;const P=(x,y)=>`${(cx+x*k).toFixed(1)} ${(gyy+y*k).toFixed(1)}`;
+ // legs
+ S(`M${P(-14,-70)}L${P(-16,-8)}L${P(-4,-8)}L${P(-2,-70)}Z`,p.bottom);S(`M${P(2,-70)}L${P(4,-8)}L${P(16,-8)}L${P(14,-70)}Z`,p.bottom);
+ S(`M${P(-22,-8)}h${22*k}v${8*k}h${-22*k}z`,'#0A3C8C');S(`M${P(0,-8)}h${22*k}v${8*k}h${-22*k}z`,'#0A3C8C');
+ // torso
+ S(`M${P(-22,-72)}Q${P(-26,-118)} ${P(-14,-128)}H${P(14,-128)}Q${P(26,-118)} ${P(22,-72)}Z`,p.top);
+ // arms (glad = raised)
+ const up=state==='glad';
+ S(up?`M${P(-20,-120)}L${P(-46,-150)}L${P(-38,-158)}L${P(-12,-126)}Z`:`M${P(-20,-120)}L${P(-32,-86)}L${P(-22,-82)}L${P(-12,-116)}Z`,p.top);
+ S(up?`M${P(20,-120)}L${P(46,-150)}L${P(38,-158)}L${P(12,-126)}Z`:`M${P(20,-120)}L${P(32,-86)}L${P(22,-82)}L${P(12,-116)}Z`,p.top);
+ fills.push(`<circle cx="${cx+(up?-42:-27)*k}" cy="${gyy+(up?-158:-80)*k}" r="${7*k}" fill="#F2D0B1" fill-opacity="${state==='chalk'?.1:1}"/>`,`<circle cx="${cx+(up?42:27)*k}" cy="${gyy+(up?-158:-80)*k}" r="${7*k}" fill="#F2D0B1" fill-opacity="${state==='chalk'?.1:1}"/>`);
+ lines.push(`<circle cx="${cx+(up?-42:-27)*k}" cy="${gyy+(up?-158:-80)*k}" r="${7*k}"/>`,`<circle cx="${cx+(up?42:27)*k}" cy="${gyy+(up?-158:-80)*k}" r="${7*k}"/>`);
+ // head
+ const hx=cx,hy=gyy-152*k,hr=30*k;
+ fills.push(`<circle cx="${hx}" cy="${hy}" r="${hr}" fill="#F2D0B1" fill-opacity="${state==='chalk'?.1:1}"/>`);lines.push(`<circle cx="${hx}" cy="${hy}" r="${hr}"/>`);
+ S(`M${P(-31,-158)}Q${P(-32,-190)} ${P(0,-190)}Q${P(32,-190)} ${P(31,-158)}Q${P(14,-170)} ${P(0,-172)}Q${P(-14,-170)} ${P(-31,-158)}Z`,p.hair);
+ const eye=up?`<path d="M${hx-14*k} ${hy-2*k}q${5*k} ${-7*k} ${10*k} 0M${hx+4*k} ${hy-2*k}q${5*k} ${-7*k} ${10*k} 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`:`<circle cx="${hx-9*k}" cy="${hy-2*k}" r="${3.4*k}" fill="${INK}"/><circle cx="${hx+9*k}" cy="${hy-2*k}" r="${3.4*k}" fill="${INK}"/><circle cx="${hx-8*k}" cy="${hy-3*k}" r="${1.1*k}" fill="#fff"/><circle cx="${hx+10*k}" cy="${hy-3*k}" r="${1.1*k}" fill="#fff"/>`;
+ const mouth=`<path d="M${hx-8*k} ${hy+12*k}q${8*k} ${up?12*k:7*k} ${16*k} 0" fill="${up?'#fff':'none'}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+ return `<g transform="translate(2.5 2.5)">${fills.join('')}</g><g filter="url(#chalk)" fill="none" stroke="${CHALK}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">${lines.join('')}</g>${eye}${mouth}<circle cx="${hx-17*k}" cy="${hy+8*k}" r="${5*k}" fill="#FF9E80" opacity="${state==='chalk'?0:.55}"/><circle cx="${hx+17*k}" cy="${hy+8*k}" r="${5*k}" fill="#FF9E80" opacity="${state==='chalk'?0:.55}"/>`}
+function rivet(cx,gyy,sc){const k=sc,P=(x,y)=>`${(cx+x*k).toFixed(1)} ${(gyy+y*k).toFixed(1)}`;
+ const parts=[[`M${P(-34,-30)}Q${P(-38,-62)} ${P(-4,-66)}Q${P(30,-66)} ${P(34,-34)}L${P(30,-4)}L${P(-30,-4)}Z`,'#FFFFFF'],[`M${P(30,-40)}Q${P(52,-60)} ${P(50,-80)}Q${P(40,-62)} ${P(26,-52)}Z`,'#FFC20E'],[`M${P(-14,-66)}Q${P(-28,-96)} ${P(0,-102)}Q${P(26,-98)} ${P(20,-68)}Z`,'#FFFFFF'],[`M${P(-12,-92)}Q${P(-34,-90)} ${P(-26,-62)}Q${P(-14,-66)} ${P(-8,-82)}Z`,'#FFC20E'],[`M${P(-12,-104)} Q${P(0,-128)} ${P(22,-104)}Z`,'#FF6A13']];
+ let f='',l='';for(const [d,c] of parts){f+=`<path d="${d}" fill="${c}"/>`;l+=`<path d="${d}"/>`}
+ return `<g transform="translate(2.5 2.5)">${f}</g><g filter="url(#chalk)" fill="none" stroke="${CHALK}" stroke-width="2.8" stroke-linejoin="round">${l}</g><circle cx="${cx+4*k}" cy="${gyy-84*k}" r="${3.2*k}" fill="${INK}"/><ellipse cx="${cx+18*k}" cy="${gyy-80*k}" rx="${4*k}" ry="${3*k}" fill="${INK}"/><path d="M${P(8,-72)}q${6*k} ${6*k} ${12*k} 0" stroke="${INK}" stroke-width="2.6" fill="none"/>`}
+// brick with oblique depth: front face + top + right face, colour fill misregistered 2px under the white line
+function brick(x,y,w,h,mat,opts={}){const m=MAT[mat],px=X(x),py=Y(y+h),pw=w*cell,ph=h*cell,dx=cell*.26,dy=-cell*.2;
+ let s=`<g class="brick">`;
+ s+=`<path d="M${px+pw} ${py}l${dx} ${dy}v${ph}l${-dx} ${-dy}z" fill="${m.side}"/>`;
+ s+=`<path d="M${px} ${py}l${dx} ${dy}h${pw}l${-dx} ${-dy}z" fill="${m.top}"/>`;
+ s+=`<rect x="${px+2}" y="${py+2}" width="${pw}" height="${ph}" fill="url(#m-${mat})"/>`;
+ if(opts.hatch==='heavy')s+=`<path d="M${px+2} ${py+ph+2}l${ph} ${-ph}M${px+2+ph*.5} ${py+ph+2}l${ph} ${-ph}" stroke="#8A5E00" stroke-opacity=".35" stroke-width="2" clip-path="inset(0)"/>`;
+ s+=`<g filter="url(#chalk)" fill="none" stroke="${CHALK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="${px}" y="${py}" width="${pw}" height="${ph}"/><path d="M${px} ${py}l${dx} ${dy}h${pw}l${-dx} ${-dy}M${px+pw} ${py}l${dx} ${dy}v${ph}l${-dx} ${-dy}" stroke-opacity=".85"/></g>`;
+ if(opts.label)s+=`<text x="${px+pw/2+1}" y="${py+ph/2+7}" font-size="${cell*.34}" text-anchor="middle" fill="${INK}" fill-opacity=".8">${opts.label}</text>`;
+ return s+`</g>`}
+function dim(x1,y1,x2,y2,label,off=0){const a=X(x1),b=X(x2),yy=Y(y1)+off;return `<g filter="url(#chalk)" stroke="${CHALK}" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M${a} ${yy-8}v16M${b} ${yy-8}v16M${a} ${yy}H${b}M${a+9} ${yy-5}L${a} ${yy}l9 5M${b-9} ${yy-5}L${b} ${yy}l-9 5"/></g><text x="${(a+b)/2}" y="${yy+26}" font-size="20" fill="${CHALK}" text-anchor="middle">${label}</text>`}
+// ground hatch
+o+=`<g filter="url(#chalk)" stroke="${CHALK}" stroke-width="2.6" fill="none"><path d="M${X(-.6)} ${gy}H${X(8.6)}"/><path d="${Array.from({length:30},(_,i)=>`M${X(-.5)+i*cell*.3} ${gy+3}l-10 14`).join('')}" stroke-width="1.6" stroke-opacity=".6"/></g>`;
+// scene: lookout tower, wide base, 3 high with a gold ballast and flag
+const tower=[['plank',1.5,0,4,1,'white'],['beam',2.5,1,2,1,'white'],['block',2.5,2,1,1,'gold',{hatch:'heavy',label:'2'}],['block',3.5,2,1,1,'orange'],['block',3,3,1,1,'white']];
+for(const [k,x,y,w,h,m,op] of tower)o+=brick(x,y,w,h,m,op||{});
+// plumb line: sunflower inside, chalk bob
+const cx=X(3.5);o+=`<g><path d="M${cx} ${Y(1.7)}V${gy}" stroke="#FFC20E" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="${cx}" cy="${Y(1.7)}" r="8" fill="#FFC20E" stroke="${CHALK}" stroke-width="2"/><path d="M${X(1.5)} ${gy+30}H${X(5.5)}M${X(1.5)} ${gy+22}v16M${X(5.5)} ${gy+22}v16" stroke="#FFC20E" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+o+=dim(1.5,0,5.5,0,'base 4 wide',46);
+// need: bird target (chalk circle) at height 4
+o+=`<g filter="url(#chalk)" fill="none" stroke="${CHALK}" stroke-width="2.4" stroke-dasharray="7 9" stroke-linecap="round"><rect x="${X(2.6)}" y="${Y(5)}" width="${cell*.8}" height="${cell*1.0}" rx="6"/></g><text x="${X(4.2)}" y="${Y(4.5)}" font-size="22" fill="${CHALK}">bluebird sits here</text>`;
+// fence + Hugh (not yet helped: chalk) + Rivet
+o+=`<g filter="url(#chalk)" stroke="${CHALK}" stroke-width="2.4" fill="none">${Array.from({length:6},(_,i)=>`<path d="M${X(5.9)+i*cell*.36} ${gy}V${Y(2.2)}l${cell*.15} ${-cell*.2}l${cell*.15} ${cell*.2}V${gy}"/>`).join('')}<path d="M${X(5.85)} ${Y(1.5)}H${X(7.95)}M${X(5.85)} ${Y(.7)}H${X(7.95)}"/></g>`;
+o+=figure(X(7.0)+cell*1.4*0,gy,cell/130,{hair:'#9C5230',top:'#FF6A13',bottom:'#0A3C8C'},'chalk');
+o+=rivet(X(0.4),gy,cell/90);
+// sun: technical sun symbol with ruling lines
+const sxn=W*(land?.8:.78),syn=H*.2;o+=`<g filter="url(#chalk)" fill="none" stroke="${CHALK}" stroke-width="2.4" stroke-linecap="round"><circle cx="${sxn}" cy="${syn}" r="${cell*.5}"/>${Array.from({length:16},(_,i)=>{const a=i/16*6.283,r1=cell*.68,r2=cell*(i%2?.85:1.05);return `<path d="M${sxn+Math.cos(a)*r1} ${syn+Math.sin(a)*r1}L${sxn+Math.cos(a)*r2} ${syn+Math.sin(a)*r2}"/>`}).join('')}</g><circle cx="${sxn}" cy="${syn}" r="${cell*.46}" fill="#FFC20E" opacity=".9" transform="translate(2 2)"/>`;
+// title block
+const tbw=Math.min(300,W*.34),tbx=W-tbw-26,tby=H-96;o+=`<g filter="url(#chalk)" fill="none" stroke="${CHALK}" stroke-width="2.4"><rect x="${tbx}" y="${tby}" width="${tbw}" height="70"/><path d="M${tbx} ${tby+30}H${tbx+tbw}M${tbx+tbw*.6} ${tby+30}V${tby+70}"/></g><text class="cap" x="${tbx+12}" y="${tby+23}" font-size="22" fill="${CHALK}" style="font-family:'Barlow Condensed';font-weight:700">ORCHARD ROW · SHEET 1/5</text><text x="${tbx+12}" y="${tby+58}" font-size="19" fill="${CHALK}">Hugh's lookout</text><text x="${tbx+tbw*.6+12}" y="${tby+58}" font-size="19" fill="${CHALK}">1:20</text>`;
+// frame: double rule and crop marks
+o+=`<g filter="url(#chalk)" fill="none" stroke="${CHALK}" stroke-width="3"><rect x="10" y="10" width="${W-20}" height="${H-20}"/><rect x="18" y="18" width="${W-36}" height="${H-36}" stroke-width="1.4" stroke-opacity=".7"/></g>`;
+// buttons: chamfered cells
+function btn(x,y,w,h,label,prim){const c=14;const p=`M${x+c} ${y}H${x+w}V${y+h-c}L${x+w-c} ${y+h}H${x}V${y+c}Z`;return `<g><path d="${p}" fill="#04204f" opacity=".5" transform="translate(4 5)"/><path d="${p}" fill="${prim?'#FF6A13':'#0A3C8C'}" fill-opacity="${prim?1:.55}"/><path d="${p}" filter="url(#chalk)" fill="none" stroke="${CHALK}" stroke-width="3"/><text class="cap" x="${x+w/2}" y="${y+h/2+9}" text-anchor="middle" font-size="26" fill="${prim?INK:CHALK}" style="font-family:'Barlow Condensed';font-weight:700;letter-spacing:.08em">${label}</text></g>`}
+o+=btn(W-250,30,210,84,'HINT',false)+btn(W-250,H-210,210,84,'LET GO',true)+btn(30,30,84,84,'⌂',false);
+// note
+o+=`<g transform="translate(150 30) rotate(-1.2)"><path d="M0 0h430v84h-430z" fill="#FFF7D6"/><path d="M0 0h430v84h-430z" fill="none" stroke="#C9B77A" stroke-width="2"/><text x="20" y="36" font-size="24" fill="${INK}">Hugh wants a tower to see</text><text x="20" y="68" font-size="24" fill="${INK}">over the fence.</text></g>`;
+o+='</svg>';
+document.getElementById('stage').innerHTML=o;
+document.fonts.ready.then(()=>document.body.dataset.ready=1);
+</script></body></html>
