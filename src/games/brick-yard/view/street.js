@@ -217,7 +217,7 @@ export class StreetScene {
   }
   freeChooser() {
     const app = this.app; const m = this.q('#modal'); const { W, H, land } = this.dims; const w = Math.min(land ? 720 : 660, W - 48), h = 360; const x = (W - w) / 2, y = (H - h) / 2; const bw = (w - 72) / 2;
-    m.innerHTML = `<div class="dim"></div><div class="card ask" style="left:${f1(x)}px;top:${f1(y)}px;width:${f1(w)}px;height:${h}px"><p class="q">${esc(app.lines.FREE_INTRO.text)}</p>${button({ name: 'bench-elev', label: 'ELEVATION BENCH', icon: 'free', rect: R(24, 90, bw, 180), primary: true, cls: 'tall' })}${button({ name: 'bench-cubes', label: 'CUBE BENCH', icon: 'cube', rect: R(48 + bw, 90, bw, 180), primary: true, cls: 'tall' })}${button({ name: 'close', label: 'CLOSE', icon: 'close', rect: R(w - 24 - 120, h - 70, 120, 56), cls: 'small' })}</div>`;
+    m.innerHTML = `<div class="dim"></div><div class="card ask" style="left:${f1(x)}px;top:${f1(y)}px;width:${f1(w)}px;height:${h}px"><p class="q">${esc(app.lines.FREE_INTRO.text)}</p>${button({ name: 'bench-elev', label: 'ELEVATION BENCH', icon: 'free', rect: R(24, 90, bw, 180), primary: true, cls: 'tall' })}${button({ name: 'bench-cubes', label: 'CUBE BENCH', icon: 'cube', rect: R(48 + bw, 90, bw, 180), primary: true, cls: 'tall' })}${button({ name: 'close', label: 'CLOSE', icon: 'close', rect: R(w - 24 - 130, h - 80, 130, 66), cls: 'small' })}</div>`;
     m.hidden = false; m.classList.add('in'); const go = (n, fn) => m.querySelector(`[data-pt="${n}"]`).addEventListener('click', () => { app.fx.tick(); fn(); });
     go('bench-elev', () => app.openBench('elev')); go('bench-cubes', () => app.openBench('cubes')); go('close', () => { m.hidden = true; m.innerHTML = ''; m.classList.remove('in'); });
   }
