@@ -55,7 +55,7 @@ ${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mi
 <g class="slab"><g>${sl.fill}</g><g filter="url(#chalk1)" fill="none" stroke="${CHALK}" stroke-width="2.6" stroke-linejoin="round">${sl.line}<path d="${sl.grid}" stroke-width="1.4" stroke-opacity=".45"/></g></g>
 <g class="figs">${this.figs()}</g>
 <rect width="${W}" height="${H}" fill="url(#vig)"/>${titleBlock(lay.title, `${SHEET_NAMES[4]} . SHEET 4/5`, this.p.title || '', '1:20')}</svg>`;
-    app.root.innerHTML = `<div class="screen puzzle cubesheet sheet sheet4${app.reduced ? ' reduced' : ''}" data-screen="puzzle">${sceneSvg}
+    app.root.innerHTML = `<div class="screen puzzle cubesheet sheet sheet4${app.reduced ? ' reduced' : ''}${this.builtOnce ? ' noroll' : ''}" data-screen="puzzle">${sceneSvg}
 <svg class="L rk" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${this.rackSvg(lay)}</svg>
 <svg class="L pcs" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="scf"></g><g id="brk"></g><g id="sel"></g></svg>
 <svg class="L drw" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="drawings"></g></svg>
@@ -63,7 +63,7 @@ ${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mi
 <svg class="L rv" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="rvG"></g><g id="rvw"></g></svg>
 <svg class="L frm" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${frameSvg(W, H, app.ins)}</svg>
 <div class="L ui">${ui}</div><div class="L modal" id="modal" hidden></div></div>`;
-    this.el = app.root.firstElementChild; this.q = (s) => this.el.querySelector(s);
+    this.el = app.root.firstElementChild; this.q = (s) => this.el.querySelector(s); this.builtOnce = true;
     this.renderPieces(); this.renderRivet(); this.refreshButtons(); this.bindEvents();
     for (const k of ['sound', 'home', 'note']) void k;
     this.bindDrawings();

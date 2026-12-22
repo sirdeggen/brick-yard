@@ -70,21 +70,22 @@ export class PuzzleScreen {
     const env = { W, H, lay, puzzle: this.p, sheetNo: this.sheetNo, served: this.served, bloom: this.served ? 1 : 0, lite: app.lite, audrey: 'work', wait: this.waitKind(), bloomCenter: this.buildCenter() };
     const sc = sheetScene(env); this.env = env;
     const ui = this.uiHtml(lay);
-    app.root.innerHTML = `<div class="screen puzzle sheet sheet${this.sheetNo}${app.reduced ? ' reduced' : ''}" data-screen="puzzle">${sc.svg}
+    app.root.innerHTML = `<div class="screen puzzle sheet sheet${this.sheetNo}${app.reduced ? ' reduced' : ''}${this.builtOnce ? ' noroll' : ''}" data-screen="puzzle">${sc.svg}
 <svg class="L rk" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${this.rackSvg(lay)}</svg>
 <svg class="L pcs" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="scf"></g><g id="brk"></g><g id="sel"></g></svg>
 <svg class="L ovl" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="needG">${this.p.goals.length ? needSvg(this.p, this.G) : ''}</g><g id="dynG"></g><g id="actG"></g><g id="fxG"></g></svg>
 <svg class="L rv" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="rvG"></g><g id="rvw"></g></svg>
 <svg class="L frm" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${frameSvg(W, H, app.ins)}</svg>
 <div class="L ui">${ui}</div><div class="L modal" id="modal" hidden></div></div>`;
-    this.el = app.root.firstElementChild; this.q = (s) => this.el.querySelector(s);
+    this.el = app.root.firstElementChild; this.q = (s) => this.el.querySelector(s); this.builtOnce = true;
     this.renderPieces(); this.renderRivet(); this.renderOverlay(); this.refreshButtons();
     this.bindEvents();
     if (this.served) this.finalActor();
   }
+  hideNeighbour() { if (this.p.use === 'view' && this.p.at?.who) { const g = this.el.querySelector(`.figs [data-fig="${this.p.at.who}"]`); if (g) g.style.display = 'none'; } }
   /** a served sheet keeps what the neighbour did: the bird stays on its perch, the bus at the stop */
   finalActor() {
-    try { const act = actorFor(this.puzzle, this.pieces, this.G, { right: this.lay.sheet.x + this.lay.sheet.w, moveFigs: (t) => this.moveFigs(t), rock: () => {} }); if (!act.svg || act.svg === '<g class="actor"></g>') { act.set(1); return; } this.q('#actG').innerHTML = act.svg; act.set(1, this.q('#actG .actor')); } catch { /* decoration only */ }
+    try { const act = actorFor(this.puzzle, this.pieces, this.G, { right: this.lay.sheet.x + this.lay.sheet.w, moveFigs: (t) => this.moveFigs(t), rock: () => {} }); if (!act.svg || act.svg === '<g class="actor"></g>') { act.set(1); return; } this.q('#actG').innerHTML = act.svg; act.set(1, this.q('#actG .actor')); this.hideNeighbour(); } catch { /* decoration only */ }
   }
 
   waitKind() { return this.sheetNo === 2 && this.p.id !== 'shelter' ? 'rain' : this.sheetNo === 5 ? 'night' : null; }
@@ -273,6 +274,7 @@ export class PuzzleScreen {
 
   /* ---------- events ---------- */
   bindEvents() {
+    this.off?.();
     const el = this.el; const app = this.app;
     const press = (name, fn) => { const b = this.q(`[data-pt="${name}"]`); if (b) b.addEventListener('click', (e) => { if (this.phase === 'result' && !['home', 'sound'].includes(name)) return; app.fx.tick(); fn(e); }); };
     press('home', () => app.home()); press('note', () => this.curLine && app.speak(this.curLine, true));
@@ -416,7 +418,7 @@ export class PuzzleScreen {
     if (this.dead) return;
     // the neighbour uses it
     const items = [...(p.given || []), ...this.pieces]; const act = actorFor(this.puzzle, this.pieces, this.G, { right: this.lay.sheet.x + this.lay.sheet.w, moveFigs: (t) => this.moveFigs(t), rock: (deg) => { this.q('#brk').style.transformOrigin = `${gx(this.G, 4)}px ${gy(this.G, 0.5)}px`; this.q('#brk').style.transform = `rotate(${deg}deg)`; } });
-    this.q('#actG').innerHTML = act.svg; const ag = this.q('#actG .actor');
+    this.q('#actG').innerHTML = act.svg; const ag = this.q('#actG .actor'); this.hideNeighbour();
     await new Promise((resolve) => this.anims.push(tween(act.ms, (t) => act.set(t, ag), { ease: ease.linear, onDone: resolve })));
     this.q('#brk').style.transform = ''; if (this.dead) return;
     this.say(p.id + '.DONE');

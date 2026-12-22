@@ -79,7 +79,7 @@ function groundSvg(p, G, S) {
 export function figures(env) {
   const { lay, puzzle: p, served } = env; const G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell };
   const nh = lay.land ? 150 : 124; const ah = lay.land ? 118 : 96; let s = '';
-  const g0 = lay.groundY; const add = (id, x, h, pose, opts = {}) => { const L = figureLayers(id, x, g0, h, { pose, ...opts }); s += `<g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}${served ? '' : L.faceChalk}`; };
+  const g0 = lay.groundY; const add = (id, x, h, pose, opts = {}) => { const L = figureLayers(id, x, g0, h, { pose, ...opts }); s += `<g data-fig="${id}"><g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}${served ? '' : L.faceChalk}</g>`; };
   const at = p.at ? gx(G, Math.min(p.grid.w - 0.5, p.at.x)) : gx(G, p.grid.w - 0.8);
   const poseN = env.nbrPose || (served ? 'glad' : (env.wait === 'rain' ? 'rain' : env.wait === 'night' ? 'night' : 'idle'));
   if (p.at?.who) add(p.at.who, at, nh * (CAST[p.at.who]?.grownUp ? 1.08 : 1), poseN);

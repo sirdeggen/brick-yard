@@ -162,7 +162,7 @@ button.cell.finishbtn { animation: fpulse 1.6s ease-in-out infinite; } @keyframe
 html[data-lite] svg [filter] { filter: none; }
 
 /* the sheet unrolls from the right when a job opens */
-.screen.puzzle:not(.reduced) { animation: unroll .75s cubic-bezier(.65, 0, .35, 1) both; }
+.screen.puzzle:not(.reduced):not(.noroll) { animation: unroll .75s cubic-bezier(.65, 0, .35, 1) both; }
 @keyframes unroll { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { .screen.puzzle { animation: none !important; } }
 
