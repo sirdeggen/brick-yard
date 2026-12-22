@@ -1,8 +1,8 @@
 // The picture of a fall. Statics has already decided; matter-js (loaded only now) just plays it out slowly.
-import { KINDS } from './statics.js';
+import { KINDS, DENSITY } from './statics.js';
 
 /** pieces: [{id, kind, x, y}] in cells; moving: ids; px: {x0, groundY, cell}. onFrame(poses) with { id: {dx, dy, a} } in px and radians. */
-export async function collapse({ pieces, moving, solids, px, onFrame, ms = 2400, scale = 0.7 }) {
+export async function collapse({ pieces, moving, solids, px, onFrame, ms = 2400, scale = 0.7, gust = 0 }) {
   let M;
   try { M = (await import('matter-js')).default; } catch { M = null; }
   const c = px.cell; const X = (x) => px.x0 + x * c; const Y = (y) => px.groundY - y * c;
@@ -15,8 +15,8 @@ export async function collapse({ pieces, moving, solids, px, onFrame, ms = 2400,
     const k = KINDS[p.kind]; const w = k.w * c, h = k.h * c; const cx = X(p.x) + w / 2, cy = Y(p.y + k.h) + h / 2;
     let b;
     if (k.tri) { const R = k.tri === 'R'; b = M.Bodies.fromVertices(cx, cy, [[{ x: -w / 2, y: h / 2 }, { x: w / 2, y: h / 2 }, R ? { x: w / 2, y: -h / 2 } : { x: -w / 2, y: -h / 2 }]], { isStatic: !movSet.has(p.id), friction: 0.6, restitution: 0.04 }) || M.Bodies.rectangle(cx, cy, w, h, { isStatic: !movSet.has(p.id) }); }
-    else b = M.Bodies.rectangle(cx, cy, w, h, { isStatic: !movSet.has(p.id), friction: 0.6, frictionStatic: 0.7, restitution: 0.04, density: 0.002 });
-    b.plugin = { id: p.id, cx, cy, ang: 0 }; bodies.set(p.id, b); M.Composite.add(engine.world, b);
+    else b = M.Bodies.rectangle(cx, cy, w, h, { isStatic: !movSet.has(p.id), friction: 0.6, frictionStatic: 0.7, restitution: 0.04, density: 0.002 * (DENSITY[p.mat || 'white'] ?? 1) });
+    b.plugin = { id: p.id, cx, cy, ang: 0, area: (k.tri ? 0.5 : 1) * w * h, dens: 1 }; bodies.set(p.id, b); M.Composite.add(engine.world, b);
   }
   // a floor under everything that falls, at the lowest ground in sight
   const floor = Math.max(...solids.map((s) => Y(s.y))) + 1;
@@ -27,6 +27,7 @@ export async function collapse({ pieces, moving, solids, px, onFrame, ms = 2400,
     let t0 = 0; let calm = 0;
     const step = (now) => {
       if (!t0) t0 = now; const el = now - t0;
+      if (gust) for (const id of moving) { const b = bodies.get(id); if (b) M.Body.applyForce(b, b.position, { x: gust * b.plugin.area * 0.002 * 0.001 * (b.plugin.dens || 1), y: 0 }); }
       M.Engine.update(engine, 1000 / 60);
       let fast = 0;
       for (const id of moving) { const b = bodies.get(id); if (!b) continue; poses[id] = { dx: b.position.x - b.plugin.cx, dy: b.position.y - b.plugin.cy, a: b.angle }; fast = Math.max(fast, b.speed + Math.abs(b.angularSpeed) * 10); }

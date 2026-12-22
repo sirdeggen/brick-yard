@@ -53,11 +53,12 @@ export class TitleScene {
     const btnY = land ? Math.round(H * 0.7) : Math.round(H * 0.84); const bw = land ? 300 : (W - 2 * L - 12) ;
     const btns = []; const n = s.settings;
     if (has) {
-      const cont = land ? R(L + 56 - 16 + 16, btnY, 300, 96) : R(L, H - 16 - ins.bottom - 210, W - 2 * L, 96);
-      const ng = land ? R(cont.x + cont.w + 14, btnY + 6, 200, 84) : R(L, cont.y + 108, W - 2 * L, 84);
+      const pw = Math.min(460, W - 2 * L); const px = (W - pw) / 2;
+      const cont = land ? R(L + 56, btnY, 300, 96) : R(px, H - 16 - ins.bottom - 230, pw, 96);
+      const ng = land ? R(cont.x + cont.w + 14, btnY + 6, 200, 84) : R(px, cont.y + 108, pw, 84);
       btns.push(button({ name: 'continue', label: 'CONTINUE', icon: null, rect: cont, primary: true, aria: `Continue, ${resumeLabel(s)}`, extra: `<em class="cap">${esc(resumeLabel(s))}</em>` }));
       btns.push(button({ name: 'new-game', label: 'NEW GAME', icon: 'replay', rect: ng }));
-    } else btns.push(button({ name: 'begin', label: 'BEGIN', rect: land ? R(L + 40, btnY, 280, 96) : R(L, H - 16 - ins.bottom - 120, W - 2 * L, 96), primary: true, aria: 'Begin' }));
+    } else btns.push(button({ name: 'begin', label: 'BEGIN', rect: land ? R(L + 56, btnY, 280, 96) : R((W - 420) / 2, H - 16 - ins.bottom - 150, 420, 96), primary: true, aria: 'Begin' }));
     btns.push(button({ name: 'home', label: 'HOME', icon: 'home', rect: R(L, T, 72, 72) }));
     btns.push(button({ name: 'sound', label: n.sound ? 'SOUND' : 'MUTED', icon: n.sound ? 'sound' : 'soundoff', rect: R(Rr - 72, T, 72, 72), aria: 'Sound effects' }));
     btns.push(button({ name: 'voice', label: n.voice ? 'VOICE' : 'SILENT', icon: n.voice ? 'speaker' : 'voiceoff', rect: R(Rr - 154, T, 72, 72), aria: 'Voice' }));

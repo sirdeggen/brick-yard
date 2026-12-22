@@ -446,13 +446,13 @@ export class PuzzleScreen {
     const ring = first ? this.ringSvg(first, G) : ''; const moving = ex.moving.filter((id) => groups.has(id));
     for (const id of moving) groups.get(id).classList.add('tremble');
     await wait(dur(400)); if (this.dead) return;
-    const geo = items.map((q) => ({ id: q.id, kind: q.kind, x: q.x, y: q.y }));
+    const geo = items.map((q) => ({ id: q.id, kind: q.kind, mat: q.mat, x: q.x, y: q.y }));
     const centres = new Map(items.map((q) => { const k = KINDS[q.kind]; return [q.id, { x: gx(G, q.x + k.w / 2), y: gy(G, q.y + k.h / 2) }]; }));
     let last = {};
     if (reduced()) { for (const id of moving) groups.get(id).style.transition = 'opacity .4s'; for (const id of moving) groups.get(id).style.opacity = 0; await wait(500); }
     else {
       for (const id of moving) groups.get(id).classList.remove('tremble');
-      last = await collapse({ pieces: geo, moving, solids: p.solids, px: G, onFrame: (poses) => { for (const id of moving) { const o = poses[id]; if (!o) continue; const c = centres.get(id); groups.get(id).setAttribute('transform', `translate(${f1(o.dx)} ${f1(o.dy)}) rotate(${f1(o.a * 57.3)} ${f1(c.x)} ${f1(c.y)})`); } } });
+      last = await collapse({ pieces: geo, moving, solids: p.solids, px: G, gust: p.gust || 0, onFrame: (poses) => { for (const id of moving) { const o = poses[id]; if (!o) continue; const c = centres.get(id); groups.get(id).setAttribute('transform', `translate(${f1(o.dx)} ${f1(o.dy)}) rotate(${f1(o.a * 57.3)} ${f1(c.x)} ${f1(c.y)})`); } } });
     }
     if (this.dead) return;
     this.q('#fxG').innerHTML = `<g class="dust">${ring}</g>`; this.dust(centres.get(ex.first) || { x: this.lay.sheet.x + 100, y: G.groundY });

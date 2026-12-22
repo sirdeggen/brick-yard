@@ -54,18 +54,25 @@ export function screenLayout(W, H, ins = {}, o = {}) {
     lay.rivet = { x: lay.rack.x + rackW / 2, y: lay.lever.y - 14, size: 128, ok: free >= 90 };
   } else {
     lay.note = rect(L, top, R - L, BTN);
+    const cube = mode === 'cubes' || mode === 'benchCubes';
     const dw0 = bench ? 72 : 104; const dh0 = bench ? 84 : 88; const per0 = Math.max(1, Math.floor((R - L) / (dw0 + 8)));
-    const strip = 84 + 8 + Math.ceil(kinds / per0) * (dh0 + 6) + 6; const sTop = B - strip;
+    const strip = cube ? 100 : 84 + 8 + Math.ceil(kinds / per0) * (dh0 + 6) + 6; const sTop = B - strip;
     lay.rack = rect(L, sTop, R - L, strip);
-    lay.sheet = rect(L, top + BTN + 8 + (mode === 'cubes' || mode === 'benchCubes' ? 176 : 0), R - L, sTop - 8 - (top + BTN + 8) - (mode === 'cubes' || mode === 'benchCubes' ? 176 : 0));
-    if (mode === 'cubes' || mode === 'benchCubes') { const dw = (R - L - 16) / 3; lay.drawings = [0, 1, 2].map((k) => rect(L + k * (dw + 8), top + BTN + 8, dw, 168)); }
-    const dw = bench ? 72 : 104; const dh = bench ? 84 : 88; const per = Math.max(1, Math.floor((R - L) / (dw + 8)));
+    lay.sheet = rect(L, top + BTN + 8 + (cube ? 176 : 0), R - L, sTop - 8 - (top + BTN + 8) - (cube ? 176 : 0));
+    if (cube) { const dw = (R - L - 16) / 3; lay.drawings = [0, 1, 2].map((k) => rect(L + k * (dw + 8), top + BTN + 8, dw, 168)); }
+    if (cube) {
+      lay.drawers = [rect(L + 6, sTop + 6, 104, 88)];
+      lay.piece = { rack: rect(L + 124, sTop + 14, BTN, BTN) }; lay.take = lay.piece.rack;
+      lay.lever = rect(R - 236, sTop + 8, 230, 84); lay.rivet = { x: L + 124 + BTN + 70, y: sTop + 96, size: 88, ok: true };
+    } else {
+    const dw = dw0, dh = dh0; const per = per0;
     const rowY = sTop + 84 + 8;
     lay.drawers = Array.from({ length: kinds }, (_, k) => rect(L + (k % per) * (dw + 8), rowY + Math.floor(k / per) * (dh + 6), dw, dh));
     lay.piece = { left: rect(L, sTop, BTN, BTN), right: rect(L + BTN + 8, sTop, BTN, BTN), flip: rect(L + 2 * (BTN + 8), sTop, BTN, BTN), rack: rect(L + 3 * (BTN + 8), sTop, BTN, BTN) };
     lay.take = lay.piece.rack;
     lay.lever = rect(R - 190, sTop, 190, 84);
     lay.rivet = { x: L + 4 * (BTN + 8) + 52, y: sTop + 86, size: 96, ok: true };
+    }
   }
   // the sheet grid
   if (o.grid) {

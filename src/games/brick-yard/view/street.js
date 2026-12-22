@@ -20,7 +20,7 @@ const sheetJobs = (n) => (n === 5 ? [...bySheet(5), { id: 'rivet', friend: 'audr
 
 export class StreetScene {
   constructor(app, o = {}) { this.app = app; this.o = o; this.sheet = app.session.scene.sheet || 1; this.anims = []; this.timers = []; this.bubble = null; this.phase = 'street'; this.mode = o.mode || 'street'; }
-  get dims() { const { W, H } = this.app; const land = W > H; return { W, H, land, w: land ? 9 : 6, d: land ? 5 : 6, cx: W / 2, cy: H * (land ? 0.56 : 0.5) }; }
+  get dims() { const { W, H } = this.app; const land = W > H; return { W, H, land, w: land ? 9 : 6, d: land ? 5 : 6, cx: W / 2, cy: H * (land ? 0.56 : 0.52) }; }
   lotsFor(n) { const { land, w, d } = this.dims; const jobs = sheetJobs(n); return jobs.length === 7 ? (land ? LOTS_L[7] : LOTS_P[7]) : (land ? LOTS_L[3] : LOTS_P[3]); }
   blockConfig(n, cur) {
     const { W, H, land } = this.dims; const d = n - cur; const cx = W / 2, cy = this.dims.cy;
@@ -29,7 +29,7 @@ export class StreetScene {
     if (land) return { x: cx + sgn * (a === 1 ? W * 0.3 : W * 0.43), y: H * (a === 1 ? 0.2 : 0.13), s, o: 0.95 };
     return { x: cx + sgn * (a === 1 ? W * 0.3 : W * 0.4), y: H * (a === 1 ? 0.16 : 0.1), s: s * 0.8, o: 0.95 };
   }
-  uFor(n) { return n === 5 ? 64 : this.dims.land ? 68 : 60; }
+  uFor(n) { return n === 5 ? (this.dims.land ? 64 : 70) : this.dims.land ? 68 : 70; }
   slabOrigin() { const { w, d } = this.dims; return { x: -((w + d) * C * U) / 2, y: -((w - d) / 2) * S30 * U }; }
   tile(x, z, y = 0) { return proj(this.slabOrigin(), U, x, z, y); }
 
