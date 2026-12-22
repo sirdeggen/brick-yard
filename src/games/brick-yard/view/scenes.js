@@ -113,10 +113,10 @@ export class OpeningScene {
       let plots = ''; const n = 7; for (let k = 0; k < n; k++) { const x = W * 0.06 + k * ((W * 0.88) / n); const pw = (W * 0.88) / n - 14; const py = gy + 26 + (k % 2) * 4; plots += `<path d="M${f1(x)} ${f1(py)}h${f1(pw)}v${f1(c * 0.6)}h${f1(-pw)}z" fill="none" stroke="${CHALK}" stroke-width="2.4" stroke-dasharray="7 9"/><text x="${f1(x + pw / 2)}" y="${f1(py + c * 0.4)}" font-size="34" fill="${CHALK}" text-anchor="middle">${k + 1}</text>`; }
       art = `<g><g mask="url(#bm)">${sun.colour()}${sk.colour}</g>${sun.chalk({ filter: 'chalk3' })}${sk.chalk}</g>${ground}${plots}`;
     } else if (i === 1) {
-      const aH = land ? 360 : 420; const aX = W * (land ? 0.42 : 0.4); const A = figureLayers('audrey', aX, gy, aH, { pose: 'listen' });
-      const hatX = aX + aH * 0.42, hatY = gy - 8;
+      const aH = land ? 360 : 330; const aX = W * (land ? 0.42 : 0.32); const A = figureLayers('audrey', aX, gy, aH, { pose: 'listen' });
+      const hatX = land ? aX + aH * 0.42 : W * 0.6, hatY = gy - 8; const rvX = Math.min(hatX + 70, W - 74);
       const hat = `<g transform="translate(${f1(hatX)} ${f1(hatY)})"><path d="M-30 0Q-28 -34 0 -35Q28 -34 30 0z" fill="#FF6A13"/><path d="M-36 0H36V7H-36z" fill="#C94A00"/><rect x="-4" y="-35" width="8" height="33" fill="#FFC20E"/><g filter="url(#chalk2)" fill="none" stroke="${CHALK}" stroke-width="2.8"><path d="M-30 0Q-28 -34 0 -35Q28 -34 30 0zM-36 0H36V7H-36z"/></g></g>`;
-      art = `<g>${sk.chalk}${ground}</g><g><g class="bob"><g mask="url(#bm)"><g opacity="0">${A.colour}</g></g>${A.chalkFills}${A.lines}${A.faceChalk}</g>${rivetSvg(hatX + 70, gy + 2, land ? 190 : 210, { state: 'sit' })}${hat}</g>`;
+      art = `<g>${sk.chalk}${ground}</g><g><g class="bob">${A.colour}${A.lines}</g>${rivetSvg(rvX, gy + 2, land ? 190 : 170, { state: 'sit' })}${hat}</g>`;
     } else {
       // a plan sheet unrolls from the right; notes pinned; a big ear listens
       const px = W * (land ? 0.3 : 0.12), py = H * 0.1, pw = W - px - 24, ph = H * (land ? 0.7 : 0.55);

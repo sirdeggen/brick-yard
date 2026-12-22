@@ -216,8 +216,25 @@ export class PuzzleScreen {
       const tip2 = app.lines[p.id + '.TIP2']; if (tip2 && first) this.later(() => { if (!this.pieces.length) this.say(p.id + '.TIP2'); }, at);
       if (!app.session.seen.tips.includes('drag')) { this.later(() => { if (!this.pieces.length && this.phase === 'build') { this.tip('drag', 'TIP_DRAG'); this.later(() => { if (!this.pieces.length) this.tip('tap', 'TIP_TAP'); }, 6500); } }, 9000); }
     }
+    if (!this.bench && !this.served && !app.session.seen.tips.includes('drag')) this.later(() => this.demoDrag(), 2500);
     this.scheduleIdle();
     this.app.ready(this, 800);
+  }
+  /** the very first run: a chalk brick slides from the drawer to the dotted box on a finger until a first brick lands */
+  demoDrag() {
+    const first = this.lay.drawers[0]; const dr = this.q('.drawer'); dr?.classList.add('glow');
+    const go = () => {
+      if (this.dead || this.phase !== 'build' || this.pieces.length || this.app.session.seen.tips.includes('drag')) { dr?.classList.remove('glow'); this.q('#actG')?.replaceChildren(); return; }
+      const st = !this.drag && this.stepScreen(); const g = this.q('#actG');
+      if (st && st.type === 'place' && g && !this.app.reduced) {
+        const c = this.G.cell; const k = KINDS[st.kind];
+        g.innerHTML = `<g class="demo" style="pointer-events:none"><rect x="${f1(-k.w * c / 2)}" y="${f1(-0.9 * c - k.h * c / 2)}" width="${f1(k.w * c)}" height="${f1(k.h * c)}" rx="6" fill="#fff" fill-opacity=".35" stroke="${CHALK}" stroke-width="3" stroke-dasharray="7 6"/><circle r="17" cy="4" fill="#FFC20E" fill-opacity=".9" stroke="${CHALK}" stroke-width="3"/><circle r="6" cy="4" fill="#06265E" fill-opacity=".5"/></g>`;
+        const el = g.firstChild; const a = st.from, b = st.to; const T = (q) => `translate(${f1(q.x)}px, ${f1(q.y)}px)`;
+        el.animate([{ transform: T(a), opacity: 0 }, { transform: T(a), opacity: 1, offset: 0.12 }, { transform: T(b), opacity: 1, offset: 0.72 }, { transform: T(b), opacity: 1, offset: 0.88 }, { transform: T(b), opacity: 0 }], { duration: 2400, easing: 'ease-in-out', fill: 'forwards' });
+      }
+      this.later(go, 3800);
+    };
+    void first; go();
   }
   tip(id, key) { const t = this.app.session.seen.tips; if (t.includes(id)) return; t.push(id); this.app.save(); this.say(key); }
   preparedLines() { const p = this.p.id; return Object.keys(this.app.lines).filter((k) => k.startsWith(`${p}.`) || ['LETGO', 'HOLDS_A', 'HOLDS_B', 'HOLDS_C', 'FALL_A', 'FALL_B', 'FALL_C', 'REWIND', 'REWOUND', 'HINT3'].includes(k) || k.startsWith('NEEDS_')).map((k) => this.app.lines[k]); }
@@ -251,7 +268,7 @@ export class PuzzleScreen {
   place(kind, mat, res, { silent = false } = {}) {
     if (this.pieces.length >= MAX_PIECES) return null;
     this.snapshot(); const q = { id: this.newId(), kind, x: res.x, y: res.y }; if (mat && mat !== 'white') q.mat = mat; this.pieces.push(q); this.sel = q.id;
-    if (!silent) { this.app.fx.tak(res.y + KINDS[kind].h); }
+    if (!silent) { this.app.fx.tak(res.y + KINDS[kind].h); const tp = this.app.session.seen.tips; if (!tp.includes('drag')) { tp.push('drag'); this.app.save(); } }
     this.commit(); if (!silent) this.settleFx(q); return q;
   }
   /** a brick set down squashes a touch and puffs chalk dust at both feet */
@@ -416,7 +433,7 @@ export class PuzzleScreen {
 
   /* ---------- the verdict ---------- */
   async release() {
-    if (this.phase !== 'build' || !this.pieces.length && !this.p.start && !(this.p.given || []).length) { if (this.phase === 'build' && !this.pieces.length) this.say('TIP_DRAG'); return; }
+    if (this.phase !== 'build' || !this.pieces.length && !this.p.start && !(this.p.given || []).length) { if (this.phase === 'build' && !this.pieces.length) { this.say('TIP_DRAG'); this.setRivet('think'); const dr = this.q('.drawer'); dr?.classList.add('glow'); this.later(() => { dr?.classList.remove('glow'); this.setRivet('sit'); }, 2200); } return; }
     this.phase = 'release'; this.outcome = null; const app = this.app; app.fx.lever(); this.attempt += 1;
     const p = this.puzzle; const res = check(p, this.pieces);
     this.say('LETGO'); this.setRivet('think');
