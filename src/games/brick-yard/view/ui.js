@@ -11,8 +11,9 @@ export const ICONS = {
   rack: I('<path d="M10 24H54V50H10zM10 24L16 14H48L54 24"/><path d="M26 34H38"/>'),
   lever: I('<path d="M12 50H52M20 50V44H44V50"/><path d="M32 44V16"/><circle cx="32" cy="12" r="6"/>'),
   speaker: I('<path d="M10 24H20L32 14V50L20 40H10z"/><path d="M40 22Q48 32 40 42M46 16Q58 32 46 48"/>'),
-  sound: I('<path d="M32 10Q18 14 18 34L12 46H52L46 34Q46 14 32 10zM27 50Q32 56 37 50"/><path d="M50 18Q56 24 54 32M14 18Q8 24 10 32"/>'),
-  soundoff: I('<path d="M32 10Q18 14 18 34L12 46H52L46 34Q46 14 32 10zM27 50Q32 56 37 50"/><path d="M8 8L56 56"/>'),
+  sound: I('<path d="M22 46V14L50 8V40"/><circle cx="16" cy="46" r="7"/><circle cx="44" cy="40" r="7"/><path d="M22 24L50 18"/>'),
+  soundoff: I('<path d="M22 46V14L50 8V40"/><circle cx="16" cy="46" r="7"/><circle cx="44" cy="40" r="7"/><path d="M22 24L50 18"/><path d="M8 8L56 56" stroke-width="4.4"/>'),
+  muted: I('<path d="M10 24H20L32 14V50L20 40H10z"/><path d="M42 24L58 40M58 24L42 40" stroke-opacity="0"/><path d="M8 8L56 56" stroke-width="4.4"/>'),
   voiceoff: I('<path d="M10 24H20L32 14V50L20 40H10z"/><path d="M40 22L56 42M56 22L40 42"/>'),
   grown: I('<circle cx="22" cy="14" r="6"/><path d="M12 54V30Q12 22 22 22Q32 22 32 30V54M40 30Q48 24 52 34V54H40"/><circle cx="46" cy="22" r="5"/>'),
   plans: I('<path d="M8 22H56V52H8zM8 22L14 12H50L56 22"/><path d="M20 38H44M32 30V46"/>'),
@@ -38,6 +39,9 @@ export const ICONS = {
   trash: I('<path d="M14 18H50M24 18V10H40V18M18 18L20 54H44L46 18"/>'),
   cart: I('<path d="M8 20H18L24 42H48L54 24H20"/><circle cx="28" cy="52" r="4"/><circle cx="44" cy="52" r="4"/>'),
 };
+
+/** The one sound button of every working screen: speaker with waves, speaker with a cross (voice off), speaker struck out (all off). */
+export const soundLook = (st) => (st.sound ? (st.voice ? { label: 'ALL ON', icon: 'speaker' } : { label: 'VOICE OFF', icon: 'voiceoff' }) : { label: 'ALL OFF', icon: 'muted' });
 
 const cham = (w, h, c = 14) => `M${c} 0H${w}V${h - c}L${w - c} ${h}H0V${c}z`;
 

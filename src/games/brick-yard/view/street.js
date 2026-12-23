@@ -2,7 +2,7 @@
 // built, unbuilt lots are chalk. One block per sheet; the camera slides between them. Also the plans chest and the ending.
 import { PUZZLES, byId, bySheet } from '../data/puzzles.js';
 import { isBuilt, suggestions, sheetDone, SHEET_NAMES, allBuilt, MENDS } from '../state/session.js';
-import { button, noteCard, frameSvg, stamp, ICONS, faceSvg } from './ui.js';
+import { button, noteCard, frameSvg, stamp, ICONS, faceSvg, soundLook } from './ui.js';
 import { isoBox, proj, slab, outline, C, S as S30, modelSvg, diamond } from './iso.js';
 import { figureLayers, rivetSvg } from './figures.js';
 import { CHALK, CHALK_DIM, PALETTE, INK, f1, esc, rng } from './paper.js';
@@ -146,7 +146,7 @@ export class StreetScene {
 <svg class="L rv" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="rvG"></g></svg>
 <svg class="L vg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><rect width="${W}" height="${H}" fill="url(#vig)"/></svg>
 <svg class="L frm" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${frameSvg(W, H, ins)}</svg>
-<div class="L ui" id="ui"><div id="hits"></div>${button({ name: 'home', label: 'HOME', icon: 'home', rect: R(L, T, 72, 72) })}${noteCard(this.noteText, noteRect)}${button({ name: 'sound', label: s.settings.sound ? 'SOUND' : 'MUTED', icon: s.settings.sound ? 'sound' : 'soundoff', rect: R(Rr - 72, T, 72, 72) })}${lastBtn}${free}${plans}${roll.join('')}<div id="over"></div></div><div class="L modal" id="modal" hidden></div></div>`;
+<div class="L ui" id="ui"><div id="hits"></div>${button({ name: 'home', label: 'HOME', icon: 'home', rect: R(L, T, 72, 72) })}${noteCard(this.noteText, noteRect)}${button({ name: 'sound', ...soundLook(this.app.session.settings), aria: 'Sound and voice', rect: R(Rr - 72, T, 72, 72) })}${lastBtn}${free}${plans}${roll.join('')}<div id="over"></div></div><div class="L modal" id="modal" hidden></div></div>`;
     this.el = app.root.firstElementChild; this.q = (x) => this.el.querySelector(x);
     U = this.uFor(n); this.place(); this.bind(); this.afterMount();
     app.ready(this, 600);
@@ -277,7 +277,7 @@ export class PlansScene {
     app.root.innerHTML = `<div class="screen plans sheet sheet1" data-screen="plans"><svg class="L bg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><rect width="${W}" height="${H}" fill="url(#paper1)"/><rect width="${W}" height="${H}" fill="url(#glow1)"/>${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mix-blend-mode:screen" opacity=".5"/>`}
 <g filter="url(#chalk2)" fill="#06265E" fill-opacity=".4" stroke="${CHALK}" stroke-width="3"><path d="M${f1(gx0 - 28)} ${f1(gy0 - 26)}H${f1(gx0 + cols * (fw + 24) + 4)}V${f1(gy0 + rows * (fh + 24) + 4)}H${f1(gx0 - 28)}z"/></g>${frames}<rect width="${W}" height="${H}" fill="url(#vig)"/></svg>
 <svg class="L frm" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${frameSvg(W, H, ins)}</svg>
-<div class="L ui">${button({ name: 'home', label: 'HOME', icon: 'home', rect: R(L, T, 72, 72) })}${noteCard(this.o.replace ? 'The chest is full. Tap a drawer to replace it.' : 'The plans chest. Tap a plan to open a copy.', R(L + 84, T, Rr - L - 84 - 84, 72))}${button({ name: 'sound', label: s.settings.sound ? 'SOUND' : 'MUTED', icon: 'sound', rect: R(Rr - 72, T, 72, 72) })}${hits}${button({ name: 'street', label: 'STREET', icon: 'street', rect: R(W / 2 - 110, B - 84, 220, 84), primary: true })}</div><div class="L modal" id="modal" hidden></div></div>`;
+<div class="L ui">${button({ name: 'home', label: 'HOME', icon: 'home', rect: R(L, T, 72, 72) })}${noteCard(this.o.replace ? 'The chest is full. Tap a drawer to replace it.' : 'The plans chest. Tap a plan to open a copy.', R(L + 84, T, Rr - L - 84 - 84, 72))}${button({ name: 'sound', ...soundLook(this.app.session.settings), aria: 'Sound and voice', rect: R(Rr - 72, T, 72, 72) })}${hits}${button({ name: 'street', label: 'STREET', icon: 'street', rect: R(W / 2 - 110, B - 84, 220, 84), primary: true })}</div><div class="L modal" id="modal" hidden></div></div>`;
     this.el = app.root.firstElementChild; const q = (x) => this.el.querySelector(x); const on = (n, fn) => q(`[data-pt="${n}"]`)?.addEventListener('click', () => { app.fx.tick(); fn(); });
     on('home', () => app.home()); on('street', () => app.toStreet()); on('sound', () => app.cycleSound(this));
     this.el.querySelectorAll('.plan').forEach((b, i) => {

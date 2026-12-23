@@ -79,7 +79,7 @@ ${ground}
 <g transform="translate(3 3)"><text x="${f1(tb.x + 24)}" y="${f1(ty)}" font-size="${fs}" textLength="${f1(tw)}" lengthAdjust="spacingAndGlyphs" fill="${SUN}" style="font-family:'Barlow Condensed';font-weight:700">BRICK YARD</text></g>
 <g filter="url(#chalk2)"><text x="${f1(tb.x + 24)}" y="${f1(ty)}" font-size="${fs}" textLength="${f1(tw)}" lengthAdjust="spacingAndGlyphs" fill="none" stroke="${CHALK}" stroke-width="2.6" stroke-linejoin="round" style="font-family:'Barlow Condensed';font-weight:700">BRICK YARD</text></g>
 <text x="${f1(tb.x + 28)}" y="${f1(tb.y + 32)}" font-size="${kfs}" ${ktl} fill="${CHALK}" fill-opacity=".85" style="font-family:'Barlow Condensed';font-weight:600;letter-spacing:.14em">ORCHARD ROW . NEIGHBOURS WELCOME</text>${sub}${compass}</g>
-<g class="actors"><g class="bob" id="titleAud"><g mask="url(#bm)">${A.colour}</g>${A.chalkInv}${A.lines}${A.faceChalk}</g></g>
+<g class="actors"><g class="bob" id="titleAud"><g mask="url(#bm)">${A.colour}</g>${A.chalkInv}${A.lines}<g mask="url(#bmi)">${A.faceChalk}</g></g></g>
 <g id="titleRivet" transform="translate(0 0)">${rivetSvg(rX, gy + 2, rH, { state: 'sit', cls: 'sitter' })}</g>
 <rect width="${W}" height="${H}" fill="url(#vig)"/>${credit}</svg>
 <svg class="L frm" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${frameSvg(W, H, ins)}</svg>

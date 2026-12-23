@@ -6,7 +6,7 @@ import { collapse } from '../engine/collapse.js';
 import { screenLayout } from '../layout.js';
 import { sheetScene, needSvg, figures } from './sheet-scene.js';
 import { bricksSvg, scaffoldSvg, plumbSvg, dimV, gx, gy, nameOf, drawerPicture, brickParts } from './bricks.js';
-import { button, noteCard, stamp, frameSvg } from './ui.js';
+import { button, noteCard, stamp, frameSvg, soundLook } from './ui.js';
 import { rivetSvg } from './figures.js';
 import { actorFor } from './actors.js';
 import { CHALK, INK, f1, esc, setBloom } from './paper.js';
@@ -120,8 +120,8 @@ export class PuzzleScreen {
     parts.push(`<div class="stampwrap" id="sw"></div>`);
     return parts.join('');
   }
-  soundLabel() { const s = this.app.session.settings; return s.sound ? (s.voice ? 'ALL ON' : 'VOICE OFF') : 'ALL OFF'; }
-  soundIcon() { const s = this.app.session.settings; return s.sound ? (s.voice ? 'sound' : 'voiceoff') : 'soundoff'; }
+  soundLabel() { return soundLook(this.app.session.settings).label; }
+  soundIcon() { return soundLook(this.app.session.settings).icon; }
 
   drawerHtml(k, r, i) {
     const [kind, mat] = k.split('/'); const left = this.countLeft(k);

@@ -73,7 +73,7 @@ export function person(id, pose = 'idle', o = {}) {
   const P = typeof pose === 'string' ? POSES[pose] || POSES.idle : pose; const c = CAST[id]; const out = OUTFITS[id] || OUTFITS.audrey;
   const sc = out.tall || 1;
   const fills = []; const lines = []; const back = [];
-  const F = (d, col, o2 = {}) => fills.push(`<path d="${d}" fill="${o2.flat ? col : cel(col, o2.dark)}"/>`);
+  const F = (d, col, o2 = {}) => fills.push(`<path d="${d}" fill="${o2.flat ? col : cel(col, o2.dark)}"${col === SK ? ' data-sk' : ''}/>`);
   const Lk = (d, o2 = {}) => lines.push(`<path d="${d}"${o2.fill ? ` fill="${CHALK}" fill-opacity=".0"` : ''}${o2.w ? ` stroke-width="${o2.w}"` : ''}${o2.op ? ` stroke-opacity="${o2.op}"` : ''}/>`);
   const both = (d, col, o2) => { F(d, col, o2); Lk(d, o2); };
   const hairCol = c.hair; const hs = hairShapes(c.style, hairCol, out.hat || out.cap);
@@ -102,17 +102,17 @@ export function person(id, pose = 'idle', o = {}) {
   for (const [A, side] of [[AL, -1], [AR, 1]]) {
     const upper = limb([A.S, A.E, A.H], [6.4, 5.4, 4.6], 7.4);
     const arm1 = out.vest ? W : sleeveCol;
-    fills.push(`<path d="${upper}" fill="${sleeveLong ? cel(arm1) : cel(SK)}"/>`);
+    fills.push(`<path d="${upper}" fill="${sleeveLong ? cel(arm1) : cel(SK)}"${sleeveLong ? '' : ' data-sk'}/>`);
     if (!sleeveLong) { const upperOnly = limb([A.S, [A.S[0] + (A.E[0] - A.S[0]) * 0.8, A.S[1] + (A.E[1] - A.S[1]) * 0.8]], [6.8, 6.4], 0); fills.push(`<path d="${upperOnly}" fill="${cel(out.top)}"/>`); }
-    fills.push(`<circle cx="${f1(A.H[0])}" cy="${f1(A.H[1])}" r="7.4" fill="${cel(SK)}"/>`);
+    fills.push(`<circle cx="${f1(A.H[0])}" cy="${f1(A.H[1])}" r="7.4" fill="${cel(SK)}" data-sk/>`);
     Lk(upper);
   }
   // head
   const hy = -123 * (sc > 1 ? 1.02 : 1);
   const head = circ(0, hy, 24);
-  both(circ(-24, hy + 2, 5), SK, { flat: true }); both(circ(24, hy + 2, 5), SK, { flat: true });
-  both(head, SK);
-  fills.push(`<path d="M-24 ${hy + 2}Q-18 ${hy + 24} 0 ${hy + 24}Q18 ${hy + 24} 24 ${hy + 2}Q22 ${hy + 8} 0 ${hy + 9}Q-22 ${hy + 8} -24 ${hy + 2}z" fill="${SK_D}" fill-opacity=".38"/>`);
+  F(circ(-24, hy + 2, 5.5), SK, { flat: true }); F(circ(24, hy + 2, 5.5), SK, { flat: true }); Lk(`M-24 ${hy - 3.5}a5.5 5.5 0 0 0 0 11`); Lk(`M24 ${hy - 3.5}a5.5 5.5 0 0 1 0 11`);
+  F(head, SK); Lk(`M-23.5 ${hy + 5}A24 24 0 0 0 23.5 ${hy + 5}`);
+  fills.push(`<path d="M-24 ${hy + 2}Q-18 ${hy + 24} 0 ${hy + 24}Q18 ${hy + 24} 24 ${hy + 2}Q22 ${hy + 8} 0 ${hy + 9}Q-22 ${hy + 8} -24 ${hy + 2}z" fill="${SK_D}" fill-opacity=".38" data-sk/>`);
   for (const d of hs.front) both(d, hairCol);
   if (out.hat) { both(`M-28 -138Q-28 -162 0 -163Q28 -162 28 -138z`, out.hat); both(`M-32 -138H32V-132H-32z`, out.hat, { dark: 0.3 }); Lk(`M0 -163V-139`, { op: 0.55, w: 1.8 }); fills.push(`<rect x="-3" y="-163" width="6" height="24" fill="${SUN}"/>`); }
   if (out.cap) { both(`M-27 -137Q-26 -158 0 -158Q26 -158 27 -137z`, out.cap); both(`M10 -139Q34 -141 38 -134Q26 -131 10 -133z`, out.cap, { dark: 0.3 }); }
@@ -163,9 +163,10 @@ export function personSvg(id, cx, gy, height, { pose = 'idle', blink = false, fl
   const wrap = (inner, extra = '') => `<g transform="translate(${f1(cx)} ${f1(gy)}) scale(${f1(kk * fx * 1000) / 1000} ${f1(kk * 1000) / 1000})${extra}">${inner}</g>`;
   const tilt = p.tilt ? `rotate(${p.tilt * 0.5} 0 ${f1(p.hy + 24)})` : '';
   const backFill = p.back.map(([d, col]) => `<path d="${d}" fill="${cel(col)}"/>`).join(''); const backLine = p.back.map(([d]) => `<path d="${d}"/>`).join('');
-  const colour = wrap(`<g transform="translate(${f1(2.5 / kk)} ${f1(2.5 / kk)})">${backFill}${p.fill}${prop.fill}</g><g transform="translate(0 0)">${p.face}${p.blush}</g>`);
+  const colour = wrap(`<g transform="translate(${f1(1.8 / kk)} ${f1(1.8 / kk)})">${backFill}${p.fill}${prop.fill}</g><g transform="translate(0 0)">${p.face}${p.blush}</g>`);
   const lines = wrap(`<g fill="none" stroke="${CHALK}" stroke-width="${f1(sw)}" stroke-linejoin="round" stroke-linecap="round">${backLine}${p.line}${prop.line}</g>`);
-  return { colour, lines, faceChalk: wrap(p.faceChalk), chalkFills: wrap(`<g fill="#0A3C8C" fill-opacity=".5">${p.back.map(([d]) => `<path d="${d}"/>`).join('')}${p.fill.replace(/fill="[^"]+"/g, 'fill="#0A3C8C" fill-opacity=".5"')}</g><g fill="#EAF4FF" fill-opacity=".1">${p.back.map(([d]) => `<path d="${d}"/>`).join('')}${p.fill.replace(/fill="[^"]+"/g, 'fill="#EAF4FF" fill-opacity=".1"')}</g>`), h: height };
+  const body = p.fill.replace(/<(path|circle)[^>]*data-sk[^>]*\/>/g, '');
+  return { colour, lines, faceChalk: wrap(p.faceChalk), chalkFills: wrap(`<g fill="#0A3C8C" fill-opacity=".3">${p.back.map(([d]) => `<path d="${d}"/>`).join('')}${body.replace(/fill="[^"]+"/g, 'fill="#0A3C8C" fill-opacity=".5"')}</g><g fill="#EAF4FF" fill-opacity=".1">${p.back.map(([d]) => `<path d="${d}"/>`).join('')}${body.replace(/fill="[^"]+"/g, 'fill="#EAF4FF" fill-opacity=".1"')}</g>`), h: height };
 }
 
 /** A figure as finished markup. state 'chalk' = still waiting (a drawing), 'colour' = served. */

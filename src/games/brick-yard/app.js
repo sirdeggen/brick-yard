@@ -43,7 +43,7 @@ export function createApp(root, { audio, onHome, dev = null }) {
     const b = root.querySelector('[data-pt="sound"]'); if (b) { const lab = b.querySelector('.lab'); if (lab) lab.textContent = s.sound ? (s.voice ? 'ALL ON' : 'VOICE OFF') : 'ALL OFF'; }
     app.refreshSoundIcon();
   };
-  app.refreshSoundIcon = () => { const s = app.session.settings; const b = root.querySelector('[data-pt="sound"] .in'); if (!b) return; const icon = s.sound ? (s.voice ? 'sound' : 'voiceoff') : 'soundoff'; import('./view/ui.js').then((m) => { const tmp = document.createElement('div'); tmp.innerHTML = m.ICONS[icon]; const old = b.querySelector('.ico'); if (old && tmp.firstChild) old.replaceWith(tmp.firstChild); }); };
+  app.refreshSoundIcon = () => { const s = app.session.settings; const b = root.querySelector('[data-pt="sound"] .in'); if (!b) return; const icon = s.sound ? (s.voice ? 'speaker' : 'voiceoff') : 'muted'; import('./view/ui.js').then((m) => { const tmp = document.createElement('div'); tmp.innerHTML = m.ICONS[icon]; const old = b.querySelector('.ico'); if (old && tmp.firstChild) old.replaceWith(tmp.firstChild); }); };
 
   // Buttons act on pointerdown (a quick second tap on an iPad is cancelled by the shared guards, which would drop its click).
   // The real click that follows is swallowed. Drawers, the lever and CLEAR run their own pointer logic.
