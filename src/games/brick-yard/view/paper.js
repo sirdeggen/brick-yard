@@ -47,6 +47,7 @@ export function ensureDefs(doc = globalThis.document) {
 <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#021A52" stop-opacity="0"/><stop offset="1" stop-color="#021A52" stop-opacity=".55"/></radialGradient>
 <pattern id="hatch-gold" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V13" stroke="#8A5E00" stroke-opacity=".38" stroke-width="2.6"/></pattern>
 <pattern id="dots-orange" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.7" fill="#7A2A00" fill-opacity=".34"/></pattern>
+<linearGradient id="waterG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FD3F2" stop-opacity=".5"/><stop offset="1" stop-color="#1E88D8" stop-opacity=".16"/></linearGradient><linearGradient id="waterOn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FEAFF" stop-opacity=".85"/><stop offset="1" stop-color="#2AA8E8" stop-opacity=".5"/></linearGradient>
 <radialGradient id="softblack"><stop offset="0" stop-color="#000"/><stop offset=".7" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 <radialGradient id="softwhite"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 ${url ? `<pattern id="grain" width="256" height="256" patternUnits="userSpaceOnUse"><image href="${url}" width="256" height="256"/></pattern>` : ''}

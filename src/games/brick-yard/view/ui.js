@@ -44,6 +44,18 @@ export const ICONS = {
 /** The one sound button of every working screen: speaker with waves, speaker with a cross (voice off), speaker struck out (all off). */
 export const soundLook = (st) => (st.sound ? (st.voice ? { label: 'ALL ON', icon: 'speaker' } : { label: 'VOICE OFF', icon: 'voiceoff' }) : { label: 'ALL OFF', icon: 'muted' });
 
+// bench toggles show what they change: the brick colour, the snap ruler, the windsock
+const IF = (fills, d) => `<svg viewBox="0 0 64 64" class="ico" aria-hidden="true">${fills}<g fill="none" stroke="${CHALK}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
+const brick = (c) => IF(`<path d="M10 28H44V52H10z" fill="${c}"/><path d="M10 28L20 16H54L44 28z" fill="${c}" fill-opacity=".7"/><path d="M44 28L54 16V40L44 52z" fill="${c}" fill-opacity=".45"/>`, '<path d="M10 28H44V52H10zM10 28L20 16H54L44 28M44 28L54 16V40L44 52"/>');
+const ruler = (n) => { let t = ''; for (let i = 0; i <= n; i++) t += `M${8 + (48 / n) * i} ${i % 2 === 0 || n === 4 ? 30 : 36}V46`; return I(`<path d="M6 46H58"/><path d="${t}"/>`); };
+Object.assign(ICONS, {
+  matwhite: brick('#FFFFFF'), matgold: brick('#FFC20E'), matorange: brick('#FF6A13'),
+  snapwhole: I('<path d="M6 46H58"/><path d="M8 28V46M32 28V46M56 28V46"/><path d="M8 20H32M8 15V25M32 15V25" stroke-opacity=".8"/>'), snaphalf: I('<path d="M6 46H58"/><path d="M8 28V46M20 36V46M32 28V46M44 36V46M56 28V46"/>'), snapquarter: ruler(8),
+  windcalm: IF('<path d="M18 14H44L40 42H18z" fill="#FF6A13" fill-opacity=".85"/>', '<path d="M14 8V58M18 14H44L40 42H18"/><path d="M26 14L24 42M34 14L32 42"/>'),
+  windbreeze: IF('<path d="M16 14L52 16L50 30L16 32z" fill="#FF6A13" fill-opacity=".85"/>', '<path d="M12 8V58M16 14L52 16L50 30L16 32"/><path d="M30 15L29 31M40 16L39 30M20 44H44M26 52H52" stroke-opacity=".8"/>'),
+  windgale: IF('<path d="M16 12L58 12L58 26L16 26z" fill="#FF6A13" fill-opacity=".85"/>', '<path d="M12 6V58M16 12H58V26H16"/><path d="M30 12V26M44 12V26M8 40H46M14 48H58M8 56H40" stroke-opacity=".85"/>'),
+});
+
 const cham = (w, h, c = 14) => `M${c} 0H${w}V${h - c}L${w - c} ${h}H0V${c}z`;
 
 /** Build one button. o: { name, label, icon, rect, primary, cls, aria, pressed, small, extra } */

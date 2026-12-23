@@ -108,9 +108,9 @@ export class PuzzleScreen {
     if (c.plumb) parts.push(button({ name: 'plumb', label: 'PLUMB', icon: 'plumb', rect: c.plumb, pressed: this.plumb, cls: this.plumb ? 'on' : '' }));
     if (c.hint) parts.push(button({ name: 'hint', label: 'HINT', icon: 'hint', rect: c.hint }));
     if (this.bench) {
-      parts.push(button({ name: 'mat', label: this.mat.toUpperCase(), icon: 'mat', rect: c.mat, aria: `Material ${this.mat}` }));
-      parts.push(button({ name: 'snap', label: this.snapSet === 1 ? 'WHOLE' : this.snapSet === 0.5 ? 'HALF' : 'QUARTER', icon: 'snap', rect: c.snap }));
-      parts.push(button({ name: 'wind', label: this.gustSet === 0 ? 'CALM' : this.gustSet < 0.2 ? 'BREEZE' : 'GALE', icon: 'wind', rect: c.wind }));
+      parts.push(button({ name: 'mat', label: this.mat.toUpperCase(), icon: `mat${this.mat}`, rect: c.mat, aria: `Material ${this.mat}` }));
+      parts.push(button({ name: 'snap', label: this.snapSet === 1 ? 'WHOLE' : this.snapSet === 0.5 ? 'HALF' : 'QUARTER', icon: this.snapSet === 1 ? 'snapwhole' : this.snapSet === 0.5 ? 'snaphalf' : 'snapquarter', rect: c.snap }));
+      parts.push(button({ name: 'wind', label: this.gustSet === 0 ? 'CALM' : this.gustSet < 0.2 ? 'BREEZE' : 'GALE', icon: this.gustSet === 0 ? 'windcalm' : this.gustSet < 0.2 ? 'windbreeze' : 'windgale', rect: c.wind }));
       if (this.bench === 'elev') { parts.push(button({ name: 'save', label: 'SAVE', icon: 'save', rect: c.save })); parts.push(button({ name: 'plans', label: 'PLANS', icon: 'plans', rect: c.plans })); }
     }
     this.drawerList().forEach((k, i) => { parts.push(this.drawerHtml(k, lay.drawers[i], i)); });

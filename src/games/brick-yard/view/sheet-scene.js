@@ -1,6 +1,6 @@
 // The elevation sheet's drawing (docs 6.3): paper, light, grid, grain, folds, vignette, the backdrop plate, ground, solids,
 // water, need drawings, figures, frame, title block. Built as markup strings so it can be redrawn on every resize.
-import { CHALK, CHALK_DIM, INK, PALETTE, f1, esc, bloomMasks } from './paper.js';
+import { CHALK, CHALK_DIM, INK, PALETTE, f1, esc, bloomMasks, rng } from './paper.js';
 import { plate, focalOf } from './backdrops.js';
 import { figureLayers, rivetSvg } from './figures.js';
 import { frameSvg, titleBlock } from './ui.js';
@@ -66,15 +66,20 @@ export function needSvg(p, G) {
   return `<g class="need">${s}</g>`;
 }
 
-function groundSvg(p, G, S) {
+function groundSvg(p, G, S, served = false) {
   const c = G.cell; let s = ''; const g0 = gy(G, 0); const y1 = gy(G, p.grid.y0);
   const left = gx(G, 0), right = gx(G, p.grid.w);
-  // water in keepout with y below the ground line
-  let water = '';
+  // water in keepout with y below the ground line: a depth gradient, a lit surface, ripples, weed, a fish and reeds on the banks
+  let water = ''; let reeds = ''; const rnd = rng(p.chapter * 31 + p.n);
   for (const k of p.keepout || []) if (k.y < 0) {
-    const wy = gy(G, Math.min(0, k.y + k.h)), wh = Math.abs(Math.min(0, k.y + k.h) - k.y) * c;
-    water += `<rect x="${f1(gx(G, k.x))}" y="${f1(wy)}" width="${f1(k.w * c)}" height="${f1(wh)}" fill="#4FC3E8" fill-opacity=".16"/>`;
-    for (let i = 0; i < Math.floor(wh / 14); i++) water += `<path class="wv" d="M${f1(gx(G, k.x) + 4 + (i % 2) * 14)} ${f1(wy + 10 + i * 14)}h${f1(k.w * c - 28)}" style="animation-delay:${(i * 0.37).toFixed(2)}s"/>`;
+    const wy = gy(G, Math.min(0, k.y + k.h)), wh = Math.abs(Math.min(0, k.y + k.h) - k.y) * c; const wx = gx(G, k.x), ww = k.w * c;
+    water += `<rect x="${f1(wx)}" y="${f1(wy)}" width="${f1(ww)}" height="${f1(wh)}" fill="url(#${served ? 'waterOn' : 'waterG'})"/>`;
+    let surf = `M${f1(wx)} ${f1(wy)}`; for (let x = 0; x < ww; x += 30) surf += `q15 ${x % 60 ? 5 : -5} 30 0`;
+    water += `<path d="${surf}" fill="none" stroke="${CHALK}" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>`;
+    for (let i = 0; i < Math.floor(wh / 22); i++) { const y = wy + 16 + i * 22; water += `<path class="wv" d="M${f1(wx + 10 + (i % 2) * 20)} ${f1(y)}q12 -7 24 0t24 0t24 0t24 0t24 0" style="animation-delay:${(i * 0.37).toFixed(2)}s"/>`; }
+    for (let i = 0; i < 4; i++) { const x = wx + ww * (0.15 + i * 0.23) + rnd() * 18; const y1 = wy + wh; water += `<path d="M${f1(x)} ${f1(y1)}q-8 ${f1(-wh * 0.16)} 0 ${f1(-wh * 0.3)}t0 ${f1(-wh * 0.28)}" fill="none" stroke="${CHALK}" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>`; }
+    const fx = wx + ww * 0.55, fyy = wy + wh * 0.55; water += `<g fill="none" stroke="${CHALK}" stroke-opacity=".7" stroke-width="2.2" stroke-linejoin="round"><path d="M${f1(fx)} ${f1(fyy)}q14 -12 30 0q-16 12 -30 0zM${f1(fx + 30)} ${f1(fyy)}l10 -8v16z"/><circle cx="${f1(fx + 8)}" cy="${f1(fyy - 1)}" r="1.6"/></g>`;
+    for (const [bx, dir] of [[wx, -1], [wx + ww, 1]]) for (let i = 0; i < 5; i++) { const x = bx + dir * (c * 0.22 + i * 11 + rnd() * 5), h = c * (0.5 + rnd() * 0.45); reeds += `<path d="M${f1(x)} ${f1(g0)}q${f1(dir * 4)} ${f1(-h * 0.5)} ${f1(dir * (2 + i))} ${f1(-h)}" stroke-width="2.4"/>${i % 2 ? `<path d="M${f1(x + dir * (2 + i))} ${f1(g0 - h)}v-14" stroke-width="6" stroke-opacity=".9"/>` : ''}`; }
   }
   // solids
   let sol = '';
@@ -85,6 +90,7 @@ function groundSvg(p, G, S) {
     let hatch = ''; for (let t = -h; t < w; t += 17) hatch += `M${f1(x + Math.max(0, t))} ${f1(y + Math.max(0, -t))}L${f1(x + Math.min(w, t + h))} ${f1(y + Math.min(h, w - t))}`;
     sol += `<path d="${hatch}" stroke="${CHALK}" stroke-opacity=".28" stroke-width="1.4" fill="none"/>`;
     s += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"/>`;
+    if (h > c * 1.2) for (let i = 0; i < Math.floor(w / c * 2); i++) { const px = x + 14 + rnd() * (w - 28), py = y + c * 0.5 + rnd() * (h - c * 0.8), rr = 4 + rnd() * 7; sol += `<ellipse cx="${f1(px)}" cy="${f1(py)}" rx="${f1(rr * 1.3)}" ry="${f1(rr)}" fill="none" stroke="${CHALK}" stroke-opacity=".4" stroke-width="1.8"/>`; }
   }
   // the ground line itself over flat solids (top edges)
   let tops = ''; for (const q of p.solids) if (q.w > 0) tops += `M${f1(gx(G, q.x))} ${f1(gy(G, q.y + q.h))}h${f1(q.w * c)}`;
@@ -95,7 +101,7 @@ function groundSvg(p, G, S) {
     for (let x = 0; x <= p.grid.w + 1e-6; x += snap) { const major = Math.abs(x - Math.round(x)) < 1e-6; ruler += `M${f1(gx(G, x))} ${f1(rulerY)}v${major ? 12 : 6}`; if (major) nums += `<text x="${f1(gx(G, x))}" y="${f1(rulerY + 34)}" font-size="20" fill="${CHALK}" fill-opacity=".8" text-anchor="middle">${x}</text>`; }
     ruler += `M${f1(left)} ${f1(rulerY)}H${f1(right)}`;
   }
-  return `${water}${sol}<g filter="url(#chalk1)" fill="none" stroke="${CHALK}" stroke-linecap="round"><path d="${tops || `M${f1(left)} ${f1(g0)}h${f1(right - left)}`}" stroke-width="2.8"/><path d="${s ? '' : ''}${ruler}" stroke-width="1.6" stroke-opacity=".7"/><g stroke-width="2" stroke-opacity=".85">${s}</g></g>${nums}`;
+  return `${water}${sol}<g fill="none" stroke="${CHALK}" stroke-linecap="round" filter="url(#chalk2)">${reeds}</g><g filter="url(#chalk1)" fill="none" stroke="${CHALK}" stroke-linecap="round"><path d="${tops || `M${f1(left)} ${f1(g0)}h${f1(right - left)}`}" stroke-width="2.8"/><path d="${s ? '' : ''}${ruler}" stroke-width="1.6" stroke-opacity=".7"/><g stroke-width="2" stroke-opacity=".85">${s}</g></g>${nums}`;
 }
 
 /**
@@ -108,7 +114,7 @@ export function figures(env) {
   const g0 = lay.groundY; const add = (id, x, h, pose, opts = {}) => { const L = figureLayers(id, x, g0, h, { pose, ...opts }); s += `<g data-fig="${id}">${served ? '' : `<g opacity=".78">${L.colour}</g>`}<g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}</g>`; };
   const at = p.at ? gx(G, Math.min(p.grid.w - 0.5, p.at.x)) : gx(G, p.grid.w - 0.8);
   const poseN = env.nbrPose || (served ? 'glad' : (env.wait === 'rain' ? 'rain' : env.wait === 'night' ? 'night' : 'idle'));
-  if (p.at?.who && p.use !== 'rock') add(p.at.who, at, nh * (CAST[p.at.who]?.grownUp ? 1.08 : 1), poseN);
+  if (p.at?.who && p.at.who !== 'audrey' && p.use !== 'rock') add(p.at.who, at, nh * (CAST[p.at.who]?.grownUp ? 1.08 : 1), poseN);
   if (p.also) add(p.also.who, gx(G, p.also.x), nh, served ? 'glad' : 'idle');
   const rightSide = p.at && p.at.x < 1.8;
   s += `<g class="bob">`; { const L = figureLayers('audrey', rightSide ? lay.sheet.x + lay.sheet.w - 50 : lay.land ? lay.sheet.x + 56 : lay.sheet.x + 44, g0, ah, { pose: served ? 'glad' : env.audrey || 'work' }); s += `${served ? '' : `<g opacity=".78">${L.colour}</g>`}<g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}`; } s += `</g>`;
@@ -125,7 +131,8 @@ export function sheetScene(env) {
   const mask = bloomMasks(W, H, bc.x, bc.y, R);
   const sheetClip = `<clipPath id="sclip"><rect x="${f1(S.x)}" y="${f1(S.y)}" width="${f1(S.w)}" height="${f1(S.h)}"/></clipPath>`;
   const place = (SHEET_NAMES[n] || '');
-  const tb = !lay.title ? '' : titleBlock(lay.title, lay.title.w < 260 ? `SHEET ${n}/5` : `${place} . SHEET ${n}/5`, p.title || '', lay.title.w < 260 ? '' : '1:20');
+  const benchT = p.bench ? (p.bench === 'rivet' ? ["RIVET'S LOT", "Rivet's house"] : ['THE FREE BENCH', 'Build anything']) : null;
+  const tb = !lay.title ? '' : benchT ? titleBlock(lay.title, benchT[0], benchT[1], lay.title.w < 260 ? '' : '1:20') : titleBlock(lay.title, lay.title.w < 260 ? `SHEET ${n}/5` : `${place} . SHEET ${n}/5`, p.title || '', lay.title.w < 260 ? '' : '1:20');
   const rain = n === 2 ? '' : '';
   const svg = `<svg class="L bg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" data-sheet="${n}"><defs>${grid}${mask}${sheetClip}</defs>
 <rect width="${W}" height="${H}" fill="url(#paper${n})"/><rect width="${W}" height="${H}" fill="url(#glow${n})"/>
@@ -134,7 +141,7 @@ export function sheetScene(env) {
 <rect id="warm" x="${f1(S.x)}" y="${f1(S.y)}" width="${f1(S.w)}" height="${f1(S.h)}" fill="${pal.glow[0]}" opacity="${f1((env.bloom ?? 0) * 0.07 * 100) / 100}"/></g>
 ${env.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mix-blend-mode:screen" opacity=".5"/>`}
 <path d="M${W / 2} 0V${H}M0 ${H / 2}H${W}" stroke="#04184A" stroke-opacity=".26" stroke-width="2"/><path d="M${W / 2 + 2} 0V${H}M0 ${H / 2 + 2}H${W}" stroke="#9FD6FF" stroke-opacity=".11" stroke-width="1.5"/>
-${groundSvg(p, G, S)}
+${groundSvg(p, G, S, env.served)}
 <g class="figs">${figures(env)}</g>${p.gust > 0 ? windsock(lay, p.gust) : ''}
 <rect width="${W}" height="${H}" fill="url(#vig)"/>${tb}</svg>`;
   return { svg, G };
