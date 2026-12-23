@@ -5,13 +5,24 @@ export const GAP = 10;
 
 const rect = (x, y, w, h) => ({ x, y, w, h });
 
-/** Lay buttons out in rows, right to left from `right`. Returns rects and the number of rows used. */
-function flowRight(names, right, left, y, sizes = {}) {
+/** Lay buttons out in rows, right to left from `right`. The first row stops at `left`, later rows run on to `wide`. */
+function flowRight(names, right, left, y, sizes = {}, wide = left) {
   const out = {}; let x = right; let row = 0;
   for (const n of names) {
     const w = sizes[n] || BTN;
-    if (x - w < left) { row += 1; x = right; }
+    if (x - w < (row ? wide : left)) { row += 1; x = right; }
     x -= w; out[n] = rect(x, y + row * (BTN + 8), w, BTN); x -= GAP;
+  }
+  return { out, rows: row + 1 };
+}
+
+/** Left to right (a phone): the first row starts at `first`, later rows at `left`. */
+function flowLeft(names, left, right, first, y, sizes = {}) {
+  const out = {}; let x = first; let row = 0;
+  for (const n of names) {
+    const w = sizes[n] || BTN;
+    if (x + w > right) { row += 1; x = left; }
+    out[n] = rect(x, y + row * (BTN + 8), w, BTN); x += w + GAP;
   }
   return { out, rows: row + 1 };
 }
@@ -29,13 +40,15 @@ export function screenLayout(W, H, ins = {}, o = {}) {
   const sizes = { hint: 84 };
   const lay = { W, H, land, mode, L, R, T, B, ctl: {} };
   lay.ctl.home = rect(L, T, BTN, BTN);
-  // HOME and STREET: beside the note on a wide screen, in the same flow as the other buttons on a tall one
-  const topLeft = land ? L + 2 * (BTN + 12) : L + BTN + 12;
+  // HOME is always at the top left corner. STREET sits beside it; the rest of the controls flow around them.
+  const topLeft = L + 2 * (BTN + 12);
   lay.ctl.street = rect(L + BTN + 12, T, BTN, BTN);
-  const flow = land ? names : [...names, 'street', 'home'];
-  const bar = flowRight(flow, R, land ? topLeft + 220 : L, T, sizes);
+  const narrow = R - L < 480;
+  let bar;
+  if (land) bar = flowRight(names, R, topLeft + 220, T, sizes);
+  else if (!narrow) bar = flowRight(names, R, topLeft, T, sizes, L);
+  else bar = flowLeft([...names.filter((n) => n === 'hint' || n === 'sound'), ...names.filter((n) => n !== 'hint' && n !== 'sound')], L, R, topLeft, T, sizes);
   Object.assign(lay.ctl, bar.out);
-  if (!land) lay.ctl.street = bar.out.street;
   const barH = bar.rows * (BTN + 8) - 8;
   const top = T + barH + 8;
   const rackW = 236;
@@ -60,8 +73,8 @@ export function screenLayout(W, H, ins = {}, o = {}) {
   } else {
     lay.note = rect(L, top, R - L, BTN);
     const cube = mode === 'cubes' || mode === 'benchCubes';
-    const dw0 = bench ? 72 : 104; const dh0 = bench ? 84 : 88; const per0 = Math.max(1, Math.floor((R - L) / (dw0 + 8)));
-    const narrow = R - L < 560; const rows0 = Math.ceil(kinds / per0);
+    const narrow = R - L < 560; const dg = narrow ? 4 : 8;
+    const dw0 = bench ? 72 : narrow ? 84 : 104; const dh0 = bench ? 84 : 88; const per0 = Math.max(1, Math.floor((R - L + dg) / (dw0 + dg))); const rows0 = Math.ceil(kinds / per0);
     const strip = cube ? 100 : narrow ? BTN + 8 + rows0 * (dh0 + 6) + 6 : 84 + 8 + rows0 * (dh0 + 6) + 6; const sTop = B - strip;
     lay.rack = rect(L, sTop, R - L, strip);
     lay.sheet = rect(L, top + BTN + 8 + (cube ? 176 : 0), R - L, sTop - 8 - (top + BTN + 8) - (cube ? 176 : 0));
@@ -76,7 +89,7 @@ export function screenLayout(W, H, ins = {}, o = {}) {
       if (narrow) {
         // a phone: the four piece buttons and a slim lever share one row, the drawers sit under them
         const pw = 64; const rowY = sTop + BTN + 8;
-        lay.drawers = Array.from({ length: kinds }, (_, k) => rect(L + (k % per) * (dw + 8), rowY + Math.floor(k / per) * (dh + 6), dw, dh));
+        lay.drawers = Array.from({ length: kinds }, (_, k) => rect(L + (k % per) * (dw + dg), rowY + Math.floor(k / per) * (dh + 6), dw, dh));
         lay.piece = { left: rect(L, sTop, pw, BTN), right: rect(L + pw + 8, sTop, pw, BTN), flip: rect(L + 2 * (pw + 8), sTop, pw, BTN), rack: rect(L + 3 * (pw + 8), sTop, pw, BTN) };
         lay.take = lay.piece.rack; lay.lever = rect(L + 4 * (pw + 8), sTop, R - L - 4 * (pw + 8), BTN);
         lay.rivet = { x: 0, y: 0, size: 0, ok: false };

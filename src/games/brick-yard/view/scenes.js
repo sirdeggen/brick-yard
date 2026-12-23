@@ -27,14 +27,14 @@ export class TitleScene {
   mount() {
     const app = this.app; const { W, H, ins } = app; const land = W > H; const s = app.session; const has = app.hasProgress();
     const L = ins.left + 16, Rr = W - ins.right - 16, T = ins.top + 16, B = H - ins.bottom - 16;
-    const gy = H * (land ? 0.8 : 0.7); const f = land ? Math.max(1, Math.min(W / 1024, H / 768)) : Math.max(1, Math.min(W / 768, H / 1024)); const c = (land ? 96 : Math.min(88, W / 9)) * f;
+    const gy = H * (land ? 0.8 : W < 480 ? 0.72 : 0.7); const f = land ? Math.max(1, Math.min(W / 1024, H / 768)) : Math.max(1, Math.min(W / 768, H / 1024)); const c = (land ? 96 : Math.min(88, W / 9)) * f;
     const sunR = (land ? 0.07 : 0.075) * W; const sx = W * (land ? 0.8 : 0.78), sy = H * (land ? 0.2 : 0.14);
     const sk = skyline(W, H, gy, c); const sun = sunSymbol(sx, sy, sunR);
     // title block: ruled rectangle that carries the lettering
-    const tb = land ? R(W * 0.07, H * 0.2, W * 0.53, H * 0.27) : R(W * 0.07, H * 0.17, W * 0.86, H * 0.17);
-    const fs = (land ? 132 : 112) * f; const tw = tb.w - 48;
+    const tb = land ? R(W * 0.07, H * 0.2, W * 0.53, H * 0.27) : R(W * 0.07, H * 0.17, W * 0.86, H * (W < 480 ? 0.16 : 0.17));
+    const tw = tb.w - 48;
     const titleText = (x, y, extra = '') => `<text x="${f1(x)}" y="${f1(y)}" font-size="${fs}" textLength="${f1(tw)}" lengthAdjust="spacingAndGlyphs" style="font-family:'Barlow Condensed';font-weight:700" ${extra}>BRICK YARD</text>`;
-    const ty = tb.y + tb.h * 0.66; const kw = tb.w - 56; const kfs = kw < 470 ? 16 : 19; const ktl = kw < 470 ? `textLength="${f1(kw)}" lengthAdjust="spacingAndGlyphs"` : '';
+    const ty = tb.y + tb.h * 0.66; const fs = Math.min((land ? 132 : 112) * f, (ty - tb.y - 40) / 0.72); const kw = tb.w - 56; const kfs = kw < 470 ? 16 : 19; const ktl = kw < 470 ? `textLength="${f1(kw)}" lengthAdjust="spacingAndGlyphs"` : '';
     const sub = `<text x="${f1(tb.x + 28)}" y="${f1(tb.y + tb.h - 18)}" font-size="${land ? 34 : 30}" fill="${CHALK}" class="sub">Audrey builds.</text>`;
     const cx0 = tb.x + tb.w - 70, cy0 = tb.y + tb.h - 34;
     const compass = `<g filter="url(#chalk4)" fill="none" stroke="${CHALK}" stroke-width="2.4" stroke-linecap="round"><circle cx="${f1(cx0)}" cy="${f1(cy0 - 18)}" r="6"/><path d="M${f1(cx0)} ${f1(cy0 - 12)}L${f1(cx0 - 22)} ${f1(cy0 + 20)}M${f1(cx0)} ${f1(cy0 - 12)}L${f1(cx0 + 22)} ${f1(cy0 + 20)}M${f1(cx0 - 12)} ${f1(cy0 + 4)}H${f1(cx0 + 12)}"/><path d="M${f1(cx0 - 60)} ${f1(cy0 + 22)}A60 60 0 0 1 ${f1(cx0 + 60)} ${f1(cy0 + 22)}" stroke-dasharray="3 7" stroke-opacity=".6"/></g>`;
@@ -63,7 +63,10 @@ export class TitleScene {
     btns.push(button({ name: 'sound', label: n.sound ? 'SOUND' : 'MUTED', icon: n.sound ? 'sound' : 'soundoff', rect: R(Rr - 72, T, 72, 72), aria: 'Sound effects' }));
     btns.push(button({ name: 'voice', label: n.voice ? 'VOICE' : 'SILENT', icon: n.voice ? 'speaker' : 'voiceoff', rect: R(Rr - 154, T, 72, 72), aria: 'Voice' }));
     btns.push(button({ name: 'grown', label: 'GROWN-UPS', icon: 'grown', rect: R(L, B - 72, 108, 72), aria: 'A note for grown-ups', cls: 'small' }));
-    const credit = `<text x="${f1(land ? W / 2 : W / 2)}" y="${f1(land ? H - 22 - ins.bottom : B - 72 - 12 - 96 - 10)}" font-size="${land ? 17 : 14}" fill="${CHALK_DIM}" text-anchor="middle" opacity=".85">${esc(VOICE_CREDIT || '')}</text>`;
+    const cr = String(VOICE_CREDIT || ''); const crx = W / 2; const cry = land ? H - 22 - ins.bottom : B - 72 - 12 - 96 - 10; const crs = land ? 17 : 14;
+    // on a narrow screen the credit breaks into two centred lines at the space nearest its middle
+    let crl = [cr]; if (W < 560 && cr.length > 34) { let k = cr.lastIndexOf(' ', Math.floor(cr.length / 2) + 4); if (k < 0) k = cr.indexOf(' '); crl = [cr.slice(0, k), cr.slice(k + 1)]; }
+    const credit = `<text x="${f1(crx)}" y="${f1(cry - (crl.length - 1) * (crs + 3))}" font-size="${crs}" fill="${CHALK_DIM}" text-anchor="middle" opacity=".85">${crl.map((t, i) => `<tspan x="${f1(crx)}" dy="${i ? crs + 3 : 0}">${esc(t)}</tspan>`).join('')}</text>`;
     app.root.innerHTML = `<div class="screen title${app.reduced ? ' reduced' : ''}" data-screen="title">
 <svg class="L bg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><defs>${gridPat('tg', 64, 0.1)}${bloomMasks(W, H, W * 0.05, H * 0.7, reduced() ? W * 1.4 : 0)}</defs>
 ${back(W, H, 1, app.lite)}<rect width="${W}" height="${H}" fill="url(#tg)"/>
