@@ -28,8 +28,8 @@ export class StreetScene {
     const { W, H, land } = this.dims; const d = n - cur; const cx = W / 2, cy = this.dims.cy;
     if (d === 0) return { x: cx, y: cy, s: 1, o: 1 };
     const sgn = Math.sign(d); const a = Math.abs(d); const s = a === 1 ? 0.5 : 0.3;
-    if (land) return { x: cx + sgn * (a === 1 ? W * 0.3 : W * 0.43), y: H * (a === 1 ? 0.2 : 0.13), s, o: 0.95 };
-    return { x: cx + sgn * (a === 1 ? W * 0.3 : W * 0.4), y: H * (a === 1 ? 0.16 : 0.1), s: s * 0.8, o: 0.95 };
+    if (land) return { x: cx + sgn * (a === 1 ? W * 0.3 : W * 0.43), y: H * (a === 1 ? 0.2 : 0.13), s, o: 0.62 };
+    return { x: cx + sgn * (a === 1 ? W * 0.3 : W * 0.4), y: H * (a === 1 ? 0.16 : 0.1), s: s * 0.8, o: 0.62 };
   }
   uFor(n) { const { W, H, land } = this.dims; const u = land ? Math.min((W - 140) / 12.1, (H * 0.72) / 7) : Math.min((W - 40) / 10.4, (H * 0.5) / 6); return Math.floor(Math.max(land ? 56 : 26, Math.min(110, n === 5 && land ? u * 0.92 : u))); }
   slabOrigin() { const { w, d } = this.dims; return { x: -((w + d) * C * U) / 2, y: -((w - d) / 2) * S30 * U }; }
@@ -47,7 +47,10 @@ export class StreetScene {
     this.lotPos = this.lotPos || {}; this.lotIndex = 0; this.plates = [];
     out += this.scenery(n, lots, full);
     for (const { j, lx, lz } of items) out += this.lot(n, j, lx, lz, full);
-    return out + this.plates.join('');
+    // name plates keep clear of each other: a plate that would overlap one already placed drops below it
+    const placed = []; const sorted = [...this.plates].sort((a, b) => a.y - b.y || a.x - b.x);
+    for (const pl of sorted) { for (let k = 0; k < 4; k++) { const hit = placed.find((q) => Math.abs(q.x - pl.x) < (q.w + pl.w) / 2 + 4 && Math.abs(q.y - pl.y) < 27); if (!hit) break; pl.y = hit.y + 27; } placed.push(pl); }
+    return out + this.plates.map((pl) => `<g class="plate"><rect x="${f1(pl.x - pl.w / 2)}" y="${f1(pl.y)}" width="${f1(pl.w)}" height="24" fill="#072B6E" fill-opacity=".94" stroke="${CHALK}" stroke-width="1.8"/><text x="${f1(pl.x)}" y="${f1(pl.y + 18)}" font-size="17" fill="${CHALK}" text-anchor="middle" style="font-family:'Barlow Condensed';font-weight:600;letter-spacing:.1em">${esc(pl.nm)}</text></g>`).join('');
   }
   /** trees and lamp posts along the back edge and the road: leaf green once something on the block is built */
   scenery(n, lots, full) {
@@ -95,24 +98,24 @@ export class StreetScene {
     const brace = built && (p?.id || '').startsWith('mend') ? (() => { const bx = X0 + 0.3, bz = Z0 + pd - 0.25; return isoBox(o, U, bx, bz - 0.12, 0.12, 0.34, 0.12, 0.5, 'gold'); })() : null; if (brace) parts.push(brace);
     const ghost = !built;
     const body = ghost
-      ? `<g opacity=".95"><g>${plinth.fill.replace(/fill="[^"]+"/g, 'fill="#EAF4FF" fill-opacity=".06"')}</g><g filter="url(#chalk2)" fill="none" stroke="${CHALK}" stroke-width="2" stroke-dasharray="6 8" stroke-opacity=".9">${plinth.line}</g><g filter="url(#chalk3)" fill="none" stroke="${CHALK}" stroke-width="1.6" stroke-opacity=".55">${model.map((m) => m.line).join('')}</g></g>`
+      ? `<g opacity=".98"><g>${plinth.fill.replace(/fill="[^"]+"/g, 'fill="#EAF4FF" fill-opacity=".2"')}</g><g>${model.map((m) => m.fill.replace(/fill="[^"]+"/g, 'fill="#FF6A13" fill-opacity=".26"')).join('')}</g><g filter="url(#chalk2)" fill="none" stroke="${CHALK}" stroke-width="2.4" stroke-dasharray="7 8" stroke-opacity="1">${plinth.line}</g><g filter="url(#chalk3)" fill="none" stroke="${CHALK}" stroke-width="1.6" stroke-opacity=".7">${model.map((m) => m.line).join('')}</g></g>`
       : `<g>${parts.map((m) => m.fill).join('')}</g>${outline(parts)}`;
     // the neighbour stands in front of the plinth, clear of the build, and the name sits on a small plate at its front corner
     const nx = X0 + 0.1, nz = Z0 - 0.42; const np = this.tile(nx, nz); const who = j.rivet ? null : p?.friend || j.friend;
     let fig = '';
     if (full && who && who !== 'audrey') {
       const pose = built ? (this.o.arrive === j.id || this.o.rest ? 'glad' : 'idle') : waiting ? (n === 2 ? 'rain' : 'night') : 'idle';
-      const L = figureLayers(who, np.x, np.y + 6, CAST[who]?.grownUp ? 104 : 94, { pose });
+      const L = figureLayers(who, np.x, np.y + 6, CAST[who]?.grownUp ? 138 : 122, { pose });
       fig = built ? `${L.colour}${L.lines}` : `${L.chalkFills}${L.lines}${L.faceChalk}`;
       fig = `<g class="fig" data-who="${who}" style="animation-delay:${(who.length * 0.37).toFixed(2)}s">${fig}</g>`;
     }
     const nm = j.rivet ? "RIVET'S LOT" : (LABELS[j.id] || (CAST[who]?.name || '')).toUpperCase(); const lv = this.tile(X0 + pw * 0.5, Z0, 0);
     const tw = nm.length * 9.6 + 18;
-    const label = full && who || (full && j.rivet) ? `<g class="plate"><rect x="${f1(lv.x - tw / 2)}" y="${f1(lv.y + 8)}" width="${f1(tw)}" height="24" fill="#072B6E" fill-opacity=".94" stroke="${CHALK}" stroke-width="1.8"/><text x="${f1(lv.x)}" y="${f1(lv.y + 26)}" font-size="17" fill="${CHALK}" text-anchor="middle" style="font-family:'Barlow Condensed';font-weight:600;letter-spacing:.1em">${esc(nm)}</text></g>` : '';
+    const label = full && who || (full && j.rivet) ? { x: lv.x, y: lv.y + 8, w: tw, nm } : null;
     const bw = this.tile(lx, lz, 0.14); const bowl = j.rivet && !built ? (() => { const kb = isoBox(o, U, X0 + 0.45, Z0 + 0.35, 0.14, 0.7, 0.7, 0.5, 'white', { left: '#EAF4FF', right: '#EAF4FF', top: '#EAF4FF' }); const kl = isoBox(o, U, X0 + 0.45, Z0 + 0.35, 0.14, 0.7, 0.7, 0.5, 'white'); return `<g><g fill-opacity=".1">${kb.fill}</g><g filter="url(#chalk2)" fill="none" stroke="${CHALK}" stroke-width="2" stroke-dasharray="6 7">${kl.line}</g><ellipse cx="${f1(bw.x + 34)}" cy="${f1(bw.y + 28)}" rx="17" ry="7.5" fill="#FF6A13" stroke="${CHALK}" stroke-width="2"/><ellipse cx="${f1(bw.x + 34)}" cy="${f1(bw.y + 26)}" rx="11" ry="4" fill="#C94A00"/></g>`; })() : '';
     const key = j.rivet ? 'rivet' : j.id; const c = this.tile(lx, lz, 0.9);
     this.lotPos[key] = { local: { x: c.x, y: c.y }, nb: np };
-    this.plates.push(label);
+    if (label) this.plates.push(label);
     return `<g class="lot" data-lot="${key}">${body}${bowl}${fig}</g>`;
   }
   bounds(items) { const wOf = (k) => KIND_W[k] || 1; return { min: Math.min(...items.map((q) => q.x)), max: Math.max(...items.map((q) => q.x + wOf(q.kind))) }; }
@@ -165,7 +168,14 @@ export class StreetScene {
   place() { // hit areas follow the final block transform
     const cur = this.blockConfig(this.sheet, this.sheet); const hits = [];
     const jobs = sheetJobs(this.sheet);
-    for (const j of jobs) { const key = j.rivet ? 'rivet' : j.id; const lp = this.lotPos[key]; if (!lp) continue; const x = cur.x + lp.local.x * cur.s, y = cur.y + lp.local.y * cur.s; hits.push(`<button class="lothit" type="button" data-pt="lot:${key}" data-lot="${key}" aria-label="${esc(key === 'rivet' ? "Rivet's lot" : byId(key)?.title || key)}" style="left:${f1(x - 62)}px;top:${f1(y - 54)}px;width:124px;height:108px"></button>`); }
+    // every lot gets its own hit rectangle around its centre; where two would overlap both shrink, so a lot's centre always opens its own job
+    const spots = jobs.map((j) => { const key = j.rivet ? 'rivet' : j.id; const lp = this.lotPos[key]; return lp ? { key, x: cur.x + lp.local.x * cur.s, y: cur.y + lp.local.y * cur.s } : null; }).filter(Boolean);
+    const HW = 124, HH = 108;
+    for (const a of spots) {
+      let f = 1; for (const b of spots) if (b !== a) f = Math.min(f, Math.max(Math.abs(a.x - b.x) / HW, Math.abs(a.y - b.y) / HH));
+      f = Math.max(0.5, f); const w = HW * f, h = HH * f;
+      hits.push(`<button class="lothit" type="button" data-pt="lot:${a.key}" data-lot="${a.key}" aria-label="${esc(a.key === 'rivet' ? "Rivet's lot" : byId(a.key)?.title || a.key)}" style="left:${f1(a.x - w / 2)}px;top:${f1(a.y - h * 0.5)}px;width:${f1(w)}px;height:${f1(h)}px"></button>`);
+    }
     this.q('#hits').innerHTML = hits.join('');
     // Rivet sits by the suggested lot
     const sg = suggestions(this.app.session); const key = sg.find((id) => jobs.some((j) => j.id === id)); const lp = key && this.lotPos[key];
@@ -245,7 +255,7 @@ export class StreetScene {
     const restLine = app.lines[`REST${n}`]; if (restLine) this.setNote(restLine, true); app.fx.rest(); this.sleepRivet = true; this.place();
     const pause = app.sittingSheets >= 3 && !app.pauseShown; if (pause) { app.pauseShown = true; this.later(() => this.setNote(app.lines.PAUSE, true), 4200); }
     // a framed "sheet complete" view: the stamp up top, the finished builds big in the middle, two quiet choices along the bottom
-    const sw = Math.min(300, W - 2 * L); const st = stamp(`SHEET ${n} COMPLETE`, 'rest').replace('<div class="stamp rest">', `<div class="stamp rest" style="left:${f1(this.dims.land ? L + 6 : (W - sw) / 2)}px;right:auto;top:${f1(this.dims.land ? 112 : 176)}px;width:${f1(sw)}px;height:${f1(sw * 0.32)}px;font-size:${sw < 280 ? 22 : 26}px">`);
+    const sw = Math.min(300, W - 2 * L); const st = stamp(`SHEET ${n} COMPLETE`, 'rest').replace('<div class="stamp rest">', `<div class="stamp rest" style="left:${f1(this.dims.land ? L + 40 : (W - sw) / 2)}px;right:auto;top:${f1(this.dims.land ? H * 0.72 : 176)}px;width:${f1(sw)}px;height:${f1(sw * 0.32)}px;font-size:${sw < 280 ? 20 : 22}px">`);
     over.insertAdjacentHTML('beforeend', `${st}<div class="trio">${[['stay', 'STAY AND LOOK', 'stay', false], ['next-sheet', n === 5 ? 'THE END' : 'NEXT SHEET', 'next', true]].map(([nm, lb, ic, pr], i) => button({ name: nm, label: lb, icon: ic, rect: R(x0 + i * (w + gap), y, w, h), cls: 'rest', primary: pr })).join('')}</div>`);
     over.querySelector('[data-pt="stay"]').addEventListener('click', () => { app.fx.tick(); over.querySelector('.trio')?.remove(); over.querySelector('.stamp.rest')?.remove(); this.o = { ...this.o, rest: null }; this.mount(); });
     over.querySelector('[data-pt="next-sheet"]').addEventListener('click', () => { app.fx.tick(); over.querySelector('.trio')?.remove(); this.sleepRivet = false; this.goSheet(Math.min(5, n + 1)); if (n === 5) app.showEnding(); });
