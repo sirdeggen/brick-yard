@@ -70,10 +70,11 @@ ${app.lite ? '' : `<rect width="${W}" height="${H}" fill="url(#grain)" style="mi
   }
   figs() {
     const lay = this.lay; const p = this.p; if (!p.at?.who) return '';
-    const h = lay.land ? 150 : 110; const x = lay.sheet.x + lay.sheet.w - 56; const y = this.o.y + this.n * S30 * this.u + 40;
+    const h = lay.land ? 190 : 134; const x = lay.sheet.x + lay.sheet.w - 56; const y = this.o.y + this.n * S30 * this.u + 40;
     const L = figureLayers(p.at.who, x, Math.min(y, lay.sheet.y + lay.sheet.h - 6), h, { pose: this.served ? 'glad' : 'idle' });
-    const a = figureLayers('audrey', lay.sheet.x + 50, Math.min(y, lay.sheet.y + lay.sheet.h - 6), lay.land ? 110 : 90, { pose: this.served ? 'glad' : 'think' });
-    return `<g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}${this.served ? '' : L.faceChalk}<g class="bob"><g mask="url(#bm)">${a.colour}</g>${a.chalkInv}${a.lines}</g>`;
+    const a = figureLayers('audrey', lay.sheet.x + 50, Math.min(y, lay.sheet.y + lay.sheet.h - 6), lay.land ? 150 : 112, { pose: this.served ? 'glad' : 'think' });
+    const dim = (X) => (this.served ? '' : `<g opacity=".78">${X.colour}</g>`);
+    return `${dim(L)}<g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}<g class="bob">${dim(a)}<g mask="url(#bm)">${a.colour}</g>${a.chalkInv}${a.lines}</g>`;
   }
   uiHtml(lay) {
     const c = lay.ctl; const parts = [];

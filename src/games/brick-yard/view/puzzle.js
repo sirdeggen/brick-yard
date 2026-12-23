@@ -216,7 +216,7 @@ export class PuzzleScreen {
       const tip2 = app.lines[p.id + '.TIP2']; if (tip2 && first) this.later(() => { if (!this.pieces.length) this.say(p.id + '.TIP2'); }, at);
       if (!app.session.seen.tips.includes('drag')) { this.later(() => { if (!this.pieces.length && this.phase === 'build') { this.tip('drag', 'TIP_DRAG'); this.later(() => { if (!this.pieces.length) this.tip('tap', 'TIP_TAP'); }, 6500); } }, 9000); }
     }
-    if (!this.bench && !this.served && !app.session.seen.tips.includes('drag')) this.later(() => this.demoDrag(), 2500);
+    if (!this.bench && !this.served && this.p.family !== 'cubes' && !app.session.seen.tips.includes('drag')) this.later(() => this.demoDrag(), 2500);
     this.scheduleIdle();
     this.app.ready(this, 800);
   }
