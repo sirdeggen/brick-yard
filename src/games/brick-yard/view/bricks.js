@@ -48,12 +48,18 @@ export function brickParts(it, G, o = {}) {
     return { fill, line, label };
   }
   if (it.kind === 'rider') {
-    // a child sitting on the board: hoodie, head, hair
-    const bodyD = `M${f1(px + pw * 0.15)} ${f1(py + ph)}Q${f1(px + pw * 0.05)} ${f1(py + ph * 0.5)} ${f1(px + pw * 0.3)} ${f1(py + ph * 0.42)}H${f1(px + pw * 0.7)}Q${f1(px + pw * 0.95)} ${f1(py + ph * 0.5)} ${f1(px + pw * 0.85)} ${f1(py + ph)}z`;
-    const hx = px + pw * 0.5, hy = py + ph * 0.24, hr = pw * 0.22;
-    fill += `<path transform="translate(${mis} ${mis})" d="${bodyD}" fill="#FF6A13"/><circle cx="${f1(hx + mis)}" cy="${f1(hy + mis)}" r="${f1(hr)}" fill="#F2D0B1"/><path transform="translate(${mis} ${mis})" d="M${f1(hx - hr)} ${f1(hy)}Q${f1(hx - hr)} ${f1(hy - hr * 1.3)} ${f1(hx + hr * 0.1)} ${f1(hy - hr * 1.2)}Q${f1(hx + hr)} ${f1(hy - hr * 1.1)} ${f1(hx + hr)} ${f1(hy - hr * 0.2)}Q${f1(hx + hr * 0.3)} ${f1(hy - hr * 0.8)} ${f1(hx - hr)} ${f1(hy)}z" fill="#4A3224"/><circle cx="${f1(hx - hr * 0.35 + mis)}" cy="${f1(hy + hr * 0.1 + mis)}" r="2.2" fill="#06265E"/><circle cx="${f1(hx + hr * 0.4 + mis)}" cy="${f1(hy + hr * 0.1 + mis)}" r="2.2" fill="#06265E"/><path d="M${f1(hx - hr * 0.3 + mis)} ${f1(hy + hr * 0.55 + mis)}q${f1(hr * 0.3)} ${f1(hr * 0.25)} ${f1(hr * 0.6)} 0" stroke="#06265E" stroke-width="2" fill="none"/>`;
-    line += `<path d="${bodyD}"/><circle cx="${f1(hx)}" cy="${f1(hy)}" r="${f1(hr)}"/>`;
-    if (o.tag) label = lab(px + pw * 0.5, py + ph * 0.72, weightText(weightOf(it)), 0.3);
+    // a child sitting on the board: hoodie, arms resting on the knees, legs and shoes, a face; the weight is a small tag plate
+    const X = (f) => px + pw * f, Y = (f) => py + ph * f; const hx = X(0.5), hy = Y(0.25), hr = pw * 0.23; const sk = '#F2D0B1';
+    const bodyD = `M${f1(X(0.2))} ${f1(Y(0.9))}Q${f1(X(0.14))} ${f1(Y(0.52))} ${f1(X(0.32))} ${f1(Y(0.44))}H${f1(X(0.68))}Q${f1(X(0.86))} ${f1(Y(0.52))} ${f1(X(0.8))} ${f1(Y(0.9))}z`;
+    const legL = `M${f1(X(0.2))} ${f1(Y(0.78))}H${f1(X(0.04))}Q${f1(X(0.0))} ${f1(Y(0.78))} ${f1(X(0.0))} ${f1(Y(0.86))}V${f1(Y(0.97))}H${f1(X(0.3))}V${f1(Y(0.88))}z`;
+    const legR = `M${f1(X(0.8))} ${f1(Y(0.78))}H${f1(X(0.96))}Q${f1(X(1.0))} ${f1(Y(0.78))} ${f1(X(1.0))} ${f1(Y(0.86))}V${f1(Y(0.97))}H${f1(X(0.7))}V${f1(Y(0.88))}z`;
+    const armL = `M${f1(X(0.3))} ${f1(Y(0.5))}Q${f1(X(0.14))} ${f1(Y(0.6))} ${f1(X(0.1))} ${f1(Y(0.8))}`, armR = `M${f1(X(0.7))} ${f1(Y(0.5))}Q${f1(X(0.86))} ${f1(Y(0.6))} ${f1(X(0.9))} ${f1(Y(0.8))}`;
+    const m2 = `translate(${mis} ${mis})`;
+    fill += `<g transform="${m2}"><path d="${legL}" fill="#0A3C8C"/><path d="${legR}" fill="#0A3C8C"/><path d="${bodyD}" fill="#FF6A13"/><path d="${armL}" stroke="#FF6A13" stroke-width="${f1(pw * 0.11)}" stroke-linecap="round" fill="none"/><path d="${armR}" stroke="#FF6A13" stroke-width="${f1(pw * 0.11)}" stroke-linecap="round" fill="none"/><circle cx="${f1(X(0.1))}" cy="${f1(Y(0.8))}" r="${f1(pw * 0.06)}" fill="${sk}"/><circle cx="${f1(X(0.9))}" cy="${f1(Y(0.8))}" r="${f1(pw * 0.06)}" fill="${sk}"/><rect x="${f1(X(0.0))}" y="${f1(Y(0.9))}" width="${f1(pw * 0.3)}" height="${f1(ph * 0.07)}" fill="#FBF8EE"/><rect x="${f1(X(0.7))}" y="${f1(Y(0.9))}" width="${f1(pw * 0.3)}" height="${f1(ph * 0.07)}" fill="#FBF8EE"/></g>`
+      + `<circle cx="${f1(hx + mis)}" cy="${f1(hy + mis)}" r="${f1(hr)}" fill="${sk}"/><path transform="${m2}" d="M${f1(hx - hr)} ${f1(hy)}Q${f1(hx - hr)} ${f1(hy - hr * 1.3)} ${f1(hx + hr * 0.1)} ${f1(hy - hr * 1.2)}Q${f1(hx + hr)} ${f1(hy - hr * 1.1)} ${f1(hx + hr)} ${f1(hy - hr * 0.2)}Q${f1(hx + hr * 0.3)} ${f1(hy - hr * 0.8)} ${f1(hx - hr)} ${f1(hy)}z" fill="#4A3224"/>`
+      + `<circle cx="${f1(hx - hr * 0.38)}" cy="${f1(hy + hr * 0.1)}" r="${f1(hr * 0.13)}" fill="${INK}"/><circle cx="${f1(hx + hr * 0.38)}" cy="${f1(hy + hr * 0.1)}" r="${f1(hr * 0.13)}" fill="${INK}"/><path d="M${f1(hx - hr * 0.3)} ${f1(hy + hr * 0.5)}q${f1(hr * 0.3)} ${f1(hr * 0.3)} ${f1(hr * 0.6)} 0" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    line += `<path d="${legL}"/><path d="${legR}"/><path d="${bodyD}"/><path d="${armL}" stroke-opacity=".7"/><path d="${armR}" stroke-opacity=".7"/><circle cx="${f1(hx)}" cy="${f1(hy)}" r="${f1(hr)}"/>`;
+    if (o.tag) { const tx = X(0.74), ty = Y(0.02), tw = pw * 0.26; label = `<rect x="${f1(tx)}" y="${f1(ty)}" width="${f1(tw)}" height="${f1(tw)}" rx="3" fill="#06265E" stroke="${CHALK}" stroke-width="1.6"/><text x="${f1(tx + tw / 2)}" y="${f1(ty + tw * 0.76)}" font-size="${f1(tw * 0.78)}" text-anchor="middle" fill="${CHALK}">${weightText(weightOf(it))}</text>`; }
     return { fill, line, label };
   }
   const front = `M${f1(px)} ${f1(py)}h${f1(pw)}v${f1(ph)}h${f1(-pw)}z`;
