@@ -69,7 +69,7 @@ export function screenLayout(W, H, ins = {}, o = {}) {
     lay.take = lay.piece.rack;
     lay.lever = rect(lay.rack.x + 8, B - 84, rackW - 16, 84);
     const free = lay.lever.y - (py + 2 * BTN + 8) - 8; lay.rivet = { x: lay.rack.x + rackW - 60, y: B - 100, size: Math.max(0, Math.min(96, free)) };
-    lay.rivet = { x: lay.rack.x + rackW / 2, y: lay.lever.y - 12, size: Math.max(64, Math.min(128, free - 6)), ok: free >= 80 };
+    lay.rivet = { x: lay.rack.x + rackW / 2, y: lay.lever.y - 12, size: Math.max(64, Math.min(120, free - 26)), ok: free >= 90 };
   } else {
     lay.note = rect(L, top, R - L, BTN);
     const cube = mode === 'cubes' || mode === 'benchCubes';
@@ -99,7 +99,7 @@ export function screenLayout(W, H, ins = {}, o = {}) {
         lay.piece = { left: rect(L, sTop, BTN, BTN), right: rect(L + BTN + 8, sTop, BTN, BTN), flip: rect(L + 2 * (BTN + 8), sTop, BTN, BTN), rack: rect(L + 3 * (BTN + 8), sTop, BTN, BTN) };
         lay.take = lay.piece.rack;
         lay.lever = rect(R - 190, leverY, 190, 84);
-        lay.rivet = { x: L + 4 * (BTN + 8) + 52, y: sTop + 86, size: 96, ok: R - L >= 620 };
+        lay.rivet = { x: (L + 4 * (BTN + 8) + R - 190) / 2, y: sTop + 84, size: 92, ok: R - L >= 620 };
       }
     }
   }
