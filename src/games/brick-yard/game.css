@@ -174,3 +174,7 @@ html[data-lite] svg [filter] { filter: none; }
 
 button.cell.choice .face { position: absolute; left: 14px; top: 20px; }
 button.cell.choice .in { padding-left: 84px; align-items: flex-start; text-align: left; }
+
+/* goal words fade once the neighbour is served */
+.goal-lab { transition: opacity .7s; }
+#needG.solved .goal-lab { opacity: 0; }

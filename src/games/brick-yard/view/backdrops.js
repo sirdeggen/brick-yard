@@ -43,6 +43,16 @@ function picket(P, x0, x1, gy, h, pw) {
 const stars = (P, S, gy, n, rnd, maxY) => { for (let i = 0; i < n; i++) { const x = S.x + rnd() * S.w, y = S.y + 20 + rnd() * (maxY - S.y - 20); P.add(`M${f1(x - 5)} ${f1(y)}h10M${f1(x)} ${f1(y - 5)}v10`, null, { w: 1.6, lop: 0.8 }); } };
 function cloudBand(P, S, y, n, rnd, c) { for (let i = 0; i < n; i++) { const x = S.x + (i + rnd() * 0.7) * (S.w / n), w = c * (1.6 + rnd() * 1.4); P.add(`M${f1(x)} ${f1(y)}q${f1(w * 0.2)} ${f1(-c * 0.35)} ${f1(w * 0.45)} ${f1(-c * 0.1)}q${f1(w * 0.2)} ${f1(-c * 0.3)} ${f1(w * 0.45)} ${f1(c * 0.1)}q${f1(w * 0.3)} ${f1(c * 0.05)} ${f1(w * 0.3)} ${f1(c * 0.2)}H${f1(x)}z`, '#D6ECFF', { op: 0.5, w: 2 }); } }
 
+/** The focal disc of a sheet (sun or moon) with room for its rays: goal words keep off it. */
+export function focalOf(n, S, G) {
+  const c = G.cell; const gy = G.groundY; const land = S.w > S.h; const left = S.x;
+  if (n === 1 || n === 6) return { x: left + S.w * (land ? 0.78 : 0.74), y: gy - c * (land ? 3.4 : 3.6), r: c * 0.55 * 2.2 };
+  if (n === 3) return { x: left + S.w * 0.68, y: S.y + c * 1.1, r: c * 0.42 * 2.3 };
+  if (n === 4) return { x: left + S.w * 0.14, y: gy - c * 1.0, r: c * 0.34 * 2 };
+  if (n === 5) return { x: left + S.w * 0.2, y: S.y + c * 1.1, r: c * 0.9 };
+  return null;
+}
+
 export function plate(n, S, G) {
   const P = new Plate(); const c = G.cell; const gy = G.groundY; const rnd = rng(100 + n * 17); const anim = []; const land = S.w > S.h;
   const right = S.x + S.w, left = S.x;

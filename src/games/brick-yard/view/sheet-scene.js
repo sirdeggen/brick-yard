@@ -1,7 +1,7 @@
 // The elevation sheet's drawing (docs 6.3): paper, light, grid, grain, folds, vignette, the backdrop plate, ground, solids,
 // water, need drawings, figures, frame, title block. Built as markup strings so it can be redrawn on every resize.
 import { CHALK, CHALK_DIM, INK, PALETTE, f1, esc, bloomMasks } from './paper.js';
-import { plate } from './backdrops.js';
+import { plate, focalOf } from './backdrops.js';
 import { figureLayers, rivetSvg } from './figures.js';
 import { frameSvg, titleBlock } from './ui.js';
 import { gx, gy, dimSvg, dimV } from './bricks.js';
@@ -13,38 +13,53 @@ const DASH = `stroke="${CHALK}" stroke-width="2.4" stroke-dasharray="7 9" stroke
 /** The need drawn as dotted chalk (what the neighbour asks for). Returns markup; also used to pulse on hint 1. */
 export function needSvg(p, G) {
   let s = ''; const c = G.cell; const SB = G.sheet;
-  // a label stays inside the sheet: it flips to the other side of its box, or slides, before it would cross an edge
-  const lab = (x, y, t, a = 'start', alt) => {
-    const w = t.length * 10.8;
-    if (SB) {
-      const lo = SB.x + 10, hi = SB.x + SB.w - 10;
-      if (a === 'start' && x + w > hi) { if (alt != null && alt - w >= lo) { x = alt; a = 'end'; } else x = Math.max(lo, hi - w); }
-      else if (a === 'end' && x - w < lo) { if (alt != null && alt + w <= hi) { x = alt; a = 'start'; } else x = Math.min(hi, lo + w); }
-      else if (a === 'middle') x = Math.max(lo + w / 2, Math.min(hi - w / 2, x));
+  // Goal words sit on a small dark plate beside the goal marker, never on the sun, the title block or a neighbour (docs 6.8).
+  const n = Math.min(5, Math.max(1, p.chapter || 1)); const foc = SB ? focalOf(n, SB, G) : null;
+  const nh = G.land ? 212 : 168; const avoid = [];
+  if (SB) avoid.push({ x: SB.x + SB.w - 316, y: SB.y, w: 316, h: 76 });
+  for (const f of [p.at, p.also]) if (f?.who && SB) { const fx = gx(G, Math.min(p.grid.w - 0.5, f.x ?? p.grid.w - 0.8)); avoid.push({ x: fx - 44, y: G.groundY - nh * 0.95, w: 88, h: nh * 0.95 }); }
+  if (SB) avoid.push({ x: SB.x, y: G.groundY - 190, w: 100, h: 190 });
+  const hitRect = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const hitCircle = (r, f) => { const nx = Math.max(r.x, Math.min(f.x, r.x + r.w)), ny = Math.max(r.y, Math.min(f.y, r.y + r.h)); return Math.hypot(nx - f.x, ny - f.y) < f.r; };
+  const lab = (t, box, order = ['above', 'right', 'left', 'below']) => {
+    const w = Math.round(t.length * 10.4 + 26), h = 34; const lo = SB ? SB.x + 10 : 0, hi = SB ? SB.x + SB.w - 10 : 1e5; let best = null;
+    for (const where of order) {
+      let x; let y;
+      if (where === 'above') { x = box.x + box.w / 2 - w / 2; y = box.y - 14 - h; }
+      else if (where === 'below') { x = box.x + box.w / 2 - w / 2; y = box.y + box.h + 14; }
+      else if (where === 'right') { x = box.x + box.w + 14; y = box.y + box.h / 2 - h / 2; }
+      else { x = box.x - 14 - w; y = box.y + box.h / 2 - h / 2; }
+      x = Math.max(lo, Math.min(hi - w, x)); if (SB) y = Math.max(SB.y + 8, Math.min(SB.y + SB.h - h - 8, y));
+      const r = { x, y, w, h }; if (hitRect(r, box)) continue;
+      const bad = (foc && hitCircle(r, foc) ? 2 : 0) + avoid.filter((q) => hitRect(r, q)).length;
+      if (!best || bad < best.bad) best = { r, bad, where }; if (!bad) break;
     }
-    return `<text x="${f1(x)}" y="${f1(y)}" font-size="22" fill="${CHALK}" stroke="#0A3C8C" stroke-width="6" stroke-linejoin="round" paint-order="stroke" text-anchor="${a}">${esc(t)}</text>`;
+    if (!best) { const r = { x: lo, y: box.y - 14 - h, w, h }; best = { r, where: 'above' }; }
+    const r = best.r; const cx = r.x + r.w / 2;
+    const stem = best.where === 'above' ? `<path d="M${f1(Math.max(r.x + 8, Math.min(r.x + r.w - 8, box.x + box.w / 2)))} ${f1(r.y + r.h)}V${f1(box.y - 2)}" stroke="${CHALK}" stroke-width="2" fill="none" stroke-linecap="round"/>` : '';
+    return `<g class="goal-lab">${stem}<rect x="${f1(r.x)}" y="${f1(r.y)}" width="${r.w}" height="${r.h}" rx="5" fill="#06265E" fill-opacity=".94" stroke="${CHALK}" stroke-width="1.8"/><text x="${f1(cx)}" y="${f1(r.y + 24)}" font-size="21" fill="${CHALK}" text-anchor="middle">${esc(t)}</text></g>`;
   };
   for (const g of p.goals) {
     if (g.type === 'reach') {
       const x = gx(G, g.x[0]), y = gy(G, g.y + 1), w = (g.x[1] - g.x[0]) * c;
-      s += `<rect x="${f1(x + 3)}" y="${f1(y + 3)}" width="${f1(w - 6)}" height="${f1(c - 6)}" rx="8" ${DASH}/>` + lab(x + w + c * 0.62, y + c * 0.55, p.friend === 'hugh' ? 'eyes up here' : 'bluebird sits here', 'start', x - c * 0.3);
+      s += `<rect x="${f1(x + 3)}" y="${f1(y + 3)}" width="${f1(w - 6)}" height="${f1(c - 6)}" rx="8" ${DASH}/>` + lab(p.friend === 'hugh' ? 'eyes up here' : 'bluebird sits here', { x: x + 3, y: y + 3, w: w - 6, h: c - 6 }, ['right', 'left', 'above']);
       s += dimV(G, g.x[1] + 0.3, 0, g.y, `${g.y}`);
     } else if (g.type === 'room') {
       const x = gx(G, g.x[0]), y = gy(G, g.y[1]), w = (g.x[1] - g.x[0]) * c, h = (g.y[1] - g.y[0]) * c;
-      s += `<rect x="${f1(x + 2)}" y="${f1(y + 2)}" width="${f1(w - 4)}" height="${f1(h - 4)}" rx="8" ${DASH}/>` + lab(x + w / 2, y - 10, p.id === 'rivet' ? 'room for Rivet' : 'room for the hedgehog', 'middle');
+      s += `<rect x="${f1(x + 2)}" y="${f1(y + 2)}" width="${f1(w - 4)}" height="${f1(h - 4)}" rx="8" ${DASH}/>` + lab(p.id === 'rivet' ? 'room for Rivet' : 'room for the hedgehog', { x: x + 2, y: y + 2, w: w - 4, h: h - 4 }, ['above', 'right', 'left']);
     } else if (g.type === 'roof') {
-      const y = gy(G, g.minY); s += `<path d="M${f1(gx(G, g.x[0]))} ${f1(y)}H${f1(gx(G, g.x[1]))}" ${DASH}/>` + lab(gx(G, (g.x[0] + g.x[1]) / 2), y - 12, 'roof covers everyone', 'middle');
+      const y = gy(G, g.minY); s += `<path d="M${f1(gx(G, g.x[0]))} ${f1(y)}H${f1(gx(G, g.x[1]))}" ${DASH}/>` + lab('roof covers everyone', { x: gx(G, g.x[0]), y: y - 2, w: gx(G, g.x[1]) - gx(G, g.x[0]), h: 4 }, ['above']);
     } else if (g.type === 'place') {
       const k = p.id === 'crane' ? { w: 1, h: 1 } : { w: 1, h: 1 }; const x = gx(G, g.x[0]), y = gy(G, g.minY + k.h);
-      s += `<rect x="${f1(x + 3)}" y="${f1(y + 3)}" width="${f1((g.x[1] - g.x[0]) * c - 6)}" height="${f1(c * k.h - 6)}" rx="8" ${DASH}/>` + lab(x, y - 10, g.kind === 'bucket' ? 'the bucket hangs here' : 'sign goes here', 'start', x + (g.x[1] - g.x[0]) * c);
+      s += `<rect x="${f1(x + 3)}" y="${f1(y + 3)}" width="${f1((g.x[1] - g.x[0]) * c - 6)}" height="${f1(c * k.h - 6)}" rx="8" ${DASH}/>` + lab(g.kind === 'bucket' ? 'the bucket hangs here' : 'sign goes here', { x: x + 3, y: y + 3, w: (g.x[1] - g.x[0]) * c - 6, h: c * k.h - 6 }, ['above', 'right', 'left']);
     } else if (g.type === 'walk') {
       const fy = gy(G, g.from[1]) - 6, ty = gy(G, g.to[1]) - 6; const x0 = gx(G, g.from[0]), x1 = gx(G, g.to[0]);
       s += `<path d="M${f1(x0)} ${f1(fy - 14)}Q${f1((x0 + x1) / 2)} ${f1(Math.min(fy, ty) - 48)} ${f1(x1)} ${f1(ty - 14)}" ${DASH}/><path d="M${f1(x1)} ${f1(ty - 14)}v${f1(-34)}l22 8l-22 8" stroke="${CHALK}" stroke-width="2.4" fill="none"/>`;
       const kp = (p.keepout || []).find((k) => k.y < 0 || p.id === 'ramp'); if (kp) s += dimSvg(G, kp.x, kp.x + kp.w, gy(G, 0) - c * 0.04 - 4, `gap ${kp.w}`, { above: true });
     } else if (g.type === 'overhang') {
-      const x = gx(G, g.x); const left = g.x > p.grid.w * 0.6; s += `<path d="M${f1(x)} ${f1(gy(G, 0))}V${f1(gy(G, 5.2))}" ${DASH}/><path d="M${f1(x)} ${f1(gy(G, 5.2))}l${left ? -24 : 24} 8l${left ? 24 : -24} 8" stroke="${CHALK}" stroke-width="2.4" fill="none"/>` + lab(x + (left ? -12 : 12), gy(G, 5.9), 'lantern hangs here', left ? 'end' : 'start');
+      const x = gx(G, g.x); const left = g.x > p.grid.w * 0.6; s += `<path d="M${f1(x)} ${f1(gy(G, 0))}V${f1(gy(G, 5.2))}" ${DASH}/><path d="M${f1(x)} ${f1(gy(G, 5.2))}l${left ? -24 : 24} 8l${left ? 24 : -24} 8" stroke="${CHALK}" stroke-width="2.4" fill="none"/>` + lab('lantern hangs here', { x: x - 2, y: gy(G, 5.2), w: 4, h: 18 }, left ? ['left', 'above'] : ['right', 'above']);
     } else if (g.type === 'use') {
-      s += `<path d="M${f1(gx(G, 1))} ${f1(gy(G, 2))}H${f1(gx(G, 7))}" ${DASH}/>` + lab(gx(G, 4), gy(G, 2) - c * 0.1, 'level', 'middle');
+      s += `<path d="M${f1(gx(G, 1))} ${f1(gy(G, 2))}H${f1(gx(G, 7))}" ${DASH}/>` + lab('level', { x: gx(G, 1), y: gy(G, 2) - 2, w: gx(G, 7) - gx(G, 1), h: 4 }, ['above']);
     }
   }
   for (const k of p.keepout || []) if (k.y >= 0) s += `<rect x="${f1(gx(G, k.x))}" y="${f1(gy(G, k.y + k.h))}" width="${f1(k.w * c)}" height="${f1(k.h * c)}" ${DASH} stroke-opacity=".6"/>`;
@@ -88,7 +103,7 @@ function groundSvg(p, G, S) {
  * Returns { svg, center: {x,y} } where the figs group can be re-rendered with `figures(env)`.
  */
 export function figures(env) {
-  const { lay, puzzle: p, served } = env; const G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell, sheet: lay.sheet };
+  const { lay, puzzle: p, served } = env; const G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell, sheet: lay.sheet, land: lay.land };
   const nh = lay.land ? 212 : 168; const ah = lay.land ? 176 : 138; let s = '';
   const g0 = lay.groundY; const add = (id, x, h, pose, opts = {}) => { const L = figureLayers(id, x, g0, h, { pose, ...opts }); s += `<g data-fig="${id}">${served ? '' : `<g opacity=".78">${L.colour}</g>`}<g mask="url(#bm)">${L.colour}</g>${L.chalkInv}${L.lines}</g>`; };
   const at = p.at ? gx(G, Math.min(p.grid.w - 0.5, p.at.x)) : gx(G, p.grid.w - 0.8);
@@ -102,7 +117,7 @@ export function figures(env) {
 
 export function sheetScene(env) {
   const { W, H, lay, puzzle: p, sheetNo } = env; const n = sheetNo; const pal = PALETTE[n]; const S = lay.sheet;
-  const G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell, sheet: lay.sheet };
+  const G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell, sheet: lay.sheet, land: lay.land };
   const pl = plate(n, S, G);
   const grid = `<pattern id="gridm" width="${f1(G.cell / 4)}" height="${f1(G.cell / 4)}" patternUnits="userSpaceOnUse" x="${f1(G.x0)}" y="${f1(G.groundY)}"><path d="M${f1(G.cell / 4)} 0H0V${f1(G.cell / 4)}" fill="none" stroke="#BFE3FF" stroke-opacity=".07" stroke-width="1"/></pattern><pattern id="gridM" width="${f1(G.cell)}" height="${f1(G.cell)}" patternUnits="userSpaceOnUse" x="${f1(G.x0)}" y="${f1(G.groundY)}"><path d="M${f1(G.cell)} 0H0V${f1(G.cell)}" fill="none" stroke="#CDEBFF" stroke-opacity=".20" stroke-width="1.2"/></pattern>`;
   const bc = env.bloomCenter || { x: S.x + S.w / 2, y: G.groundY - G.cell * 2 };

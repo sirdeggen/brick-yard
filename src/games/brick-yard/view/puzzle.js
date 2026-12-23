@@ -68,14 +68,14 @@ export class PuzzleScreen {
   /* ---------- drawing ---------- */
   build() {
     const app = this.app; const { W, H } = app; const lay = this.lay = this.layout(); const p = this.puzzle;
-    this.G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell, sheet: lay.sheet };
+    this.G = { x0: lay.x0, groundY: lay.groundY, cell: lay.cell, sheet: lay.sheet, land: lay.land };
     const env = { W, H, lay, puzzle: this.p, sheetNo: this.sheetNo, served: this.served, bloom: this.served ? 1 : 0, lite: app.lite, audrey: 'work', wait: this.waitKind(), bloomCenter: this.buildCenter() };
     const sc = sheetScene(env); this.env = env;
     const ui = this.uiHtml(lay);
     app.root.innerHTML = `<div class="screen puzzle sheet sheet${this.sheetNo}${app.reduced ? ' reduced' : ''}${this.builtOnce ? ' noroll' : ''}" data-screen="puzzle">${sc.svg}
 <svg class="L rk" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${this.rackSvg(lay)}</svg>
 <svg class="L pcs" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="scf"></g><g id="brk"></g><g id="sel"></g></svg>
-<svg class="L ovl" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="needG">${this.p.goals.length ? needSvg(this.p, this.G) : ''}</g><g id="dynG"></g><g id="actG"></g><g id="fxG"></g></svg>
+<svg class="L ovl" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="needG"${this.served ? ' class="solved"' : ''}>${this.p.goals.length ? needSvg(this.p, this.G) : ''}</g><g id="dynG"></g><g id="actG"></g><g id="fxG"></g></svg>
 <svg class="L rv" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><g id="rvG"></g><g id="rvw"></g></svg>
 <svg class="L frm" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${frameSvg(W, H, app.ins)}</svg>
 <div class="L ui">${ui}</div><div class="L modal" id="modal" hidden></div></div>`;
@@ -457,7 +457,7 @@ export class PuzzleScreen {
       await wait(1800); this.setRivet('sit'); this.phase = 'build'; this.outcome = null; this.renderPieces(); this.renderOverlay(); return;
     }
     app.fx.stands(); this.say(hold); this.setRivet('glad'); app.fx.yip(true);
-    this.served = true; this.env.served = true; this.renderPieces();
+    this.served = true; this.env.served = true; this.q('#needG')?.classList.add('solved'); this.renderPieces();
     const center = this.buildCenter(); setBloom(this.el, 0, center.x, center.y);
     this.q('.figs').innerHTML = figures({ ...this.env, served: true }); this.env.served = true;
     await new Promise((resolve) => this.anims.push(tween(1100, (t) => { setBloom(this.el, Math.hypot(app.W, app.H) * 0.9 * t); this.q('#warm')?.setAttribute('opacity', f1(t * 7) / 100); }, { ease: ease.outCubic, onDone: resolve })));
