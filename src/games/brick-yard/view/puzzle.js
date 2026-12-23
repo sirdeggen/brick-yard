@@ -27,7 +27,7 @@ export function benchPuzzle(kind, state = {}) {
     id: kind === 'rivet' ? 'rivet' : 'bench:elev', title: rivet ? "Rivet's house" : 'The free bench', chapter: rivet ? 5 : 1, family: 'build', friend: null, idea: '', use: 'none',
     grid: { w: 10, h: rivet ? 6 : 7, y0: -1 }, snap: state.snap || 1, gust: state.gust || 0, plumb: 'tap', solids: [{ x: 0, y: -1, w: 10, h: 1 }], given: [], keepout: [], at: rivet ? { who: 'audrey', x: 8.6 } : null,
     rack: rivet ? [{ kind: 'block', n: 12 }, { kind: 'beam', n: 6 }, { kind: 'long', n: 3 }, { kind: 'plank', n: 3 }, { kind: 'post', n: 4 }, { kind: 'wedge', n: 2 }, { kind: 'wedgeL', n: 2 }] : BENCH_KINDS.map((k) => ({ kind: k, n: 99 })),
-    goals: rivet ? [{ type: 'room', x: [3, 5], y: [0, 1] }] : [], solutions: [[]], traps: [], bench: kind,
+    goals: rivet ? [{ type: 'room', x: [3, 5], y: [0, 1] }] : [], solutions: rivet ? [[{ kind: 'block', mat: 'white', x: 2, y: 0 }, { kind: 'block', mat: 'white', x: 5, y: 0 }, { kind: 'plank', mat: 'white', x: 2, y: 1 }]] : [[]], traps: [], bench: kind,
   };
 }
 
@@ -62,7 +62,7 @@ export class PuzzleScreen {
 
   layout() {
     const { W, H, ins } = this.app;
-    return screenLayout(W, H, ins, { mode: this.bench ? 'bench' : 'puzzle', kinds: this.drawerList().length, grid: this.p.grid, auto: this.p.plumb === 'auto' });
+    return screenLayout(W, H, ins, { mode: this.bench ? 'bench' : 'puzzle', kinds: this.drawerList().length, grid: this.p.grid, auto: this.p.plumb === 'auto', hint: this.bench === 'rivet' });
   }
 
   /* ---------- drawing ---------- */
@@ -193,8 +193,8 @@ export class PuzzleScreen {
 
   /* ---------- the note ---------- */
   setNote(text) { this.noteText = text; const t = this.q('.note .txt'); if (t) t.textContent = text; }
-  say(key, { speak = true } = {}) {
-    const l = typeof key === 'string' ? this.app.line(key, this.p.id) : key; if (!l) return; this.setNote(l.text); this.curLine = l;
+  say(key, { speak = true, note = true } = {}) {
+    const l = typeof key === 'string' ? this.app.line(key, this.p.id) : key; if (!l) return; if (note) this.setNote(l.text); this.curLine = l;
     if (speak) this.app.speak(l);
   }
 
@@ -209,7 +209,7 @@ export class PuzzleScreen {
       const mend = this.sheetNo === 5 && MEND.has(p.id);
       const note = app.line(p.id + '.NOTE', p.id); this.setNote(note.text);
       const pre = arrivedSecond ? app.line(p.id === 'sign' ? 'WAITED_MOMMY' : 'WAITED_LUKE') : mend && app.wasWaiting(p.id) ? app.line('WAITED_MEND') : null;
-      if (pre) { this.say(pre); this.later(() => this.say(p.id + '.NOTE'), 3600); } else this.say(p.id + '.NOTE');
+      if (pre) { this.say(pre, { note: false }); this.later(() => this.say(p.id + '.NOTE'), 3600); } else this.say(p.id + '.NOTE');
       let at = pre ? 8200 : 4600;
       const n2 = app.lines[p.id + '.NOTE2']; if (n2) { this.later(() => this.say(p.id + '.NOTE2'), at); at += 3600; }
       const tip = app.lines[p.id + '.TIP'] || app.lines[p.id + '.TIP1']; if (tip && first) { this.later(() => { if (!this.pieces.length) this.say(app.lines[p.id + '.TIP'] ? p.id + '.TIP' : p.id + '.TIP1'); }, at); at += 4000; }
@@ -236,7 +236,7 @@ export class PuzzleScreen {
     };
     void first; go();
   }
-  tip(id, key) { const t = this.app.session.seen.tips; if (t.includes(id)) return; t.push(id); this.app.save(); this.say(key); }
+  tip(id, key) { const t = this.app.session.seen.tips; if (t.includes(id) || this.needsShown) return; t.push(id); this.app.save(); this.say(key); }
   preparedLines() { const p = this.p.id; return Object.keys(this.app.lines).filter((k) => k.startsWith(`${p}.`) || ['LETGO', 'HOLDS_A', 'HOLDS_B', 'HOLDS_C', 'FALL_A', 'FALL_B', 'FALL_C', 'REWIND', 'REWOUND', 'HINT3'].includes(k) || k.startsWith('NEEDS_')).map((k) => this.app.lines[k]); }
 
   scheduleIdle() {
@@ -252,7 +252,7 @@ export class PuzzleScreen {
   /* ---------- state changes ---------- */
   snapshot() { this.history.push(JSON.stringify(this.pieces)); if (this.history.length > 40) this.history.shift(); }
   commit(opts = {}) {
-    this.rung = 0; this.renderPieces(); this.renderOverlay(); this.refreshButtons(); this.saveDraft();
+    this.rung = 0; this.needsShown = false; this.renderPieces(); this.renderOverlay(); this.refreshButtons(); this.saveDraft();
     this.touched();
     const n = this.pieces.length; const t = this.app.session.seen.tips;
     if (!this.bench && n >= (this.p.minPieces || 1) && !t.includes('scaffold') && this.phase === 'build') { this.later(() => { if (this.phase === 'build') { this.tip('scaffold', 'TIP_SCAFFOLD'); this.later(() => this.tip('lever', 'TIP_LEVER'), 4200); } }, 1500); }
@@ -409,13 +409,19 @@ export class PuzzleScreen {
   /* ---------- hints ---------- */
   hint() {
     if (this.phase !== 'build') return; const p = this.puzzle; const app = this.app; this.rung = Math.min(3, this.rung + 1); app.fx.yip(); this.setRivet(this.rung === 1 ? 'point' : 'think'); this.later(() => this.setRivet('sit'), 2600);
-    if (this.bench) { this.say(this.bench === 'rivet' ? 'HOUSE_FREE' : 'FREE_INTRO'); return; }
+    if (this.bench && this.bench !== 'rivet') { this.say('FREE_INTRO'); return; }
     const r = this.rung; this.saveDraft();
     if (r === 1) { this.say(this.hintKey(1)); this.pulseNeed(); }
     else if (r === 2) {
-      this.say(this.hintKey(2)); const st = hintStep(p, this.pieces);
-      if (st && st.type === 'place') { const k = `${st.kind}/${st.mat}`; const d = this.q(`[data-drawer="${k}"]`); d?.classList.add('glow'); this.later(() => d?.classList.remove('glow'), 5000); const kk = KINDS[st.kind]; const G = this.G;
-        this.q('#fxG').innerHTML = `<g filter="url(#chalk2)" fill="#FFC20E" fill-opacity=".14" stroke="${CHALK}" stroke-width="2.4" stroke-dasharray="6 7"><rect x="${f1(gx(G, Math.max(0, st.x - 1)))}" y="${f1(gy(G, st.y + kk.h))}" width="${f1(Math.min(p.grid.w - Math.max(0, st.x - 1), kk.w + 2) * G.cell)}" height="${f1(kk.h * G.cell)}" rx="6"/></g>`; this.later(() => { this.q('#fxG').innerHTML = ''; }, 5200); }
+      const st = hintStep(p, this.pieces); const G = this.G;
+      // the line follows what is really wrong: a brick in the way, a tower away from the goal, or the plain next brick
+      const reach = p.goals.find((g) => g.type === 'reach');
+      const off = reach && this.pieces.length && !this.pieces.some((q) => q.x < reach.x[1] && q.x + KINDS[q.kind].w > reach.x[0]);
+      this.say(st?.type === 'lift' ? 'HINT_LIFT' : off ? 'HINT_MOVE' : this.hintKey(2));
+      const ring = (x, y, w, h) => { this.q('#fxG').innerHTML = `<g filter="url(#chalk2)" fill="#FFC20E" fill-opacity=".14" stroke="${CHALK}" stroke-width="2.4" stroke-dasharray="6 7"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="6"/></g>`; this.later(() => { this.q('#fxG').innerHTML = ''; }, 5200); };
+      if (st && st.type === 'place') { const k = `${st.kind}/${st.mat}`; const d = this.q(`[data-drawer="${k}"]`); d?.classList.add('glow'); this.later(() => d?.classList.remove('glow'), 5000); const kk = KINDS[st.kind];
+        ring(gx(G, Math.max(0, st.x - 1)), gy(G, st.y + kk.h), Math.min(p.grid.w - Math.max(0, st.x - 1), kk.w + 2) * G.cell, kk.h * G.cell); }
+      else if (st && st.type === 'lift') { const kk = KINDS[st.kind]; ring(gx(G, st.x) - 4, gy(G, st.y + kk.h) - 4, kk.w * G.cell + 8, kk.h * G.cell + 8); }
     } else { this.helped = true; this.say('HINT3'); this.showMe(); }
   }
   hintKey(n) { const id = this.p.id; const mend = this.sheetNo === 5 && id === 'mend-perch' && !isBuilt(this.app.session, 'perch'); return mend && n === 1 ? `${id}.HINT1_NEW` : `${id}.HINT${n}`; }
@@ -479,7 +485,7 @@ export class PuzzleScreen {
   needsNot(res) {
     const app = this.app; this.outcome = 'needs'; this.q('#scf').classList.remove('out');
     const g = this.p.goals.find((q) => res.why === `goal:${q.type}`) || this.p.goals[0]; const key = res.why === 'carry' ? 'NEEDS_WALK' : NEEDS[g?.type] || 'NEEDS_PLACE';
-    app.fx.needs(); this.say(key); this.setRivet('think'); this.pulseNeed();
+    app.fx.needs(); this.needsShown = true; this.say(key); this.setRivet('think'); this.pulseNeed();
     this.later(() => { this.phase = 'build'; this.outcome = null; this.setRivet('sit'); this.renderPieces(); this.renderOverlay(); this.refreshButtons(); }, 1200);
   }
 

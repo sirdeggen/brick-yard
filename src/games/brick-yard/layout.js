@@ -36,7 +36,7 @@ export function screenLayout(W, H, ins = {}, o = {}) {
   const land = W > H; const mode = o.mode || 'puzzle'; const bench = mode === 'bench' || mode === 'benchCubes';
   const kinds = Math.max(1, o.kinds || 4);
   const names0 = bench ? ['sound', 'undo', 'clear', 'plumb', 'mat', 'snap', 'wind', 'save', 'plans'].filter((n) => !(mode === 'benchCubes' && ['plumb', 'mat', 'snap', 'wind'].includes(n))) : mode === 'cubes' ? ['sound', 'undo', 'clear', 'hint'] : ['sound', 'undo', 'clear', 'plumb', 'hint'];
-  const names = o.auto ? names0.filter((n) => n !== 'plumb') : names0;
+  const names1 = o.auto ? names0.filter((n) => n !== 'plumb') : names0; const names = bench && o.hint ? ['hint', ...names1] : names1;
   const sizes = { hint: 84 };
   const lay = { W, H, land, mode, L, R, T, B, ctl: {} };
   lay.ctl.home = rect(L, T, BTN, BTN);
