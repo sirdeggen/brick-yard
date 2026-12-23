@@ -7,6 +7,7 @@ import { isoBox, proj, slab, outline, C, S as S30, modelSvg, diamond } from './i
 import { figureLayers, rivetSvg } from './figures.js';
 import { CHALK, CHALK_DIM, PALETTE, INK, f1, esc, rng } from './paper.js';
 import { sunSymbol } from './scenes.js';
+import { skyline } from './backdrops.js';
 import { tween, ease, wait, reduced, dur } from '../motion/tween.js';
 import { CAST } from '../../../cast.js';
 import { benchPuzzle } from './puzzle.js';
@@ -31,7 +32,7 @@ export class StreetScene {
     if (land) return { x: cx + sgn * (a === 1 ? W * 0.3 : W * 0.43), y: H * (a === 1 ? 0.2 : 0.13), s, o: 0.62 };
     return { x: cx + sgn * (a === 1 ? W * 0.3 : W * 0.4), y: H * (a === 1 ? 0.16 : 0.1), s: s * 0.8, o: 0.62 };
   }
-  uFor(n) { const { W, H, land } = this.dims; const u = land ? Math.min((W - 140) / 12.1, (H * 0.72) / 7) : Math.min((W - 40) / 10.4, (H * 0.5) / 6); return Math.floor(Math.max(land ? 56 : 26, Math.min(110, n === 5 && land ? u * 0.92 : u))); }
+  uFor(n) { const { W, H, land } = this.dims; const u = land ? Math.min((W - 140) / 12.1, (H * 0.72) / 7) : Math.min((W - 28) / 10.4, (H * 0.52) / 6); return Math.floor(Math.max(land ? 56 : 26, Math.min(110, n === 5 && land ? u * 0.92 : u))); }
   slabOrigin() { const { w, d } = this.dims; return { x: -((w + d) * C * U) / 2, y: -((w - d) / 2) * S30 * U }; }
   tile(x, z, y = 0) { return proj(this.slabOrigin(), U, x, z, y); }
 
@@ -128,7 +129,9 @@ export class StreetScene {
     this.lotPos = {}; const L = ins.left + 16, Rr = W - ins.right - 16, T = ins.top + 16, B = H - ins.bottom - 16;
     const blocks = [1, 2, 3, 4, 5].map((k) => { U = this.uFor(k); const cfg = this.blockConfig(k, n); const full = k === n; const g = `<g id="blk${k}" class="blk${full ? ' cur' : ''}" transform="translate(${f1(cfg.x)} ${f1(cfg.y)}) scale(${cfg.s})" opacity="${cfg.o}">${this.block(k, full)}</g>`; return { k, g, cfg }; });
     const order = blocks.sort((a, b) => (a.k === n ? 1 : 0) - (b.k === n ? 1 : 0) || Math.abs(b.k - n) - Math.abs(a.k - n));
-    const sun = this.skyMarks(this.mode === 'ending' ? 1 : n, W, H, land);
+    let sun = this.skyMarks(this.mode === 'ending' ? 1 : n, W, H, land);
+    // a tall screen has sky to spare: a far skyline of roofs, trees and a fence stands behind the block
+    if (!land) { const alive = sheetJobs(n).some((j) => (j.rivet ? !!s.rivet : isBuilt(s, j.id))); const sk = skyline(W, H, H * 0.33, Math.min(W / 3.6, 120)); sun = `<g opacity=".7">${alive ? `<g opacity=".55">${sk.colour}</g>` : ''}${sk.chalk}</g>${sun}`; }
     const roll = []; const narrow = Rr - L < 560; const gap = narrow ? 8 : 10; const rw = narrow ? Math.floor((Rr - L - 4 * gap) / 5) : 84; const total = 5 * rw + 4 * gap; const startX = narrow ? L : (W - total) / 2; const rh = narrow ? 72 : 84; const ry = B - rh;
     const resting = !!this.o.rest || this.mode === 'ending';
     for (let k = 1; k <= 5 && !resting; k++) {

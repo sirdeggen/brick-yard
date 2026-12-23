@@ -60,6 +60,24 @@ Decisions that were made once and must not be reopened:
 
 ---
 
+### Round 2 review (after the second pair of critics)
+- Fall: the tumble now runs until the bodies rest (calm only counts after real movement; the gust stops after 3 s; hard stop 6.4 s). It used to freeze at 34 degrees.
+- HOME is at the top-left corner on every layout, STREET beside it; on a phone the rest flows in two rows (hint, sound, then undo, clear, plumb). A layout test checks it.
+- Phone: title kicker no longer overprints (font size follows the block), credit wraps in two lines, rack drawers 84 px in one row so the sheet is bigger.
+- People: neighbours 212 px (168 portrait), Audrey 176 px; the face is drawn once, ears and head only outline their visible half, the waiting (chalk) state keeps a skin-coloured face at 78 percent and no extra chalk eyes. Cube sheets use the same.
+- Sound icons: speaker with waves (all on), speaker with a cross (voice off), speaker struck out (all off); the title SOUND button is a music note. No bell anywhere.
+- Goal words sit on a dark plate with a stem, chosen from above/right/left/below so they never touch the sun or moon (`focalOf` in backdrops.js), the title block or a neighbour, and fade when the job is served.
+- Opening panel 3 is Audrey and three neighbours at a plan sheet taped with a bird, a roof, a ramp and a tree house.
+- Street: unbuilt lots are filled dashed slabs with an orange ghost of the finished job; name plates avoid each other; lot hit areas shrink so they never overlap (every lot centre opens its own job); the rest stamp sits at lower left; the ending hides the sheet tabs; tall screens get a far skyline.
+- Hints: rung 2 follows the real problem (HINT_MOVE when the tower is not under the goal, HINT_LIFT for a brick in the way). Rivet's house has a HINT button, a stored solution (block 2,0; block 5,0; plank 2,1) and `nextStep()`. The NEEDS reason stays on the note until the next brick change; the neighbour's request shows before the "I waited" line.
+- Not changed, because it was wrong: the hint rung is already restored by Continue (draft.rung; checked by reload at rung 2).
+- Lever handle travel is clamped to its plate (`--tr`). Rivet keeps 26 px clear of the rack buttons and is hidden when there is no room.
+- Luke on the seesaw is a seated child with arms, legs, face and a separate weight tag; the standing Luke is not drawn behind the board.
+- Creek: depth gradient, lit surface, ripples, weed, a fish, reeds, pebbles in the banks; brightens when served.
+- Question and grown-ups cards are taped blueprint notes (navy, chalk double border, pushpin); grown-ups copy is 22 px in two columns on a wide screen. Plan chest drawers have handles, numbered tabs and a paper corner. Bench toggles show the brick colour, snap ruler and windsock, and the bench title block says THE FREE BENCH.
+- Fixed on the way: the first-run drag demo threw on a cube sheet; Audrey was drawn twice on Rivet's bench.
+- Gate note: qa/gate.mjs waits only 15 s for `vite preview` (60 x 250 ms). On a busy Mac the first run can fail with ERR_CONNECTION_REFUSED; wait up to 60 s. Not edited here.
+
 ## 1. What stays, what goes, and why
 
 Audit of the build that exists (`831bf71`), played in Chrome at 1024x768 and 768x1024 with a save that has all nine jobs done.
