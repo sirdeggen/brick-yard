@@ -166,11 +166,11 @@ export function tornSheet() {
 }
 
 export function askModal(app, cfg, cb) {
-  const { W, H } = app; const land = W > H; const w = Math.min(land ? 720 : 660, W - 48), h = 400; const x = (W - w) / 2, y = Math.max(24, (H - h) / 2);
+  const { W, H } = app; const land = W > H; const w = Math.min(land ? 720 : 660, W - 48), h = 344; const x = (W - w) / 2, y = Math.max(24, (H - h) / 2);
   const m = app.root.querySelector('#modal') || (() => { const d = document.createElement('div'); d.className = 'L modal'; d.id = 'modal'; app.root.firstElementChild.appendChild(d); return d; })();
   const bw = (w - 24 * 3) / 2;
   m.innerHTML = `<div class="dim"></div><div class="card ask" style="left:${f1(x)}px;top:${f1(y)}px;width:${f1(w)}px;height:${h}px"><div class="pic">${cfg.pic === 'torn' ? tornSheet() : `<span class="bigico">${ICONS[cfg.pic || 'rack']}</span>`}</div><p class="q" aria-live="polite">${esc(cfg.line.text)}</p>
-${button({ name: 'keep', label: cfg.no, icon: cfg.noIcon || 'keep', rect: R(24, h - 120, bw, 96), cls: 'gold', primary: true })}${button({ name: 'erase', label: cfg.yes, icon: cfg.yesIcon || 'erase', rect: R(48 + bw, h - 120, bw, 96), cls: 'outlined' })}</div>`;
+${button({ name: 'keep', label: cfg.no, icon: cfg.noIcon || 'keep', rect: R(24, h - 116, bw, 96), cls: 'gold' })}${button({ name: 'erase', label: cfg.yes, icon: cfg.yesIcon || 'erase', rect: R(48 + bw, h - 116, bw, 96), primary: true })}</div>`;
   m.hidden = false; m.classList.add('in'); const done = (ok) => { m.hidden = true; m.classList.remove('in'); m.innerHTML = ''; cb(ok); };
   m.querySelector('[data-pt="keep"]').addEventListener('click', () => { app.fx.tick(); done(false); }); m.querySelector('[data-pt="erase"]').addEventListener('click', () => { app.fx.tick(); done(true); });
   app.speak(cfg.line);
@@ -179,11 +179,11 @@ ${button({ name: 'keep', label: cfg.no, icon: cfg.noIcon || 'keep', rect: R(24, 
 export function grownModal(app) {
   const { W, H } = app; const land = W > H; const w = Math.min(land ? 880 : 700, W - 40), h = Math.min(H - 40, land ? 580 : 780); const x = (W - w) / 2, y = (H - h) / 2;
   const m = app.root.querySelector('#modal');
-  m.innerHTML = `<div class="dim"></div><div class="card spec" style="left:${f1(x)}px;top:${f1(y)}px;width:${f1(w)}px;height:${f1(h)}px"><h2>A note for grown-ups</h2>
+  m.innerHTML = `<div class="dim"></div><div class="card spec" style="left:${f1(x)}px;top:${f1(y)}px;width:${f1(w)}px;height:${f1(h)}px"><h2>A note for grown-ups</h2><div class="cols">
 <h3>What this teaches</h3><p>Balance and the centre of mass, symmetry (the middle of a roof, a build and its mirror image), stable bases, levers and counterweights, spans and slopes, reading a plan (front, side and top views), counting volume, and service: listening to a need before building.</p>
 <h3>Talk about it</h3><p>"Where did you put the post so the roof did not tip, and how could you tell?"</p>
 <h3>Try away from the screen</h3><p>"Balance a ruler on a pencil. Put a coin on one end. Where must the pencil move?"</p>
-<h3>Credits</h3><p>Brick Yard is part of Sparkle Games. Fonts: Architects Daughter and Barlow Condensed (SIL Open Font Licence). All drawings, rules and sounds are made in code.</p><p class="vc">${esc(VOICE_CREDIT || '')}</p>
+<h3>Credits</h3><p>Brick Yard is part of Sparkle Games. Fonts: Architects Daughter and Barlow Condensed (SIL Open Font Licence). All drawings, rules and sounds are made in code.</p><p class="vc">${esc(VOICE_CREDIT || '')}</p></div>
 ${button({ name: 'replay-open', label: 'REPLAY THE OPENING', icon: 'replay', rect: R(24, h - 96, (w - 72) / 2, 76) })}${button({ name: 'close', label: 'CLOSE', icon: 'close', rect: R(48 + (w - 72) / 2, h - 96, (w - 72) / 2, 76), primary: true })}</div>`;
   m.hidden = false; m.classList.add('in');
   m.querySelector('[data-pt="close"]').addEventListener('click', () => { m.hidden = true; m.classList.remove('in'); m.innerHTML = ''; });

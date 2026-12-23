@@ -126,7 +126,7 @@ button.cell.shimmer { animation: shim 1.2s ease-in-out 2; } @keyframes shim { 50
 .card button.cell.gold .lab { color: #06265E; } .card button.cell.outlined .bf { fill: #FFF7D6; fill-opacity: 1; } .card button.cell.outlined .lab { color: #06265E; } .card button.cell.outlined .ico g { stroke: #06265E; } .card button.cell.outlined .bo { stroke: #06265E; } .card button.cell.outlined .lab { font-size: 24px; }
 .card.ask .pic { display: flex; justify-content: center; margin-top: 18px; } .card.ask .torn { width: 200px; height: 108px; background: #0A3C8C; padding: 6px; } .card .bigico svg { width: 90px; height: 90px; background: #0A3C8C; padding: 10px; }
 .card.ask .q { font-size: 28px; text-align: center; margin: 12px 24px 0; line-height: 1.15; }
-.card.spec { background: #FFF7D6; padding: 22px 28px; overflow: hidden; } .card.spec h2 { margin: 0 0 6px; font: 700 34px/1 'Barlow Condensed', sans-serif; letter-spacing: .1em; text-transform: uppercase; } .card.spec h3 { margin: 10px 0 2px; font: 700 20px/1 'Barlow Condensed', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #C94A00; }
+.card.spec { padding: 26px 30px; overflow: hidden; } .card.spec h2 { margin: 0 0 6px; font: 700 34px/1 'Barlow Condensed', sans-serif; letter-spacing: .1em; text-transform: uppercase; } .card.spec h3 { margin: 10px 0 2px; font: 700 20px/1 'Barlow Condensed', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #C94A00; }
 .card.spec p { margin: 0; font-size: clamp(16px, 2.6vh, 22px); line-height: 1.22; } .card.spec .vc { font-size: 16px; opacity: .8; margin-top: 4px; }
 .modal.in .card { animation: cardin .25s ease-out; } @keyframes cardin { from { transform: translateY(20px) rotate(-.6deg); opacity: 0; } }
 .dots { position: absolute; right: 26px; bottom: 40px; display: flex; gap: 10px; } .dots i { width: 16px; height: 16px; border: 3px solid #F4F9FF; background: transparent; transform: rotate(45deg); } .dots i.on { background: #FFC20E; }
@@ -178,3 +178,23 @@ button.cell.choice .in { padding-left: 84px; align-items: flex-start; text-align
 /* goal words fade once the neighbour is served */
 .goal-lab { transition: opacity .7s; }
 #needG.solved .goal-lab { opacity: 0; }
+
+/* the question and grown-ups cards are taped blueprint notes: navy sheet, chalk double border, an orange pushpin */
+.card.ask, .card.spec { background-color: #0B3F94; background-image: linear-gradient(rgba(205, 235, 255, .1) 1px, transparent 1px), linear-gradient(90deg, rgba(205, 235, 255, .1) 1px, transparent 1px); background-size: 32px 32px; color: #F4F9FF; border: 3px solid #F4F9FF; outline: 1.6px solid rgba(244, 249, 255, .6); outline-offset: -11px; box-shadow: 0 0 0 6px rgba(6, 38, 94, .92), 8px 12px 0 rgba(2, 26, 82, .5); transform: none; }
+.card.ask::before, .card.spec::before { content: ''; position: absolute; left: 50%; top: -16px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFC9A0, #FF6A13 55%, #C94A00); box-shadow: 3px 4px 0 rgba(2, 26, 82, .5); }
+.card.ask button.cell .bo, .card.spec button.cell .bo { stroke: #F4F9FF; }
+.card.ask button.cell .bf, .card.spec button.cell .bf { fill: #06265E; fill-opacity: .96; }
+.card.ask button.cell.prim .bf, .card.spec button.cell.prim .bf { fill: #FF6A13; fill-opacity: 1; }
+.card.ask button.cell.gold .bf, .card.spec button.cell.gold .bf { fill: #FFC20E; fill-opacity: 1; }
+.card.ask button.cell .lab, .card.spec button.cell .lab { color: #F4F9FF; }
+.card.ask button.cell.prim .lab, .card.ask button.cell.gold .lab, .card.spec button.cell.prim .lab { color: #06265E; }
+.card.ask button.cell.prim .ico g, .card.ask button.cell.gold .ico g, .card.spec button.cell.prim .ico g { stroke: #06265E; }
+.card.ask button.cell .ico g, .card.spec button.cell .ico g { stroke: #F4F9FF; }
+.card.ask button.cell.prim .ico g, .card.ask button.cell.gold .ico g { stroke: #06265E; }
+.card.ask .q { color: #F4F9FF; }
+.card.spec h3 { color: #FFC20E; }
+.card.spec .cols { font-size: 22px; }
+.card.spec p { font-size: inherit; line-height: 1.2; }
+.card.spec .vc { font-size: 17px; opacity: .85; }
+@media (orientation: landscape) and (min-width: 700px) { .card.spec .cols { column-count: 2; column-gap: 34px; } .card.spec h3:first-child { margin-top: 0; } }
+@media (max-width: 480px) { .card.spec .cols { font-size: 16px; } .card.spec h2 { font-size: 28px; } .card.spec { padding: 22px 20px; } }

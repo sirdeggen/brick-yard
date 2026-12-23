@@ -18,6 +18,7 @@ export const ICONS = {
   grown: I('<circle cx="22" cy="14" r="6"/><path d="M12 54V30Q12 22 22 22Q32 22 32 30V54M40 30Q48 24 52 34V54H40"/><circle cx="46" cy="22" r="5"/>'),
   plans: I('<path d="M8 22H56V52H8zM8 22L14 12H50L56 22"/><path d="M20 38H44M32 30V46"/>'),
   free: I('<path d="M12 52L18 34L44 8L56 20L30 46z"/><path d="M12 52L18 46M38 14L50 26"/>'),
+  elevBench: I('<path d="M4 54H60"/><path d="M14 54V32H24V54M40 54V32H50V54"/><path d="M8 32H56V22H8z"/><path d="M28 22V10H38V22"/><path d="M33 6V2" stroke-dasharray="2 3"/>'),
   cube: I('<path d="M32 8L54 20V44L32 56L10 44V20z"/><path d="M10 20L32 32L54 20M32 32V56"/>'),
   eraser: I('<path d="M10 40L30 14L52 30L36 52H20z"/><path d="M20 52H54M22 28L40 44"/>'),
   flip: I('<path d="M8 50H28L8 24z"/><path d="M56 50H36L56 24z"/><path d="M32 8V56" stroke-dasharray="4 5"/>'),
