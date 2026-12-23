@@ -2,7 +2,7 @@
 import { KINDS, DENSITY } from './statics.js';
 
 /** pieces: [{id, kind, x, y}] in cells; moving: ids; px: {x0, groundY, cell}. onFrame(poses) with { id: {dx, dy, a} } in px and radians. */
-export async function collapse({ pieces, moving, solids, px, onFrame, ms = 4200, scale = 0.7, gust = 0 }) {
+export async function collapse({ pieces, moving, solids, px, onFrame, ms = 4200, scale = 0.85, gust = 0 }) {
   let M;
   try { M = (await import('matter-js')).default; } catch { M = null; }
   const c = px.cell; const X = (x) => px.x0 + x * c; const Y = (y) => px.groundY - y * c;
